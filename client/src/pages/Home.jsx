@@ -1,6 +1,6 @@
 import "../styles/pages/home.css";
 
-import Scrollbar from './../components/view/ScrollBar.jsx';
+import Scrollbar from '../components/utils/Scrollbar.jsx';
 import ShowGroup from "./../components/group/ShowGroup.jsx"
 
 import cirazImg from "./../assets/CiRaz-Image.PNG";
@@ -9,61 +9,61 @@ import cirazImg from "./../assets/CiRaz-Image.PNG";
 function Home() {
     return (
         <div className="home_main">
-            <Scrollbar className="home_group_scroll">
+            <Scrollbar className="home_group-scroll">
                 <div className="home_group">
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
-                                    <ShowGroup 
+                    <ShowGroup
                         img={cirazImg}
                     />
 
@@ -71,6 +71,7 @@ function Home() {
             </Scrollbar>
 
             <div className="home_sidebar">
+                
             </div>
 
             <div className="home_view">
