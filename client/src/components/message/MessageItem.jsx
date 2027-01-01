@@ -5,7 +5,6 @@ import { Link } from "react-router-dom";
 
 import Attachment from "./Attachment.jsx";
 import Gif from "./Gif.jsx";
-import GrowingText from "../input/GrowingText.jsx";
 import ProfileButton from "../user/ProfileButton.jsx";
 import Avatar from "../view/Avatar.jsx";
 import DropdownMenu from "../view/DropdownMenu.jsx";
@@ -41,6 +40,17 @@ const getRemovedText = ({ reason, username }) =>
 /** Text for a message about a call. */
 const getCallText = ({ seconds }) =>
     seconds === null ? "Missed call" : `Call, ${formatDuration(seconds)}`;
+
+/**
+ * Height of the edit field in lines, so that most of the text is visible. It stays the same
+ * while typing, because Safari moves the whole page if a text field grows.
+ */
+const getRows = (text) => {
+    // About 40 characters fit into a line on a phone
+    const lines = text.split("\n").reduce((sum, line) => sum + Math.ceil(line.length / 40 || 1), 0);
+
+    return Math.min(Math.max(lines, 2), 10);
+};
 
 /** Link of an invite message and how long it is valid. Only the recipient can use it. */
 function InviteLink({ invite, isOwn }) {
@@ -150,7 +160,9 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                     message.content && <p>{message.content}</p>
                 ) : (
                     <form onSubmit={handleSave}>
-                        <GrowingText
+                        <textarea
+                            className="home_input"
+                            rows={getRows(message.content)}
                             aria-label="Edit message"
                             autoFocus
                             maxLength={2000}

@@ -8,16 +8,40 @@
 
 .message-form_row {
     display: flex;
-    /* The buttons stay at the bottom when the text field grows */
-    align-items: flex-end;
+    align-items: center;
     gap: 10px;
 }
 
-/* As high as the text field with two lines */
+/* All the same height. Longer texts scroll inside of the field */
+.message-form_text textarea,
 .message-form_file,
 .message-form_gif,
 .message-form_row > .home_btn {
     height: 54px;
+}
+
+/* Text field with the button to enlarge it in the corner */
+.message-form_text {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.message-form_text textarea {
+    display: block;
+    padding-right: 36px;
+    overscroll-behavior: contain;
+}
+
+.message-form_main .message-form_expand {
+    position: absolute;
+    top: 2px;
+    right: 2px;
+
+    width: 32px;
+    height: 32px;
+
+    font-size: 16px;
 }
 
 /* --- SEND BUTTON: a dot that turns into an arrow once there is something to send --- */
@@ -173,4 +197,67 @@
     .message-form_files li {
         width: 100%;
     }
+}
+
+/* --- LARGE FORM: covers the screen, with the buttons in a line below the text --- */
+
+.message-form_main.message-form_expanded {
+    background-color: var(--color-background-panel);
+
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 30;
+
+    display: flex;
+    flex-direction: column;
+
+    /* MessageForm.jsx replaces this with the height above the keyboard */
+    height: 100vh; /* old browsers */
+    height: 100dvh;
+    padding: 10px;
+}
+
+.message-form_expanded .message-form_files {
+    flex-shrink: 0;
+    max-height: 30%;
+}
+
+.message-form_expanded .message-form_row {
+    display: grid;
+    flex: 1;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-columns: auto auto 1fr;
+
+    min-height: 0;
+}
+
+.message-form_expanded .message-form_text {
+    grid-column: 1 / -1;
+    grid-row: 1;
+
+    height: 100%;
+}
+
+.message-form_expanded .message-form_text textarea {
+    height: 100%;
+    padding-right: 44px;
+}
+
+.message-form_main.message-form_expanded .message-form_expand {
+    width: 40px;
+    height: 40px;
+
+    font-size: 20px;
+}
+
+.message-form_expanded .message-form_send {
+    grid-column: 3;
+    justify-self: end;
+}
+
+/* Above the line with the buttons */
+.message-form_expanded .gif-picker_main {
+    bottom: 72px;
 }

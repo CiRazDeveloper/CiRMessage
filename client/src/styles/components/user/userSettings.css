@@ -19,7 +19,8 @@
     font-size: 24px;
 }
 
-.user-settings_main .growing-text_main {
+.user-settings_main textarea {
+    display: block;
     margin: 5px 0;
 }
 

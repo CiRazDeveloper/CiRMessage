@@ -1,11 +1,11 @@
 import "./../../styles/components/message/messageForm.css";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import GifPicker from "./GifPicker.jsx";
-import GrowingText from "../input/GrowingText.jsx";
 import CloseButton from "../view/CloseButton.jsx";
 import Icon from "../view/Icon.jsx";
+import IconButton from "../view/IconButton.jsx";
 import { sendGif, sendMessage, uploadMedia } from "../../scripts/api.js";
 import { formatSize, inspectFile, MAX_FILES } from "../../scripts/files.js";
 import { canSearchGifs } from "../../scripts/giphy.js";
@@ -36,6 +36,9 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
 
     const [isGifPickerOpen, setIsGifPickerOpen] = useState(false);
     const gifButtonRef = useRef(null);
+    // The form covers the whole screen, for long texts
+    const [isExpanded, setIsExpanded] = useState(false);
+    const formRef = useRef(null);
     const closeGifPicker = useCallback(() => setIsGifPickerOpen(false), []);
 
     // Whether there is something to send
@@ -44,6 +47,30 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
     const lastTypingSent = useRef(0);
     // Cancels the running upload
     const abortRef = useRef(null);
+
+    // Safari puts the keyboard above the page instead of making the page smaller. So the large
+    // form uses the part of the screen that is really visible.
+    useEffect(() => {
+        const viewport = window.visualViewport;
+        if (!isExpanded || !viewport) return;
+
+        const { style } = formRef.current;
+        const fit = () => {
+            style.top = `${viewport.offsetTop}px`;
+            style.height = `${viewport.height}px`;
+        };
+
+        fit();
+        viewport.addEventListener("resize", fit);
+        viewport.addEventListener("scroll", fit);
+
+        return () => {
+            viewport.removeEventListener("resize", fit);
+            viewport.removeEventListener("scroll", fit);
+            style.top = "";
+            style.height = "";
+        };
+    }, [isExpanded]);
 
     /** Update the input and tell the others that the user is typing. */
     function handleDraftChange(event) {
@@ -120,6 +147,7 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
 
             if (message) {
                 setDraft("");
+                setIsExpanded(false);
                 lastTypingSent.current = 0;
                 onSent(message);
             }
@@ -131,6 +159,7 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
     /** Send the chosen GIF. The text and files in the form stay. */
     async function handleGif({ title, full }) {
         closeGifPicker();
+        setIsExpanded(false);
 
         const message = await run(() => sendGif(type, targetId, { ...full, title }));
         if (message) onSent(message);
@@ -138,9 +167,11 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
 
     /**
      * Enter sends, Shift+Enter adds a line. Ignores Enter of input methods (e.g. Japanese).
-     * Keyboards of phones have no Shift+Enter, so there Enter adds a line.
+     * Keyboards of phones have no Shift+Enter, so there Enter adds a line. Escape makes the
+     * large form small again.
      */
     function handleKeyDown(event) {
+        if (event.key === "Escape") setIsExpanded(false);
         if (window.matchMedia("(pointer: coarse)").matches) return;
 
         if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -158,7 +189,11 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
     }
 
     return (
-        <form className="message-form_main" onSubmit={handleSend}>
+        <form
+            className={`message-form_main ${isExpanded ? "message-form_expanded" : ""}`}
+            ref={formRef}
+            onSubmit={handleSend}
+        >
             {files.length > 0 && (
                 <ul className="message-form_files">
                     {files.map((item) => (
@@ -225,16 +260,28 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                     </button>
                 )}
 
-                <GrowingText
-                    aria-label="Message"
-                    placeholder="Write a message"
-                    rows={2}
-                    maxLength={2000}
-                    value={draft}
-                    onChange={handleDraftChange}
-                    onKeyDown={handleKeyDown}
-                    onPaste={handlePaste}
-                />
+                <div className="message-form_text">
+                    <textarea
+                        className="home_input"
+                        aria-label="Message"
+                        placeholder="Write a message"
+                        rows={2}
+                        maxLength={2000}
+                        value={draft}
+                        onChange={handleDraftChange}
+                        onKeyDown={handleKeyDown}
+                        onPaste={handlePaste}
+                    />
+                    <IconButton
+                        icon={isExpanded ? "fullscreenExit" : "fullscreen"}
+                        label={isExpanded ? "Make the text field small" : "Make the text field large"}
+                        className="message-form_expand"
+                        aria-expanded={isExpanded}
+                        // The text field keeps the focus, so the keyboard stays as it is
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setIsExpanded(!isExpanded)}
+                    />
+                </div>
                 <button
                     className={`home_btn message-form_send ${hasContent ? "message-form_send-ready" : ""}`}
                     title="Send"
