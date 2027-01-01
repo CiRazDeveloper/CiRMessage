@@ -69,11 +69,28 @@ export const getInvite = (code) => request("get", `/groups/invites/${code}`);
 export const acceptInvite = (code) => request("post", `/groups/invites/${code}/join`);
 
 // --- CHANNELS ---
-// type is "text" or "voice"
-export const createChannel = (groupId, name, type) =>
-    request("post", `/groups/${groupId}/channels`, { name, type });
+// options: { name, type, categoryId, isPrivate, roles }. type is "text" or "voice", roles are
+// the keys of the roles that can access a private channel
+export const createChannel = (groupId, options) =>
+    request("post", `/groups/${groupId}/channels`, options);
+export const updateChannel = (groupId, channelId, options) =>
+    request("patch", `/groups/${groupId}/channels/${channelId}`, options);
+// before is the id of the channel that should follow, null moves it to the end
+export const moveChannel = (groupId, channelId, categoryId, before) =>
+    request("post", `/groups/${groupId}/channels/${channelId}/move`, { categoryId, before });
 export const deleteChannel = (groupId, channelId) =>
     request("delete", `/groups/${groupId}/channels/${channelId}`);
+
+// --- CATEGORIES ---
+export const createCategory = (groupId, name) =>
+    request("post", `/groups/${groupId}/categories`, { name });
+export const updateCategory = (groupId, categoryId, name) =>
+    request("patch", `/groups/${groupId}/categories/${categoryId}`, { name });
+// before is the id of the category that should follow, null moves it to the end
+export const moveCategory = (groupId, categoryId, before) =>
+    request("post", `/groups/${groupId}/categories/${categoryId}/move`, { before });
+export const deleteCategory = (groupId, categoryId) =>
+    request("delete", `/groups/${groupId}/categories/${categoryId}`);
 
 // --- MEMBERS ---
 export const updateMemberRole = (groupId, userId, role) =>

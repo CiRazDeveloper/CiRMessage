@@ -13,6 +13,7 @@ export const RIGHTS = {
     EDIT_GROUP: "editGroup",
 
     // Channels
+    // Also allows to change and move channels and categories
     CREATE_CHANNELS: "createChannels",
     DELETE_CHANNELS: "deleteChannels",
 
@@ -51,6 +52,20 @@ export const getRole = (group, userId) => {
  */
 export const getHistoryFrom = (group, userId) =>
     group.members.find((m) => String(m.user?._id) === String(userId))?.historyFrom ?? null;
+
+/**
+ * Check whether a user may see and use a channel. Every access to a channel has to pass this.
+ *
+ * @param {object} group - Group document.
+ * @param {*} userId - The user who wants access.
+ * @param {object} channel - Channel of this group.
+ */
+export const canAccessChannel = (group, userId, channel) => {
+    const role = getRole(group, userId);
+    if (!role) return false;
+
+    return !channel.isPrivate || role === OWNER || channel.roles.includes(role);
+};
 
 /** True if the role contains the right. Always true for the owner. */
 const roleHasRight = (group, roleKey, right) =>

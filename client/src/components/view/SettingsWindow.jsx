@@ -1,6 +1,6 @@
 import "./../../styles/components/view/settingsWindow.css";
 
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import CloseButton from "./CloseButton.jsx";
 
@@ -17,13 +17,15 @@ function SettingsWindow({ title, isCompact = false, onClose, children }) {
     const windowRef = useRef(null);
     const titleId = useId();
 
+    // Read before the content appears, because a field with autoFocus takes the focus
+    const [previousElement] = useState(() => document.activeElement);
+
     // Move the keyboard focus into the window and back to the old element afterwards
     useEffect(() => {
-        const previousElement = document.activeElement;
-        windowRef.current.focus();
+        if (!windowRef.current.contains(document.activeElement)) windowRef.current.focus();
 
         return () => previousElement?.focus();
-    }, []);
+    }, [previousElement]);
 
     // Escape closes the window
     useEffect(() => {

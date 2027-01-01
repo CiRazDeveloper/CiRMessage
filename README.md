@@ -5,7 +5,7 @@ A group and direct messaging app with its own look. React client, Express + Sock
 ## Features
 
 - Accounts with register, login, logout and password reset through a secret
-- Groups with text channels, invite links with a limited duration and custom roles with their own rights
+- Groups with text channels and voice chats in categories that can be named and sorted freely, private channels for certain roles, invite links with a limited duration and custom roles with their own rights
 - Kick, ban and unban members
 - Direct messages between friends, friend requests
 - Live messages with edit, delete and typing status
@@ -87,7 +87,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `PATCH /auth/status` `{ status }` | Choose `online`, `away` or `offline` | user |
 | `PATCH /profile` `{ displayName, icon }` | Change the own display name (3 to 50 characters) and icon. Both are optional. `icon` is a small image as data URL, or empty to remove it | user |
 | `GET /profile/:userId/icon/:fileId` | Icon of a user | user |
-| `GET /groups` | Own groups with channels and members | user |
+| `GET /groups` | Own groups with members, categories and the channels the user can see, both in the order of the sidebar | user |
 | `POST /groups` `{ name, icon }` | Create a group. `icon` is optional, the name has to be free | user |
 | `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168, 720 or 0. With 0 the invite has no time limit but works once, all others work until the time is up. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
 | `GET /groups/invites/:code` | Group behind an invite | recipient |
@@ -98,7 +98,13 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `GET /groups/:groupId/media/:fileId` | Icon or banner | members |
 | `POST /groups/:groupId/leave` | Leave a group | everyone except the owner |
 | `DELETE /groups/:groupId` | Delete a group | owner |
-| `POST /groups/:groupId/channels` `{ name, type }` | Create a channel. `type` is `text` (default) or `voice` | right `createChannels` |
+| `POST /groups/:groupId/categories` `{ name }` | Create a category | right `createChannels` |
+| `PATCH /groups/:groupId/categories/:categoryId` `{ name }` | Rename a category | right `createChannels` |
+| `POST /groups/:groupId/categories/:categoryId/move` `{ before }` | Move a category in front of another one, `null` is the end | right `createChannels` |
+| `DELETE /groups/:groupId/categories/:categoryId` | Delete an empty category. The last one stays | right `createChannels` |
+| `POST /groups/:groupId/channels` `{ name, type, categoryId, isPrivate, roles }` | Create a channel. `type` is `text` (default) or `voice`, `roles` are the keys of the roles that can access a private channel. Without `categoryId` it is added to the first category | right `createChannels` |
+| `PATCH /groups/:groupId/channels/:channelId` | Change a channel, same fields. What is missing does not change | right `createChannels` |
+| `POST /groups/:groupId/channels/:channelId/move` `{ categoryId, before }` | Move a channel in front of another one, `null` is the end of the category | right `createChannels` |
 | `DELETE /groups/:groupId/channels/:channelId` | Delete a channel | right `deleteChannels` |
 | `PATCH /groups/:groupId/members/:userId` `{ role }` | Assign a role by its key | owner |
 | `DELETE /groups/:groupId/members/:userId` | Kick a member | right `kickMembers` |
@@ -171,6 +177,14 @@ Calls start with the microphone only. Camera and screen are turned on with a but
 - The noise suppression is in `client/src/scripts/call/noise_worklet.js`. It removes frequencies outside of the human voice and turns down everything that is as loud as the constant background noise. `LEVELS` contains the values for Low, Medium and High.
 - Someone who watches a shared screen can ask to point at it. The owner has to agree. It is only a marker, the device cannot be controlled.
 - Calls are kept in memory, so this only works with a single server process. After a restart of the server, the browsers join again by themselves.
+
+## Channels
+
+- Every channel belongs to a category. Text channels and voice chats can be mixed. New groups start with "Channels" and "Voice chats". Groups from before categories existed get them when the server starts.
+- With the right `createChannels`, channels and categories are moved by dragging them, on touch screens after a long press (`client/src/scripts/use_sort_drag.js`), or with "Move up" and "Move down" in their menu.
+- Public channels are open for every member. Private channels only exist for the owner and the chosen roles. Everyone else does not receive their name, messages, files or who is in the voice chat. Other people with the right `createChannels` cannot see them either, unless their role is chosen.
+- The access is checked by `canAccessChannel()` in `server/src/utility/permissions.js`. Someone who loses access to a voice chat is disconnected.
+- A text channel can become a voice chat. Its messages stay saved, but are hidden until it is a text channel again.
 
 ## Roles
 

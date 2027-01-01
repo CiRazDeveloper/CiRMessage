@@ -13,7 +13,7 @@ import { safely } from "./sockets/safely.js";
 import { registerTyping } from "./sockets/typing.js";
 
 // The rest of the server only imports this file, not the ones in the sockets folder
-export { endCall, endDirectCall } from "./sockets/calls.js";
+export { checkVoiceAccess, endCall, endDirectCall } from "./sockets/calls.js";
 export { getIO } from "./sockets/instance.js";
 export { setChosenStatus } from "./sockets/presence.js";
 export { announceProfile } from "./sockets/profile.js";

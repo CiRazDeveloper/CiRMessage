@@ -38,9 +38,98 @@
     background-color: var(--color-background-hover);
 }
 
+.group-sidebar_add {
+    margin-top: 8px;
+}
+
+.group-sidebar_list {
+    display: flex;
+    flex-direction: column;
+
+    /* Space between the categories, without a gap in which nothing can be dropped */
+    padding-top: 10px;
+}
+
+/* Keep a place to drop something into empty categories */
+.group-sidebar_category {
+    position: relative;
+    padding-bottom: 10px;
+}
+
+.group-sidebar_category-header {
+    display: flex;
+    align-items: center;
+    min-height: 32px;
+}
+
+.group-sidebar_category-header h3 {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
 .group-sidebar_channel {
     display: flex;
     align-items: center;
+}
+
+.group-sidebar_channel .home_link span:first-child {
+    min-width: 0;
+}
+
+.group-sidebar_lock {
+    flex-shrink: 0;
+    margin-left: auto;
+    font-size: 12px;
+}
+
+/* --- MOVING: see scripts/use_sort_drag.js --- */
+
+[data-channel] {
+    position: relative;
+}
+
+/* A long press must not select text or open the menu of the browser */
+.group-sidebar_sortable {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.group-sidebar_sortable [data-handle] {
+    cursor: grab;
+}
+
+.group-sidebar_dragging,
+.group-sidebar_dragging * {
+    cursor: grabbing !important;
+}
+
+.group-sidebar_dragged {
+    opacity: 0.4;
+}
+
+/* Line at the place where it would land. Takes no space, otherwise the list would jump */
+.group-sidebar_drop-before::before,
+.group-sidebar_drop-end::before {
+    background-color: var(--color-primary);
+
+    content: "";
+    position: absolute;
+    top: -2px;
+    right: 0;
+    left: 0;
+    z-index: 1;
+
+    height: 4px;
+    border-radius: 2px;
+
+    pointer-events: none;
+}
+
+.group-sidebar_drop-end {
+    position: relative;
 }
 
 /* Someone in a voice chat, below its name */

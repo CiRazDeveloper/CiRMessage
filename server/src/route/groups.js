@@ -1,6 +1,17 @@
 import express from "express";
 
-import { createChannel, deleteChannel } from "../controller/group/channel_controller.js";
+import {
+    createCategory,
+    deleteCategory,
+    moveCategory,
+    updateCategory
+} from "../controller/group/category_controller.js";
+import {
+    createChannel,
+    deleteChannel,
+    moveChannel,
+    updateChannel
+} from "../controller/group/channel_controller.js";
 import {
     createGroup,
     deleteGroup,
@@ -31,6 +42,7 @@ const router = express.Router();
 router.use(protectRoute);
 
 router.param("groupId", validateObjectId);
+router.param("categoryId", validateObjectId);
 router.param("channelId", validateObjectId);
 router.param("userId", validateObjectId);
 router.param("fileId", validateObjectId);
@@ -54,8 +66,16 @@ router.get("/invites/:code", getInvite);
 router.post("/invites/:code/join", acceptInvite);
 router.post("/:groupId/invites", sendInvite);
 
+// Categories
+router.post("/:groupId/categories", createCategory);
+router.patch("/:groupId/categories/:categoryId", updateCategory);
+router.post("/:groupId/categories/:categoryId/move", moveCategory);
+router.delete("/:groupId/categories/:categoryId", deleteCategory);
+
 // Channels
 router.post("/:groupId/channels", createChannel);
+router.patch("/:groupId/channels/:channelId", updateChannel);
+router.post("/:groupId/channels/:channelId/move", moveChannel);
 router.delete("/:groupId/channels/:channelId", deleteChannel);
 
 // Members

@@ -1,8 +1,9 @@
 import crypto from "node:crypto";
 
+import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
 
-import { getIO } from "../../lib/socket.js";
+import { checkVoiceAccess, getIO } from "../../lib/socket.js";
 import { groupRoom } from "../../utility/message_target.js";
 import { DEFAULT_ROLE, getRole, OWNER, RIGHTS } from "../../utility/permissions.js";
 import { cleanText, handle, sendError } from "../../utility/respond.js";
@@ -131,6 +132,10 @@ export const deleteRole = handle("deleteRole", async (req, res) => {
         },
         { arrayFilters: [{ "member.role": roleKey }] }
     );
+
+    // Private channels that were only open for this role stay visible to the owner
+    await mod_channel.updateMany({ group: group._id, roles: roleKey }, { $pull: { roles: roleKey } });
+    await checkVoiceAccess(group._id);
 
     getIO().to(groupRoom(group._id)).emit("groups:update");
 

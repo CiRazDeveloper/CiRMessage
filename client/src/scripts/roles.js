@@ -18,7 +18,7 @@ export const RIGHT_CATEGORIES = [
     {
         title: "Channels",
         rights: [
-            { key: "createChannels", label: "Create channels" },
+            { key: "createChannels", label: "Create, edit and move channels" },
             { key: "deleteChannels", label: "Delete channels" }
         ]
     },

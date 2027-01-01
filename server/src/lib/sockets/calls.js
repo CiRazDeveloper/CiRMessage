@@ -6,13 +6,14 @@
  * Everything is kept in memory, so this only works with a single server process.
  */
 
+import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
 import mod_user from "../../model/mod_user.js";
 
 import { areFriends } from "../../utility/friends.js";
-import { findChannelTarget, groupRoom, resolveTarget, userRoom } from "../../utility/message_target.js";
+import { findChannelTarget, resolveTarget, userRoom } from "../../utility/message_target.js";
 import { createMessage } from "../../utility/messages.js";
-import { getRole } from "../../utility/permissions.js";
+import { canAccessChannel } from "../../utility/permissions.js";
 import { PUBLIC_USER_FIELDS } from "../../utility/respond.js";
 import { getIO } from "./instance.js";
 
@@ -59,14 +60,25 @@ export function broadcast(call, event, data, exceptUserId) {
     }
 }
 
-/** Show the whole group who is in the voice chat. */
-function announceVoice({ type, groupId, targetId, participants }) {
+/** Show everyone who can see the voice chat who is inside. Never throws. */
+async function announceVoice({ type, targetId }) {
     if (type !== "voice") return;
 
-    getIO().to(groupRoom(groupId)).emit("voice:update", {
-        targetId,
-        users: [...participants.values()].map((p) => p.user)
-    });
+    try {
+        // Who can see it may have changed since the call started
+        const target = await findChannelTarget(targetId);
+        if (!target) return;
+
+        // Read after the query, so the newest state is always sent last
+        const participants = calls.get(targetId)?.participants ?? new Map();
+
+        getIO().to(target.rooms).emit("voice:update", {
+            targetId,
+            users: [...participants.values()].map((p) => p.user)
+        });
+    } catch (error) {
+        console.error("Announcing a voice chat failed:", error);
+    }
 }
 
 /** Start the timer if only one person is left, stop it if not. */
@@ -166,6 +178,24 @@ export function removeFromVoice(userId, groupId) {
 }
 
 /**
+ * Remove everyone from the voice chats of a group who cannot see them anymore. Call this
+ * after a channel or the role of a member changed.
+ */
+export async function checkVoiceAccess(groupId) {
+    const voiceCalls = [...calls.values()].filter((call) => call.groupId === String(groupId));
+
+    for (const call of voiceCalls) {
+        const target = await findChannelTarget(call.targetId);
+        // Deleted channels are handled by endCall()
+        if (!target) continue;
+
+        [...call.participants.keys()]
+            .filter((userId) => !canAccessChannel(target.group, userId, target.channel))
+            .forEach((userId) => removeParticipant(call, userId, { reason: "removed" }));
+    }
+}
+
+/**
  * Check the access to a call.
  *
  * @returns {Promise<object|null>} { rooms, groupId, otherUserId } for a new call, or null.
@@ -173,7 +203,8 @@ export function removeFromVoice(userId, groupId) {
 async function findCallTarget(type, targetId, userId) {
     if (type === "voice") {
         const target = await findChannelTarget(targetId);
-        if (target?.channel.type !== "voice" || !getRole(target.group, userId)) return null;
+        if (target?.channel.type !== "voice") return null;
+        if (!canAccessChannel(target.group, userId, target.channel)) return null;
 
         return { rooms: [], groupId: String(target.group._id), otherUserId: null };
     }
@@ -271,15 +302,25 @@ export const getIncomingCalls = (userId) =>
             user: call.participants.get(call.callerId).user
         }));
 
-/** Everyone in the voice chats of the user's groups as { channelId: users }. */
+/** Everyone in the voice chats the user can see, as { channelId: users }. */
 export async function getVoiceUsers(userId) {
-    const groups = await mod_group.find({ "members.user": userId }).select("_id");
-    const groupIds = new Set(groups.map((g) => String(g._id)));
+    const groups = await mod_group.find({ "members.user": userId });
+    const groupsById = new Map(groups.map((g) => [String(g._id), g]));
+
+    const channels = await mod_channel.find({
+        _id: {
+            $in: [...calls.values()]
+                .filter((call) => groupsById.has(call.groupId))
+                .map((call) => call.targetId)
+        }
+    });
 
     return Object.fromEntries(
-        [...calls.values()]
-            .filter((call) => groupIds.has(call.groupId))
-            .map((call) => [call.targetId, [...call.participants.values()].map((p) => p.user)])
+        channels
+            .filter((c) => canAccessChannel(groupsById.get(String(c.group)), userId, c))
+            // The call may have ended during the queries
+            .map((c) => [String(c._id), calls.get(String(c._id))?.participants ?? new Map()])
+            .map(([id, participants]) => [id, [...participants.values()].map((p) => p.user)])
     );
 }
 

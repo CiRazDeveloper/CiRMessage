@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 import mod_group from "../../model/mod_group.js";
 import mod_invite from "../../model/mod_invite.js";
 
-import { getIO, leaveGroupRoom } from "../../lib/socket.js";
+import { checkVoiceAccess, getIO, leaveGroupRoom } from "../../lib/socket.js";
 import { groupRoom, userRoom } from "../../utility/message_target.js";
 import { canRemove, getRole, hasRight, OWNER, RIGHTS } from "../../utility/permissions.js";
 import { handle, sendError } from "../../utility/respond.js";
@@ -37,6 +37,9 @@ export const updateMemberRole = handle("updateMemberRole", async (req, res) => {
         { $set: { "members.$[member].role": role } },
         { arrayFilters: [{ "member.user": new mongoose.Types.ObjectId(userId) }] }
     );
+
+    // The new role may not have access to a private voice chat
+    await checkVoiceAccess(group._id);
 
     getIO().to(groupRoom(group._id)).emit("groups:update");
 

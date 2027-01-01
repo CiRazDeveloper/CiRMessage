@@ -2,7 +2,7 @@ import mod_channel from "../model/mod_channel.js";
 import mod_conversation from "../model/mod_conversation.js";
 import mod_group from "../model/mod_group.js";
 
-import { getHistoryFrom, getRole, hasRight, RIGHTS } from "./permissions.js";
+import { canAccessChannel, getHistoryFrom, hasRight, RIGHTS } from "./permissions.js";
 
 /** Socket.IO room names. Each user and each group has its own room. */
 export const userRoom = (userId) => `user:${userId}`;
@@ -26,7 +26,12 @@ export const findChannelTarget = async (channelId) => {
     return {
         channel,
         group,
-        rooms: [groupRoom(group._id)],
+        // Messages of private channels must not reach the other members
+        rooms: channel.isPrivate
+            ? group.members
+                .filter((m) => canAccessChannel(group, m.user, channel))
+                .map((m) => userRoom(m.user))
+            : [groupRoom(group._id)],
         getHiddenRooms: (date) => group.members
             .filter((m) => m.historyFrom && date < m.historyFrom)
             .map((m) => userRoom(m.user))
@@ -53,7 +58,7 @@ export const resolveTarget = async (type, id, userId) => {
         const channel = await findChannelTarget(id);
         // Voice chats have no messages
         if (!channel || channel.channel.type === "voice") return null;
-        if (!getRole(channel.group, userId)) return null;
+        if (!canAccessChannel(channel.group, userId, channel.channel)) return null;
 
         const { group } = channel;
 

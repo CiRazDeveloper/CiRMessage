@@ -1,0 +1,35 @@
+/* MenuButton.jsx: "⋯" button that opens a menu */
+
+.menu-button_main {
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    border-width: 0;
+    border-radius: 5px;
+
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.menu-button_main:hover,
+.menu-button_main[aria-expanded="true"] {
+    background-color: var(--color-background-hover);
+    color: var(--color-text);
+}
+
+/* Large enough for a finger */
+@media (max-width: 900px), (pointer: coarse) {
+    .menu-button_main {
+        width: 44px;
+        height: 44px;
+
+        font-size: 22px;
+    }
+}
