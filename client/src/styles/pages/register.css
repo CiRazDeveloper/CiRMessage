@@ -1,3 +1,5 @@
+/* Register.jsx: centered registration form */
+
 :root {
     --link-size: 15px;
 }
@@ -37,7 +39,7 @@
     padding-bottom: var(--element-space);
 }
 
-#register_secretInput::placeholder {
+#register_secret-input::placeholder {
     font-style:italic;
 }
 

@@ -1,0 +1,103 @@
+import "./../../styles/components/friend/friendPanel.css";
+
+import { useState } from "react";
+
+import Avatar from "../view/Avatar.jsx";
+import InputField from "../input/InputField.jsx";
+import { acceptFriendRequest, removeFriendship, sendFriendRequest } from "../../scripts/api.js";
+
+/** One person in the lists below. The buttons are passed as children. */
+function FriendRow({ user, isOnline, children }) {
+    return (
+        <div className="friend-panel_row">
+            <Avatar user={user} isOnline={isOnline} />
+            <span className="friend-panel_name">
+                {user.displayName} <small>@{user.username}</small>
+            </span>
+            {children}
+        </div>
+    );
+}
+
+/**
+ * Start view: add friends, answer requests and open chats.
+ *
+ * @param {object} friends - { friends, incoming, outgoing } from the API.
+ * @param {Set<string>} onlineIds - Ids of all users who are online.
+ * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
+ * @param {Function} onOpenChat - Receives the user id of the friend to chat with.
+ */
+function FriendPanel({ friends, onlineIds, run, onOpenChat }) {
+    const [username, setUsername] = useState("");
+
+    /** Send a friend request and clear the input if it worked. */
+    async function handleAdd(event) {
+        event.preventDefault();
+
+        const result = await run(() => sendFriendRequest(username));
+        if (result) setUsername("");
+    }
+
+    /** Unfriend someone after asking. */
+    function handleRemove({ _id, user }) {
+        if (window.confirm(`Remove ${user.displayName} from your friends?`)) {
+            run(() => removeFriendship(_id));
+        }
+    }
+
+    return (
+        <div className="friend-panel_main">
+            <h2>Friends</h2>
+
+            <form className="friend-panel_form" onSubmit={handleAdd}>
+                <InputField
+                    label="Add a friend by username"
+                    name="friend-panel_username-input"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                />
+                <button className="home_btn">Send request</button>
+            </form>
+
+            {friends.incoming.length > 0 && <h3>Received requests</h3>}
+            {friends.incoming.map(({ _id, user }) => (
+                <FriendRow key={_id} user={user}>
+                    <button type="button" className="home_btn" onClick={() => run(() => acceptFriendRequest(_id))}>
+                        Accept
+                    </button>
+                    <button type="button" className="home_btn-text" onClick={() => run(() => removeFriendship(_id))}>
+                        Decline
+                    </button>
+                </FriendRow>
+            ))}
+
+            {friends.outgoing.length > 0 && <h3>Sent requests</h3>}
+            {friends.outgoing.map(({ _id, user }) => (
+                <FriendRow key={_id} user={user}>
+                    <button type="button" className="home_btn-text" onClick={() => run(() => removeFriendship(_id))}>
+                        Cancel
+                    </button>
+                </FriendRow>
+            ))}
+
+            <h3>Your friends</h3>
+            {friends.friends.length === 0 && <p className="home_hint">No friends added yet.</p>}
+            {friends.friends.map((friend) => (
+                <FriendRow
+                    key={friend._id}
+                    user={friend.user}
+                    isOnline={onlineIds.has(friend.user._id)}
+                >
+                    <button type="button" className="home_btn" onClick={() => onOpenChat(friend.user._id)}>
+                        Message
+                    </button>
+                    <button type="button" className="home_btn-text" onClick={() => handleRemove(friend)}>
+                        Remove
+                    </button>
+                </FriendRow>
+            ))}
+        </div>
+    );
+}
+
+export default FriendPanel;

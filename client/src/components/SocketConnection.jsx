@@ -1,12 +1,24 @@
-import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useEffect } from "react";
 
+import { socket } from "../scripts/lib/socket.js";
+import { getUser } from "../scripts/storage.js";
+
+/**
+ * Keeps the socket connected while a protected page is open. Renders nothing.
+ * Without a logged in user (login bypass) no connection is made.
+ */
 function SocketConnection() {
-    const location = useLocation();
-
     useEffect(() => {
+        if (!getUser()) return;
 
-    }, [location.pathname]);
+        socket.connect();
+
+        return () => {
+            socket.disconnect();
+        };
+    }, []);
+
+    return null;
 }
 
 export default SocketConnection;

@@ -4,13 +4,16 @@ import crypto from "crypto";
 
 import { promisify } from "util";
 
+// Promise version of scrypt, so it can be awaited
 const scrypt = promisify(crypto.scrypt);
 
+// Sizes in bytes
 const SALT_LENGTH = Number(process.env.PASS_SALT_LENGTH);
 const KEY_LENGTH = Number(process.env.PASS_KEY_LENGTH);
 
 /**
  * Hash a password using scrypt.
+ * The result has the format "salt:hash", both hex encoded.
  */
 export const hashPassword = async (password) => {
     const salt = crypto.randomBytes(SALT_LENGTH).toString("hex");
@@ -38,6 +41,7 @@ export const verifyPassword = async (password, storedHash) => {
         return false;
     }
 
+    // Takes the same time for every input, so the hash cannot be guessed by measuring
     return crypto.timingSafeEqual(
         originalHashBuffer,
         hash

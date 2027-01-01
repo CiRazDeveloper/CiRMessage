@@ -6,6 +6,7 @@ import { decrypt } from "../../utility/crypt.js";
 import { hashPassword } from "../../utility/hash.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
+/** Returns an error message if no user was found, otherwise null. */
 async function checkUser(user) {
     if (!user) {
         return "You provided incorrect data!";
@@ -14,12 +15,13 @@ async function checkUser(user) {
     return null;
 }
 
+/** Same rules as in register_controller.js. Returns an error message or null. */
 async function checkPassword(password) {
     if (password.length < 8) {
         return "Password length must be eight (8) or more";
     }
 
-    const passwordRegex = new RegExp(process.env.PASSWORD_REGEX);
+    const passwordRegex = new RegExp(process.env.PASS_REGEX);
 
     if (!passwordRegex.test(password)) {
         return "The password needs to contain at least one (1) lowercase letter, one (1) uppercase letter, one (1) number and one (1) special character";
@@ -28,6 +30,7 @@ async function checkPassword(password) {
     return null;
 }
 
+/** Compares the provided secret with the encrypted one. Returns an error message or null. */
 async function checkSecret(providedSecret, storedSecret) {
     const decryptedSecret = await decrypt(storedSecret);
 
@@ -38,6 +41,10 @@ async function checkSecret(providedSecret, storedSecret) {
     return null;
 }
 
+/**
+ * POST /api/auth/resetPassword { identifier, secret, newPassword }
+ * Sets a new password if the secret chosen at the registration is correct.
+ */
 export const resetPassword = async (req, res) => {
     let { identifier, secret, newPassword } = req.body;
 
@@ -51,6 +58,8 @@ export const resetPassword = async (req, res) => {
 
         // Clean input
         identifier = identifier.trim().toLowerCase();
+        secret = secret.trim();
+        newPassword = newPassword.trim();
 
         const user = await mod_user.findOne({
             $or: [
@@ -60,7 +69,7 @@ export const resetPassword = async (req, res) => {
         });
 
         // Validate user
-        const userError = await checkUser(user, identifier);
+        const userError = await checkUser(user);
         if (userError) {
             return res
                 .status(STATUS_CODES.ERROR.WEB_BAD_REQUEST)

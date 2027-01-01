@@ -1,9 +1,16 @@
+/* Variables and basic rules for the whole client */
+
 :root {
     /* COLOR */
     --color-primary: #b60e25;
     --color-background-input: #0a0a0a;
+    --color-background: #0a0a0a;
+    --color-background-panel: #141414;
+    --color-background-hover: #241215;
     --color-border: #191919;
     --color-text: #ffffff;
+    --color-text-muted: #9a9a9a;
+    --color-online: #3fbf6f;
     --color-text-critical: #f87e7aff;
 
     /* FONT */

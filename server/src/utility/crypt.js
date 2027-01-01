@@ -2,10 +2,19 @@ import "dotenv/config";
 
 import crypto from "crypto";
 
+// AES-GCM encrypts the value and also detects manipulation
 const ALGORITHM = "aes-256-gcm";
+// 32 byte key, written as 64 hex characters in the environment
 const KEY = Buffer.from(process.env.SEC_KEY, "hex");
 
+/**
+ * Encrypt a text.
+ *
+ * @param {string} value - Plain text.
+ * @returns {Promise<string>} "iv:authTag:encrypted", each hex encoded.
+ */
 export const encrypt = async (value) => {
+    // Has to be new for every encryption
     const iv = crypto.randomBytes(12);
 
     const cipher = crypto.createCipheriv(ALGORITHM, KEY, iv);
@@ -24,6 +33,12 @@ export const encrypt = async (value) => {
     ].join(":");
 };
 
+/**
+ * Decrypt a text created by encrypt().
+ *
+ * @param {string} value - "iv:authTag:encrypted".
+ * @returns {Promise<string>} Plain text. Throws if the value was manipulated.
+ */
 export const decrypt = async (value) => {
     const [ivHex, authTagHex, encryptedHex] =
         value.split(":");

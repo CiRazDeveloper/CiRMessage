@@ -1,3 +1,7 @@
+/**
+ * Entry point of the server: configures Express and Socket.IO, registers all
+ * routes, connects to MongoDB and starts listening.
+ */
 
 import cookieParser from "cookie-parser";
 import dotenv from "dotenv";
@@ -14,8 +18,9 @@ import { getAllowedOrigins } from "./lib/cors.js";
 import routeAuth from "./route/auth.js";
 // import profileRoutes from "./route/profile.js";
 // import mediaRoutes from "./route/media.js";
-// import routesMessages from "./route/messages.js";
-// import routesGroups from "./route/groups.js";
+import routesMessages from "./route/messages.js";
+import routesGroups from "./route/groups.js";
+import routesFriends from "./route/friends.js";
 
 // --- CONFIGURATIONS ---
 dotenv.config();
@@ -23,13 +28,17 @@ dotenv.config();
 const app = express();
 const server = createServer(app);
 
+// __dirname does not exist in ES modules, so it is rebuilt here
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+// Parse JSON bodies, cookies and form data
 app.use(express.json());
 app.use(cookieParser());
 app.use(express.urlencoded({ extended: true }));
 
+// Only known websites may call the API with the login cookie.
+// Requests without an origin (same site, native tools) are allowed.
 const allowedOrigins = getAllowedOrigins().filter(Boolean);
 
 app.use(cors({
@@ -56,8 +65,9 @@ const HOST = process.env.HOST || "0.0.0.0";
 app.use("/api/auth", routeAuth);
 // app.use("/api/profile", profileRoutes);
 // app.use("/api/media", mediaRoutes);
-// app.use("/api/messages", routesMessages);
-// app.use("/api/groups", routesGroups);
+app.use("/api/messages", routesMessages);
+app.use("/api/groups", routesGroups);
+app.use("/api/friends", routesFriends);
 
 // --- HEALTH CHECK ---
 app.get("/api/health", (_req, res) => {
@@ -65,12 +75,15 @@ app.get("/api/health", (_req, res) => {
 });
 
 // --- PRODUCTION FRONTEND ---
+// In production this server also delivers the built client
 if (process.env.NODE_ENV === "production") {
     const clientDist = path.resolve(__dirname, "../../client/dist");
 
     app.use(express.static(clientDist));
 
-    app.get("*", (req, res, next) => {
+    // All other paths are handled by the React router.
+    // Express 5 requires a name for wildcards, a plain "*" crashes on startup.
+    app.get("/{*path}", (req, res, next) => {
         if (req.path.startsWith("/api/")) {
             return next();
         }
@@ -80,6 +93,7 @@ if (process.env.NODE_ENV === "production") {
 }
 
 // --- START SERVER ---
+/** Connect to the database first, then accept requests. Exits if anything fails. */
 async function startServer() {
     try {
         await connectDB();

@@ -1,81 +1,232 @@
 import "../styles/pages/home.css";
 
-import Scrollbar from '../components/utils/Scrollbar.jsx';
-import ShowGroup from "./../components/group/ShowGroup.jsx"
+import { useState } from "react";
+import { Navigate, useNavigate, useParams } from "react-router-dom";
+
+import AddGroup from "../components/group/AddGroup.jsx";
+import GroupSidebar from "../components/group/GroupSidebar.jsx";
+import MemberList from "../components/group/MemberList.jsx";
+import ShowGroup from "../components/group/ShowGroup.jsx";
+import FriendPanel from "../components/friend/FriendPanel.jsx";
+import Loading from "../components/Loading.jsx";
+import ConversationList from "../components/message/ConversationList.jsx";
+import MessageView from "../components/message/MessageView.jsx";
+import Scrollbar from "../components/view/Scrollbar.jsx";
+
+import { getErrorMessage, logout, openConversation } from "../scripts/api.js";
+import { canManage } from "../scripts/roles.js";
+import { getUser, removeUser } from "../scripts/storage.js";
+import { useHomeData } from "../scripts/useHomeData.js";
 
 import cirazImg from "./../assets/CiRaz-Image.PNG";
 
-
+/**
+ * Main page: group bar, sidebar and view, from left to right.
+ * The URL decides what is open:
+ *   /home                        friends
+ *   /chat/:conversationId        direct messages
+ *   /group/:groupId/:channelId   channel of a group
+ */
 function Home() {
+    const navigate = useNavigate();
+    const { groupId, channelId, conversationId } = useParams();
+
+    // null if the page was opened through the login bypass
+    const [user] = useState(getUser);
+    const [isAddingGroup, setIsAddingGroup] = useState(false);
+
+    const {
+        groups,
+        friends,
+        conversations,
+        onlineIds,
+        isLoaded,
+        error,
+        setError,
+        refreshGroups,
+        refreshConversations
+    } = useHomeData(user?._id);
+
+    const group = groups.find((g) => g._id === groupId);
+    const role = group?.members.find((m) => m.user._id === user?._id)?.role;
+    const channel = group?.channels.find((c) => c._id === channelId);
+    const conversation = conversations.find((c) => c._id === conversationId);
+
+    /**
+     * Run an API call for a component and show the error message if it fails.
+     *
+     * @param {Function} action - Returns the promise of the API call.
+     * @returns {Promise<*>} The response data, or null if the call failed.
+     */
+    async function run(action) {
+        try {
+            setError("");
+            return await action();
+        } catch (requestError) {
+            setError(getErrorMessage(requestError));
+            return null;
+        }
+    }
+
+    /** Open a page and close the "add group" view. */
+    function open(path) {
+        setIsAddingGroup(false);
+        navigate(path);
+    }
+
+    /** Load the new group before opening it, otherwise it would count as unknown. */
+    async function handleGroupAdded(id) {
+        await refreshGroups();
+        open(`/group/${id}`);
+    }
+
+    /** Open the chat with a friend. */
+    async function handleOpenChat(friendId) {
+        const result = await run(() => openConversation(friendId));
+        if (!result) return;
+
+        await refreshConversations();
+        open(`/chat/${result._id}`);
+    }
+
+    /** Log out and return to the login page. */
+    async function handleLogout() {
+        // Without a session there is no cookie to delete
+        if (user && !await run(logout)) return;
+
+        removeUser();
+        navigate("/login");
+    }
+
+    /** Choose the content of the large area on the right. */
+    function renderView() {
+        if (isAddingGroup) {
+            return <AddGroup run={run} onAdded={handleGroupAdded} />;
+        }
+
+        if (!isLoaded) {
+            return <Loading fullScreen={false} />;
+        }
+
+        if (groupId) {
+            // Unknown group: left, removed or deleted
+            if (!group) return <Navigate to="/home" replace />;
+
+            if (!channel) {
+                // No or unknown channel: open the first one
+                return group.channels.length > 0
+                    ? <Navigate to={`/group/${group._id}/${group.channels[0]._id}`} replace />
+                    : <p className="home_hint">This group has no channels.</p>;
+            }
+
+            return (
+                <MessageView
+                    key={channel._id}
+                    type="channel"
+                    targetId={channel._id}
+                    title={`# ${channel.name}`}
+                    userId={user._id}
+                    canModerate={canManage(role)}
+                    run={run}
+                />
+            );
+        }
+
+        if (conversationId) {
+            if (!conversation) return <Navigate to="/home" replace />;
+
+            return (
+                <MessageView
+                    key={conversation._id}
+                    type="conversation"
+                    targetId={conversation._id}
+                    title={conversation.user.displayName}
+                    userId={user._id}
+                    canModerate={false}
+                    run={run}
+                />
+            );
+        }
+
+        return (
+            <FriendPanel
+                friends={friends}
+                onlineIds={onlineIds}
+                run={run}
+                onOpenChat={handleOpenChat}
+            />
+        );
+    }
+
     return (
         <div className="home_main">
             <Scrollbar className="home_group-scroll">
                 <div className="home_group">
                     <ShowGroup
+                        name="Direct messages"
                         img={cirazImg}
+                        isActive={!groupId && !isAddingGroup}
+                        onToggle={() => open("/home")}
                     />
+
+                    {groups.map((g) => (
+                        <ShowGroup
+                            key={g._id}
+                            name={g.name}
+                            isActive={g._id === groupId && !isAddingGroup}
+                            onToggle={() => open(`/group/${g._id}`)}
+                        />
+                    ))}
 
                     <ShowGroup
-                        img={cirazImg}
+                        name="Add group"
+                        symbol="+"
+                        isActive={isAddingGroup}
+                        onToggle={() => setIsAddingGroup(true)}
                     />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
-                    <ShowGroup
-                        img={cirazImg}
-                    />
-
                 </div>
             </Scrollbar>
 
-            <div className="home_sidebar">
-                
+            {/* Choosing something in the sidebar also closes the "add group" view */}
+            <div className="home_sidebar" onClick={() => setIsAddingGroup(false)}>
+                <Scrollbar className="home_sidebar-scroll">
+                    {group
+                        ? <GroupSidebar key={group._id} group={group} role={role} run={run} />
+                        : <ConversationList conversations={conversations} onlineIds={onlineIds} />}
+                </Scrollbar>
+
+                <div className="home_user">
+                    <span>{user?.displayName ?? "Not logged in"}</span>
+                    <button type="button" className="home_btn-text" onClick={handleLogout}>
+                        {user ? "Logout" : "Login"}
+                    </button>
+                </div>
             </div>
 
             <div className="home_view">
+                {!user && (
+                    <p className="home_notice">
+                        Preview without login: the login bypass is active, so no data is loaded.
+                    </p>
+                )}
+
+                {error && (
+                    <p className="home_notice home_notice-error" role="alert">
+                        {error}
+                        <button type="button" className="home_btn-text" onClick={() => setError("")}>
+                            Close
+                        </button>
+                    </p>
+                )}
+
+                <div className="home_content">{renderView()}</div>
             </div>
+
+            {group && !isAddingGroup && (
+                <Scrollbar className="home_members-scroll">
+                    <MemberList group={group} role={role} onlineIds={onlineIds} run={run} />
+                </Scrollbar>
+            )}
         </div>
     );
 }

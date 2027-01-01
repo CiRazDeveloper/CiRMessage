@@ -9,6 +9,7 @@ import { saveUser } from "./../scripts/storage.js";
 
 // import { useNotification } from "../scripts/notification_context.js";
 
+/** Registration page. The secret is needed later to reset a forgotten password. */
 function Register() {
     const navigate = useNavigate();
     // const { showNotification } = useNotification();
@@ -19,6 +20,7 @@ function Register() {
     const [password, setPassword] = useState("");
     const [secret, setSecret] = useState("");
 
+    /** Create the account. The server also logs the new user in. */
     async function handleRegister(event) {
         event.preventDefault();
 
@@ -31,9 +33,7 @@ function Register() {
                 password
             });
 
-            console.log(response.data);
-
-            saveUser(response.data.user);
+            saveUser(response.data);
 
             // showNotification("Account created successfully", "success", { dismiss: "automatic",});
 
@@ -78,7 +78,7 @@ function Register() {
                             name="register_secret-input"
                             type="password"
                             isRequired
-                            onChange={(e) => setPassword(e.target.value)}
+                            onChange={(e) => setSecret(e.target.value)}
                         />
 
                         <InputField
@@ -86,7 +86,7 @@ function Register() {
                             name="register_password-input"
                             type="password"
                             isRequired
-                            onChange={(e) => setSecret(e.target.value)}
+                            onChange={(e) => setPassword(e.target.value)}
                         />
                     </div>
 

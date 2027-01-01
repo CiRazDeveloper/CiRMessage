@@ -1,3 +1,5 @@
+/* InputField.jsx: label with an input below */
+
 .input-field_main {
     display: flex;
     flex-direction: column;
@@ -31,4 +33,4 @@
     border-color: var(--color-border);
 
     font-size: auto;
-}
+}

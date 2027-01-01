@@ -2,8 +2,13 @@ import "dotenv/config";
 
 import mongoose from "mongoose";
 
+/**
+ * Connect to MongoDB using the MONGO_* environment variables.
+ * Throws if the connection fails, so that the server does not start without a database.
+ */
 export const connectDB = async () => {
     try {
+        // Encoded, because special characters would break the URI
         const user = encodeURIComponent(process.env.MONGO_USER);
         const password = encodeURIComponent(process.env.MONGO_PASSWORD);
         const host = process.env.MONGO_HOST;

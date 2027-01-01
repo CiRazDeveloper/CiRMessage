@@ -1,0 +1,33 @@
+/* GroupSidebar.jsx: channels and settings of the open group */
+
+.group-sidebar_main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    padding: 15px;
+}
+
+.group-sidebar_main > .home_btn-text {
+    align-self: flex-start;
+}
+
+.group-sidebar_channel {
+    display: flex;
+    align-items: center;
+}
+
+.group-sidebar_invite {
+    background-color: var(--color-background-input);
+
+    padding: 8px;
+    border-radius: 5px;
+
+    overflow-wrap: anywhere;
+    user-select: all; /* One click selects the whole code */
+}
+
+.group-sidebar_main > .group-sidebar_exit {
+    color: var(--color-text-critical);
+    margin-top: 25px;
+}

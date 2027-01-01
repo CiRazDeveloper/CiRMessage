@@ -1,0 +1,14 @@
+/* ConversationList.jsx: sidebar with all direct chats */
+
+.conversation-list_main {
+    display: flex;
+    flex-direction: column;
+
+    padding: 15px;
+}
+
+.conversation-list_name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

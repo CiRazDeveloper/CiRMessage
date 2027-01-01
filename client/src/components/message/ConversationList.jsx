@@ -1,0 +1,31 @@
+import "./../../styles/components/message/conversationList.css";
+
+import { NavLink } from "react-router-dom";
+
+import Avatar from "../view/Avatar.jsx";
+
+/**
+ * Sidebar outside of groups: link to the friends view and all direct chats.
+ *
+ * @param {object[]} conversations - List of { _id, user } from the API.
+ * @param {Set<string>} onlineIds - Ids of all users who are online.
+ */
+function ConversationList({ conversations, onlineIds }) {
+    return (
+        <div className="conversation-list_main">
+            <NavLink className="home_link" to="/home">Friends</NavLink>
+
+            <h3>Direct messages</h3>
+            {conversations.length === 0 && <p className="home_hint">No chats yet.</p>}
+
+            {conversations.map(({ _id, user }) => (
+                <NavLink className="home_link" to={`/chat/${_id}`} key={_id}>
+                    <Avatar user={user} isOnline={onlineIds.has(user._id)} />
+                    <span className="conversation-list_name">{user.displayName}</span>
+                </NavLink>
+            ))}
+        </div>
+    );
+}
+
+export default ConversationList;

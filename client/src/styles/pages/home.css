@@ -1,48 +1,224 @@
+/* Home.jsx: group bar, sidebar, view and member list next to each other.
+   The shared elements (.home_btn, .home_input, ...) are used by all components inside Home. */
+
 .home_main {
+    background-color: var(--color-background);
+    color: var(--color-text);
+
     display: flex;
     flex-direction: row;
-    
+
     width: 100%;
     height: 100vh;
 
     gap: 3px;
+
+    font-family: var(--font-primary);
+}
+
+.home_main h2 {
+    margin: 0;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+}
+
+.home_main h3 {
+    color: var(--color-text-muted);
+
+    margin: 15px 0 5px;
+    font-size: 14px;
+}
+
+/* --- COLUMNS --- */
+
+.home_group-scroll,
+.home_sidebar,
+.home_view,
+.home_members-scroll {
+    background-color: var(--color-background-panel);
+
+    height: 100%;
+    min-height: 0;
+
+    border-radius: 10px;
 }
 
 .home_group-scroll {
-    height: 100%;
-    min-height: 0;
+    flex: 0 0 80px;
 }
 
 .home_group {
-    background-color: aqua;
-    
     display: flex;
     flex-direction: column;
-    flex-basis: 80px;
-    flex-grow: 0;
-    flex-shrink: 0;
-
-    border-radius: 10px;
 
     align-items: center;
 }
 
 .home_sidebar {
-    background-color: chartreuse;
-    
-    flex-basis: 300px;
-    flex-grow: 0;
-    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 260px;
 
-    border-radius: 10px;
+    overflow: hidden;
+}
+
+.home_sidebar-scroll {
+    flex: 1;
+    min-height: 0;
 }
 
 .home_view {
-    background-color: orange;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 
-    flex-basis: 0%;
-    flex-grow: 1;
-    flex-shrink: 1;
+    /* Allows long words to wrap instead of widening the page */
+    min-width: 0;
+}
 
-    border-radius: 10px;
+.home_content {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+}
+
+.home_members-scroll {
+    flex: 0 0 220px;
+}
+
+/* Logged in user at the bottom of the sidebar */
+.home_user {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 12px 15px;
+    gap: 10px;
+
+    border-top: 1px solid var(--color-background-hover);
+}
+
+.home_user span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* --- SHARED ELEMENTS --- */
+
+.home_btn {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+
+    min-height: 36px;
+    padding: 0 15px;
+
+    border-width: 0;
+    border-radius: 5px;
+
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.home_btn:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.home_btn-text {
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    padding: 4px;
+
+    border-width: 0;
+    cursor: pointer;
+}
+
+.home_btn-text:hover {
+    color: var(--color-text-critical);
+}
+
+.home_input {
+    background-color: var(--color-background-input);
+    color: var(--color-text);
+
+    width: 100%;
+    min-width: 0;
+    padding: 8px;
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 5px;
+
+    font: inherit;
+    resize: none;
+}
+
+.home_inline-form {
+    display: flex;
+    gap: 5px;
+    margin-top: 5px;
+}
+
+.home_link {
+    color: var(--color-text);
+
+    display: flex;
+    flex: 1;
+    align-items: center;
+
+    min-width: 0;
+    padding: 8px;
+    gap: 10px;
+
+    border-left: 3px solid transparent;
+    border-radius: 5px;
+
+    text-decoration: none;
+    overflow-wrap: anywhere;
+}
+
+.home_link:hover,
+.home_link.active {
+    background-color: var(--color-background-hover);
+}
+
+/* .active is set by NavLink */
+.home_link.active {
+    border-left-color: var(--color-primary);
+}
+
+.home_hint {
+    color: var(--color-text-muted);
+    padding: 5px;
+    margin: 0;
+}
+
+.home_notice {
+    background-color: var(--color-background-hover);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    margin: 10px 10px 0;
+    padding: 10px;
+
+    border-radius: 5px;
+}
+
+.home_notice-error {
+    color: var(--color-text-critical);
+}
+
+/* --- SMALL SCREENS --- */
+
+@media (max-width: 900px) {
+    .home_sidebar {
+        flex-basis: 180px;
+    }
+
+    .home_members-scroll {
+        display: none;
+    }
 }

@@ -1,0 +1,29 @@
+/* MemberList.jsx: column with all members of the open group */
+
+.member-list_main {
+    padding: 0 15px 15px;
+}
+
+.member-list_member {
+    display: flex;
+
+    padding: 8px 0;
+    gap: 10px;
+}
+
+.member-list_info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.member-list_info small {
+    color: var(--color-text-muted);
+}
+
+.member-list_info .home_btn-text {
+    padding: 2px 0;
+}

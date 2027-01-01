@@ -1,3 +1,5 @@
+/* ShowInput.jsx: eye button next to password fields */
+
 :root {
     --img-width: calc(var(--element-height) - 25px);
 }
@@ -17,4 +19,4 @@
     width: calc(var(--img-width) + 10px);
     height: var(--img-width);
     object-fit: scale-down;
-}
+}

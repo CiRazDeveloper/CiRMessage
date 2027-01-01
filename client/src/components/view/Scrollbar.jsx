@@ -2,17 +2,29 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import "./../../styles/components/view/scrollbar.css";
 
+// Smallest height of the thumb in pixels, so it stays clickable in long lists
 const MIN_THUMB = 32;
 
+/**
+ * Scrollable area with a custom scrollbar. The content scrolls natively, only
+ * the bar is drawn by this component.
+ *
+ * @param {*} children - The scrollable content.
+ * @param {string} className - Extra class for the outer element. Has to limit the height.
+ * @param {object} style - Extra inline style for the outer element.
+ */
 export default function Scrollbar({ children, className = '', style }) {
+    // viewport = visible part, content = everything inside, track = area of the bar
     const viewportRef = useRef(null);
     const contentRef = useRef(null);
     const trackRef = useRef(null);
+    // Mouse and scroll position at the start of a drag
     const dragRef = useRef({ startY: 0, startScroll: 0 });
 
     const [thumb, setThumb] = useState({ size: 0, offset: 0, visible: false });
     const [dragging, setDragging] = useState(false);
 
+    // Keeps the bar visible for a moment after scrolling
     const [scrolling, setScrolling] = useState(false);
     const hideTimer = useRef(null);
 
@@ -26,6 +38,7 @@ export default function Scrollbar({ children, className = '', style }) {
         const trackHeight = track.clientHeight;
         const maxScroll = scrollHeight - clientHeight;
 
+        // Everything fits, no bar needed
         if (maxScroll <= 1) {
             setThumb((t) => (t.visible ? { ...t, visible: false } : t));
             return;
@@ -36,6 +49,7 @@ export default function Scrollbar({ children, className = '', style }) {
         setThumb({ size, offset, visible: true });
     }, []);
 
+    // Keep the thumb in sync with scrolling and with size changes
     useEffect(() => {
         const el = viewportRef.current;
         update();

@@ -1,6 +1,8 @@
+/* ShowGroup.jsx: square button in the group bar */
 
-#show-group_btn {
-    background-color: transparent;
+.show-group_btn {
+    background-color: var(--color-background-hover);
+    color: var(--color-text);
 
     width: 60px;
     height: 60px;
@@ -10,11 +12,20 @@
 
     border-radius: 5px;
     border-width: 0px;
+
+    font-size: 20px;
+    font-weight: bold;
+    cursor: pointer;
+    overflow: hidden;
 }
 
-#show-group_btn img {
+.show-group_btn:hover,
+.show-group_btn-active {
+    outline: 2px solid var(--color-primary);
+}
+
+.show-group_btn img {
+    display: block;
     width: 100%;
     height: 100%;
-
-    border-width: 0px;
 }

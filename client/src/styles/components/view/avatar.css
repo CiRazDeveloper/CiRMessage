@@ -1,0 +1,45 @@
+/* Avatar.jsx: round picture or letter with an optional status dot */
+
+.avatar_main {
+    position: relative;
+    flex-shrink: 0;
+
+    width: 36px;
+    height: 36px;
+}
+
+.avatar_main img,
+.avatar_letter {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 50%;
+
+    font-weight: bold;
+    object-fit: cover;
+}
+
+.avatar_status {
+    background-color: var(--color-text-muted);
+
+    position: absolute;
+    right: -2px;
+    bottom: -2px;
+
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid var(--color-background-panel);
+    border-radius: 50%;
+}
+
+.avatar_status-online {
+    background-color: var(--color-online);
+}

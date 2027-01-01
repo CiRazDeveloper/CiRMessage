@@ -5,10 +5,10 @@ import InputField from "../components/input/InputField.jsx"
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { axiosInstance } from "./../scripts/lib/axios.js";
-import { saveUser } from "./../scripts/storage.js";
 
 // import { useNotification } from "../scripts/notification_context.js";
 
+/** Page to set a new password using the secret from the registration. */
 function ResetPassword() {
     const navigate = useNavigate();
     // const { showNotification } = useNotification();
@@ -17,17 +17,16 @@ function ResetPassword() {
     const [secret, setSecret] = useState("");
     const [newPassword, setPassword] = useState("");
 
+    /** Set the new password, then go back to the login. */
     async function handleResetPassword(event) {
         event.preventDefault();
 
         try {
-            const response = await axiosInstance.post("/auth/resetPassword", {
+            await axiosInstance.post("/auth/resetPassword", {
                 identifier,
                 secret,
                 newPassword,
             });
-
-            console.log(response.data);
 
             // showNotification("Password reset successfully", "success", { dismiss: "automatic",});
 

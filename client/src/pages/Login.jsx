@@ -6,9 +6,11 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { axiosInstance } from "./../scripts/lib/axios.js";
 import { saveUser } from "./../scripts/storage.js";
+import { AUTH_BYPASS } from "./../scripts/security/authCheck.js";
 
 // import { useNotification } from "../scripts/notification_context.js";
 
+/** Login page. Accepts the email or the username. */
 function Login() {
     const navigate = useNavigate();
     // const { showNotification } = useNotification();
@@ -17,24 +19,24 @@ function Login() {
     const [password, setPassword] = useState("");
 
 
+    /** Log in and open the home page. Skips the server while AUTH_BYPASS is active. */
     async function handleLogin(event) {
         event.preventDefault();
 
         try {
+            if (AUTH_BYPASS) {
+                navigate("/home");
+                return;
+            }
+
+            const response = await axiosInstance.post("/auth/login", {
+                identifier,
+                password
+            });
+
+            saveUser(response.data);
+            // showNotification("Login successful", "success", { dismiss: "automatic",});
             navigate("/home");
-
-            // const response = await axiosInstance.post("/auth/login", {
-            //     identifier,
-            //     password
-            // });
-
-            // console.log(response.data);
-
-            // if (response.status === 200) {
-            //     saveUser(response.data.user);
-            //     // showNotification("Login successful", "success", { dismiss: "automatic",});
-            //     navigate("/home");
-            // }
 
         } catch (error) {
             console.error("Login failed:", error);

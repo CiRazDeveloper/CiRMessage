@@ -5,6 +5,7 @@ import mod_user from "../model/mod_user.js";
 
 import { STATUS_CODES } from "../utility/status_codes.js";
 
+/** Read the login cookie. Answers 401 and returns null if it is missing. */
 const checkToken = (req, res) => {
     const token = req.cookies?.jwt;
 
@@ -19,14 +20,16 @@ const checkToken = (req, res) => {
     return token;
 };
 
+/** Decode a token. Throws if it is invalid or expired. */
 const verifyToken = (token) => {
     return jwt.verify(token, process.env.JWT_SECRET);
 };
 
+/** Load the user of a token without sensitive fields. Answers 404 and returns null if missing. */
 const findUser = async (userId, res) => {
     const user = await mod_user
         .findById(userId)
-        .select("-password");
+        .select("-password -secret");
 
     if (!user) {
         res
@@ -39,6 +42,10 @@ const findUser = async (userId, res) => {
     return user;
 };
 
+/**
+ * Middleware for routes that require a login.
+ * Makes the logged in user available as req.user.
+ */
 export const protectRoute = async (req, res, nextFunc) => {
     try {
         const token = checkToken(req, res);
@@ -52,6 +59,13 @@ export const protectRoute = async (req, res, nextFunc) => {
         req.user = user;
         nextFunc();
     } catch (error) {
+        // Invalid or expired token: the user has to log in again, this is no server error
+        if (error instanceof jwt.JsonWebTokenError) {
+            return res
+                .status(STATUS_CODES.ERROR.WEB_UNAUTHORIZED)
+                .json({ message: "Unauthorized access - Invalid token" });
+        }
+
         console.log("Error in auth middleware: ", error);
 
         return res

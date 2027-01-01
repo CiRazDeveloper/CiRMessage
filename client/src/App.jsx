@@ -13,21 +13,25 @@ import Login from "./pages/Login.jsx";
 import Register from "./pages/Register.jsx";
 import ResetPassword from "./pages/ResetPassword.jsx";
 
+/**
+ * Root component: maps URLs to pages.
+ * Everything inside ProtectedRoute requires a login, unknown URLs lead to /home.
+ */
 function App() {
     return (
         <BrowserRouter>
             <Routes>
 
-                {/* Public route */}
+                {/* Public routes */}
                 <Route path="/login" element={<Login />} />
                 <Route path="/register" element={<Register />} />
                 <Route path="/resetPassword" element={<ResetPassword />} />
 
-                {/* Protected route */}
+                {/* Protected routes. All show Home, the URL decides what is opened in it */}
                 <Route element={<ProtectedRoute />}>
                     <Route path="/home" element={<Home />} />
-                    {/* <Route path="/chat/:id" element={<Chat />} />
-                    <Route path="/group/:id" element={<Chat />} /> */}
+                    <Route path="/chat/:conversationId" element={<Home />} />
+                    <Route path="/group/:groupId/:channelId?" element={<Home />} />
                 </Route>
 
                 {/* Default */}

@@ -1,0 +1,65 @@
+/* MessageItem.jsx: one message */
+
+.message-item_main {
+    display: flex;
+
+    padding: 8px;
+    gap: 12px;
+
+    border-radius: 5px;
+}
+
+.message-item_main:hover {
+    background-color: var(--color-background-hover);
+}
+
+.message-item_body {
+    flex: 1;
+    min-width: 0;
+}
+
+.message-item_header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px;
+}
+
+.message-item_header small {
+    color: var(--color-text-muted);
+}
+
+.message-item_body p {
+    margin: 4px 0 0;
+
+    /* Keep line breaks, but wrap long words and links */
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+/* Sent, delivered or read */
+.message-item_status {
+    color: var(--color-text-muted);
+
+    display: block;
+    margin-top: 4px;
+
+    font-size: 12px;
+}
+
+/* Only visible on hover or keyboard focus */
+.message-item_actions {
+    opacity: 0;
+}
+
+.message-item_main:hover .message-item_actions,
+.message-item_actions:focus-within {
+    opacity: 1;
+}
+
+/* Touch screens have no hover */
+@media (hover: none) {
+    .message-item_actions {
+        opacity: 1;
+    }
+}

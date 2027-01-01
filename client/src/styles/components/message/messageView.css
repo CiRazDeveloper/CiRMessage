@@ -1,0 +1,70 @@
+/* MessageView.jsx: title, messages and input below each other */
+
+.message-view_main {
+    display: flex;
+    flex-direction: column;
+
+    height: 100%;
+}
+
+.message-view_main > h2 {
+    padding: 15px;
+    border-bottom: 1px solid var(--color-background-hover);
+}
+
+.message-view_scroll {
+    flex: 1;
+    min-height: 0;
+}
+
+.message-view_list {
+    display: flex;
+    flex-direction: column;
+
+    padding: 10px 15px 0;
+}
+
+/* Date between two lines, above the first message of a day */
+.message-view_day {
+    color: var(--color-text-muted);
+
+    display: flex;
+    align-items: center;
+
+    margin: 10px 0;
+    gap: 10px;
+
+    font-size: 13px;
+}
+
+.message-view_day::before,
+.message-view_day::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--color-background-hover);
+}
+
+/* Needs a size to be detected by the IntersectionObserver */
+.message-view_end {
+    flex-shrink: 0;
+    height: 10px;
+}
+
+/* Fixed height, so the layout does not jump */
+.message-view_typing {
+    color: var(--color-text-muted);
+
+    height: 20px;
+    padding: 0 15px;
+
+    font-size: 13px;
+    overflow: hidden;
+}
+
+.message-view_form {
+    display: flex;
+    align-items: stretch;
+
+    padding: 5px 15px 15px;
+    gap: 10px;
+}

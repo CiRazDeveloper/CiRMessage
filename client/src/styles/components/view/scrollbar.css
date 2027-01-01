@@ -1,3 +1,5 @@
+/* Scrollbar.jsx: scroll area with a custom bar */
+
 .scrollbar-root {
     position: relative;
     overflow: hidden;
@@ -57,4 +59,4 @@
 .scrollbar-thumb:hover,
 .scrollbar-dragging > .scrollbar-track .scrollbar-thumb {
     background: #292b2f;
-}
+}

@@ -1,3 +1,4 @@
+/** HTTP status codes used by the API, so controllers do not contain bare numbers. */
 export const STATUS_CODES = {
     ERROR: {
         // Server

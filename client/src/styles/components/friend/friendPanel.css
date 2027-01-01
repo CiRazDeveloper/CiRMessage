@@ -1,0 +1,40 @@
+/* FriendPanel.jsx: friends, requests and the form to add someone */
+
+.friend-panel_main {
+    max-width: 700px;
+    padding: 20px;
+}
+
+.friend-panel_form {
+    display: flex;
+    align-items: flex-end;
+
+    margin-top: 15px;
+    gap: 10px;
+}
+
+.friend-panel_form .input-field_main {
+    flex: 1;
+}
+
+.friend-panel_form .home_btn {
+    height: var(--element-height);
+}
+
+.friend-panel_row {
+    display: flex;
+    align-items: center;
+
+    padding: 8px 0;
+    gap: 10px;
+}
+
+.friend-panel_name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.friend-panel_name small {
+    color: var(--color-text-muted);
+}
