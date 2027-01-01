@@ -1,0 +1,51 @@
+/* DropdownMenu.jsx: menu at a button or at the cursor. The position is set by the script */
+
+.dropdown-menu_main {
+    background-color: var(--color-background-input);
+
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 30;
+
+    display: flex;
+    flex-direction: column;
+
+    min-width: 150px;
+    padding: 5px;
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+}
+
+.dropdown-menu_main button {
+    background-color: transparent;
+    color: var(--color-text);
+
+    min-height: 36px;
+    padding: 0 12px;
+
+    border-width: 0;
+    border-radius: 5px;
+
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.dropdown-menu_main button:hover,
+.dropdown-menu_main button:focus-visible {
+    background-color: var(--color-background-hover);
+}
+
+.dropdown-menu_main .dropdown-menu_critical {
+    color: var(--color-text-critical);
+}
+
+/* Large enough for a finger */
+@media (pointer: coarse) {
+    .dropdown-menu_main button {
+        min-height: 48px;
+    }
+}

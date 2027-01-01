@@ -1,10 +1,11 @@
 import "./../../styles/components/message/messageItem.css";
 
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Attachment from "./Attachment.jsx";
 import Avatar from "../view/Avatar.jsx";
+import DropdownMenu from "../view/DropdownMenu.jsx";
 import { deleteMessage, editMessage } from "../../scripts/api.js";
 import { formatDay, formatTime, isPast, isSameDay } from "../../scripts/date.js";
 
@@ -53,7 +54,8 @@ function InviteLink({ invite, isOwn }) {
 }
 
 /**
- * A single message with its edit and delete actions.
+ * A single message. "Edit" and "Delete" are in a menu, which opens with the "⋯" button or,
+ * with a mouse, by a right click on the message.
  *
  * @param {object} message - Message from the API, with populated author.
  * @param {string} [authorStatus] - Status of the author, missing if the account was deleted.
@@ -64,10 +66,19 @@ function InviteLink({ invite, isOwn }) {
 function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
     // null = not editing, otherwise the text in the edit field
     const [draft, setDraft] = useState(null);
-    // Touch screens: whether the actions are visible. With a mouse they appear on hover
-    const [isMenuOpen, setIsMenuOpen] = useState(false);
+    // Where the menu is open, null = closed. See DropdownMenu.jsx
+    const [menuPosition, setMenuPosition] = useState(null);
+    const menuButtonRef = useRef(null);
+    const closeMenu = useCallback(() => setMenuPosition(null), []);
+
     const author = message.author ?? DELETED_USER;
+
     const canEdit = isOwn && !message.invite && !message.attachment;
+    const actions = [
+        canEdit && { label: "Edit", onSelect: () => setDraft(message.content) },
+        canDelete && { label: "Delete", onSelect: handleDelete, isCritical: true }
+    ].filter(Boolean);
+    const hasMenu = actions.length > 0 && draft === null && !message.removedMedia;
 
     /** Save the edited text. Stays in edit mode if the server rejects it. */
     async function handleSave(event) {
@@ -86,8 +97,29 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
         }
     }
 
+    /** Open the menu below the "⋯" button, or close it. */
+    function handleMenuButton(event) {
+        const { right, top, bottom } = event.currentTarget.getBoundingClientRect();
+        setMenuPosition(menuPosition ? null : { x: right, y: bottom, flipY: top, alignRight: true });
+    }
+
+    /**
+     * Right click: open the menu at the cursor. The menu of the browser stays available for
+     * pictures, videos, links and selected text, and for a long press on touch screens.
+     */
+    function handleContextMenu(event) {
+        const isBrowserMenuUseful = event.target.closest("a, img, video")
+            || !window.getSelection().isCollapsed
+            || window.matchMedia("(hover: none)").matches;
+
+        if (!hasMenu || isBrowserMenuUseful) return;
+
+        event.preventDefault();
+        setMenuPosition({ x: event.clientX, y: event.clientY });
+    }
+
     return (
-        <div className="message-item_main">
+        <div className="message-item_main" onContextMenu={handleContextMenu}>
             <Avatar user={author} status={authorStatus} />
 
             <div className="message-item_body">
@@ -127,38 +159,28 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                 )}
             </div>
 
-            {draft === null && !message.removedMedia && (canEdit || canDelete) && (
-                <>
-                    <button
-                        type="button"
-                        className="home_btn-text message-item_menu"
-                        onClick={() => setIsMenuOpen(!isMenuOpen)}
-                        aria-expanded={isMenuOpen}
-                        aria-label="Message actions"
-                    >
-                        ⋯
-                    </button>
+            {hasMenu && (
+                <button
+                    type="button"
+                    className="message-item_menu"
+                    ref={menuButtonRef}
+                    onClick={handleMenuButton}
+                    aria-haspopup="menu"
+                    aria-expanded={menuPosition !== null}
+                    aria-label="Message actions"
+                >
+                    ⋯
+                </button>
+            )}
 
-                    <div className={`message-item_actions ${isMenuOpen ? "message-item_actions-open" : ""}`}>
-                        {canEdit && (
-                            <button
-                                type="button"
-                                className="home_btn-text"
-                                onClick={() => {
-                                    setDraft(message.content);
-                                    setIsMenuOpen(false);
-                                }}
-                            >
-                                Edit
-                            </button>
-                        )}
-                        {canDelete && (
-                            <button type="button" className="home_btn-text" onClick={handleDelete}>
-                                Delete
-                            </button>
-                        )}
-                    </div>
-                </>
+            {hasMenu && menuPosition && (
+                <DropdownMenu
+                    label="Message actions"
+                    items={actions}
+                    position={menuPosition}
+                    anchorRef={menuButtonRef}
+                    onClose={closeMenu}
+                />
             )}
         </div>
     );

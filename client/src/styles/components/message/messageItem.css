@@ -65,47 +65,47 @@
     font-size: 12px;
 }
 
-/* Opens the actions, only needed on touch screens */
+/* "⋯" button. With a mouse only visible on hover, keyboard focus or while the menu is open */
 .message-item_menu {
-    display: none;
-}
+    background-color: transparent;
+    color: var(--color-text-muted);
 
-/* Only visible on hover or keyboard focus */
-.message-item_actions {
+    flex-shrink: 0;
+    align-self: flex-start;
+
+    width: 36px;
+    height: 32px;
+    padding: 0;
+
+    border-width: 0;
+    border-radius: 5px;
+
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+
     opacity: 0;
 }
 
-.message-item_main:hover .message-item_actions,
-.message-item_actions:focus-within {
+.message-item_main:hover .message-item_menu,
+.message-item_menu:focus-visible,
+.message-item_menu[aria-expanded="true"] {
     opacity: 1;
 }
 
-/* Touch screens have no hover: a button opens the actions in a line below the message */
+.message-item_menu:hover,
+.message-item_menu[aria-expanded="true"] {
+    background-color: var(--color-background);
+    color: var(--color-text);
+}
+
+/* Touch screens have no hover and need a larger button */
 @media (hover: none) {
-    .message-item_main {
-        flex-wrap: wrap;
-    }
-
     .message-item_menu {
-        display: block;
-        flex-shrink: 0;
-        align-self: flex-start;
+        width: 44px;
+        height: 44px;
         margin: -8px -4px -8px 0;
-        font-size: 20px;
-    }
 
-    .message-item_actions {
-        display: none;
-    }
-
-    .message-item_actions-open {
         opacity: 1;
-
-        display: flex;
-        flex-basis: 100%;
-        gap: 15px;
-
-        /* Below the text, next to the avatar */
-        padding-left: 48px;
     }
 }
