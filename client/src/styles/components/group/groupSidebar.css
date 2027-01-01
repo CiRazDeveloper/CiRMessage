@@ -1,4 +1,4 @@
-/* GroupSidebar.jsx: channels and settings of the open group */
+/* GroupSidebar.jsx: name and channels of the open group */
 
 .group-sidebar_main {
     display: flex;
@@ -8,26 +8,37 @@
     padding: 15px;
 }
 
-.group-sidebar_main > .home_btn-text {
-    align-self: flex-start;
+/* Looks like a headline, opens the settings */
+.group-sidebar_name {
+    background-color: transparent;
+    color: inherit;
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    width: 100%;
+    padding: 8px;
+    gap: 10px;
+
+    border-width: 0;
+    border-radius: 5px;
+
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.group-sidebar_name span:first-child {
+    min-width: 0;
+}
+
+.group-sidebar_name:hover {
+    background-color: var(--color-background-hover);
 }
 
 .group-sidebar_channel {
     display: flex;
     align-items: center;
-}
-
-.group-sidebar_invite {
-    background-color: var(--color-background-input);
-
-    padding: 8px;
-    border-radius: 5px;
-
-    overflow-wrap: anywhere;
-    user-select: all; /* One click selects the whole code */
-}
-
-.group-sidebar_main > .group-sidebar_exit {
-    color: var(--color-text-critical);
-    margin-top: 25px;
 }

@@ -1,0 +1,79 @@
+/* GroupSettings.jsx: window above the page with the settings of a group */
+
+.group-settings_overlay {
+    background-color: rgba(0, 0, 0, 0.6);
+
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 15px;
+
+    z-index: 9000; /* Below the notifications, so errors stay visible */
+}
+
+.group-settings_main {
+    background-color: var(--color-background-panel);
+
+    width: min(560px, 100%);
+    max-height: 100%;
+    padding: 20px;
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 10px;
+    outline: none;
+
+    overflow-y: auto;
+}
+
+.group-settings_header,
+.group-settings_row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.group-settings_header {
+    justify-content: space-between;
+}
+
+.group-settings_row {
+    padding: 6px 0;
+}
+
+.group-settings_row small {
+    color: var(--color-text-muted);
+}
+
+.group-settings_name {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.group-settings_invite {
+    background-color: var(--color-background-input);
+
+    flex: 1;
+    padding: 10px;
+
+    border-radius: 5px;
+
+    overflow-wrap: anywhere;
+    user-select: all; /* One click selects the whole code */
+}
+
+.group-settings_role {
+    background-color: var(--color-background-input);
+    color: var(--color-text);
+
+    padding: 6px;
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 5px;
+
+    font: inherit;
+}

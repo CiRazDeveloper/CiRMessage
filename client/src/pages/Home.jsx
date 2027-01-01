@@ -220,7 +220,7 @@ function Home() {
 
             {group && !isAddingGroup && (
                 <Scrollbar className="home_members-scroll">
-                    <MemberList group={group} role={role} onlineIds={onlineIds} run={run} />
+                    <MemberList group={group} onlineIds={onlineIds} />
                 </Scrollbar>
             )}
         </div>

@@ -1,19 +1,14 @@
 import "./../../styles/components/group/groupSidebar.css";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { NavLink } from "react-router-dom";
 
-import {
-    createChannel,
-    deleteChannel,
-    deleteGroup,
-    leaveGroup,
-    renewInvite
-} from "../../scripts/api.js";
+import GroupSettings from "./GroupSettings.jsx";
+import { createChannel, deleteChannel } from "../../scripts/api.js";
 import { canManage } from "../../scripts/roles.js";
 
 /**
- * Sidebar of an open group: channels, invite code and leave/delete.
+ * Sidebar of an open group: its channels. The group name opens the settings.
  *
  * @param {object} group - The open group.
  * @param {string} role - Role of the logged in user in this group.
@@ -21,6 +16,8 @@ import { canManage } from "../../scripts/roles.js";
  */
 function GroupSidebar({ group, role, run }) {
     const [channelName, setChannelName] = useState("");
+    const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+    const closeSettings = useCallback(() => setIsSettingsOpen(false), []);
     const isManager = canManage(role);
 
     /** Create a channel and clear the input if it worked. */
@@ -38,21 +35,20 @@ function GroupSidebar({ group, role, run }) {
         }
     }
 
-    /** Owners delete the group, everyone else leaves it. */
-    function handleExit() {
-        const isOwner = role === "owner";
-        const question = isOwner
-            ? `Delete ${group.name} with all channels and messages?`
-            : `Leave ${group.name}?`;
-
-        if (window.confirm(question)) {
-            run(() => (isOwner ? deleteGroup(group._id) : leaveGroup(group._id)));
-        }
-    }
-
     return (
         <div className="group-sidebar_main">
-            <h2>{group.name}</h2>
+            <h2>
+                <button
+                    type="button"
+                    className="group-sidebar_name"
+                    onClick={() => setIsSettingsOpen(true)}
+                    aria-haspopup="dialog"
+                    title="Group settings"
+                >
+                    <span>{group.name}</span>
+                    <span aria-hidden="true">⚙</span>
+                </button>
+            </h2>
 
             <h3>Channels</h3>
             {group.channels.map((channel) => (
@@ -89,21 +85,9 @@ function GroupSidebar({ group, role, run }) {
                 </form>
             )}
 
-            <h3>Invite code</h3>
-            <code className="group-sidebar_invite">{group.inviteCode}</code>
-            {isManager && (
-                <button
-                    type="button"
-                    className="home_btn-text"
-                    onClick={() => run(() => renewInvite(group._id))}
-                >
-                    Create new code
-                </button>
+            {isSettingsOpen && (
+                <GroupSettings group={group} role={role} run={run} onClose={closeSettings} />
             )}
-
-            <button type="button" className="home_btn-text group-sidebar_exit" onClick={handleExit}>
-                {role === "owner" ? "Delete group" : "Leave group"}
-            </button>
         </div>
     );
 }

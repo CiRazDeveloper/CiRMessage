@@ -23,7 +23,3 @@
 .member-list_info small {
     color: var(--color-text-muted);
 }
-
-.member-list_info .home_btn-text {
-    padding: 2px 0;
-}
