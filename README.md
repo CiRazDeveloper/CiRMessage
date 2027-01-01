@@ -56,6 +56,7 @@ server/src/
   middleware/    Login and id checks
   model/         MongoDB models
   lib/           Database, Socket.IO, JWT, CORS
+    sockets/     One file per socket topic, combined in lib/socket.js
   utility/       Permissions, hashing, encryption, responses
 ```
 
