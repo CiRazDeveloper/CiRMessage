@@ -3,6 +3,7 @@ import "./../../styles/components/user/userSettings.css";
 import { useState } from "react";
 
 import IconPicker from "../group/IconPicker.jsx";
+import GrowingText from "../input/GrowingText.jsx";
 import InputField from "../input/InputField.jsx";
 import Avatar from "../view/Avatar.jsx";
 import SettingsWindow from "../view/SettingsWindow.jsx";
@@ -80,8 +81,7 @@ function UserSettings({ user, run, onSaved, onClose }) {
 
                 <label>
                     Bio
-                    <textarea
-                        className="home_input"
+                    <GrowingText
                         rows={4}
                         maxLength={MAX_BIO_LENGTH}
                         placeholder="Tell others something about you"

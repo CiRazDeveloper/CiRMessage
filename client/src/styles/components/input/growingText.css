@@ -1,0 +1,30 @@
+/* GrowingText.jsx: text field as high as its text */
+
+.growing-text_main {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+}
+
+/* Both are in the same place, so the higher one decides the height */
+.growing-text_main textarea,
+.growing-text_main::after {
+    grid-area: 1 / 1;
+    min-width: 0;
+}
+
+/* Breaks the lines exactly like the textarea (.home_input). The space keeps an empty last line */
+.growing-text_main::after {
+    content: attr(data-text) " ";
+    visibility: hidden;
+
+    max-height: 40vh; /* old browsers */
+    max-height: 40dvh; /* without the keyboard of phones */
+    padding: 8px;
+    border: 1px solid transparent;
+
+    font: inherit;
+    white-space: pre-wrap;
+    overflow-wrap: break-word;
+    overflow: hidden;
+}

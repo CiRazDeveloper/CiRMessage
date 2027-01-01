@@ -3,6 +3,7 @@ import "./../../styles/components/message/messageForm.css";
 import { useCallback, useRef, useState } from "react";
 
 import GifPicker from "./GifPicker.jsx";
+import GrowingText from "../input/GrowingText.jsx";
 import CloseButton from "../view/CloseButton.jsx";
 import Icon from "../view/Icon.jsx";
 import { sendGif, sendMessage, uploadMedia } from "../../scripts/api.js";
@@ -36,6 +37,9 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
     const [isGifPickerOpen, setIsGifPickerOpen] = useState(false);
     const gifButtonRef = useRef(null);
     const closeGifPicker = useCallback(() => setIsGifPickerOpen(false), []);
+
+    // Whether there is something to send
+    const hasContent = draft.trim() !== "" || files.length > 0;
 
     const lastTypingSent = useRef(0);
     // Cancels the running upload
@@ -101,7 +105,7 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
     /** Send all files and the text. Whatever fails stays in the form. */
     async function handleSend(event) {
         event.preventDefault();
-        if (isSending || (!draft.trim() && files.length === 0)) return;
+        if (isSending || !hasContent) return;
 
         setIsSending(true);
 
@@ -221,8 +225,7 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                     </button>
                 )}
 
-                <textarea
-                    className="home_input"
+                <GrowingText
                     aria-label="Message"
                     placeholder="Write a message"
                     rows={2}
@@ -232,7 +235,16 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                     onKeyDown={handleKeyDown}
                     onPaste={handlePaste}
                 />
-                <button className="home_btn" disabled={isSending}>Send</button>
+                <button
+                    className={`home_btn message-form_send ${hasContent ? "message-form_send-ready" : ""}`}
+                    title="Send"
+                    aria-label="Send"
+                    disabled={isSending}
+                >
+                    {/* The dot turns into the arrow, see messageForm.css */}
+                    <Icon name="sendDot" />
+                    <Icon name="sendArrow" />
+                </button>
             </div>
         </form>
     );

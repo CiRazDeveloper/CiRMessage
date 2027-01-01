@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 
 import Attachment from "./Attachment.jsx";
 import Gif from "./Gif.jsx";
+import GrowingText from "../input/GrowingText.jsx";
 import ProfileButton from "../user/ProfileButton.jsx";
 import Avatar from "../view/Avatar.jsx";
 import DropdownMenu from "../view/DropdownMenu.jsx";
@@ -149,8 +150,7 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                     message.content && <p>{message.content}</p>
                 ) : (
                     <form onSubmit={handleSave}>
-                        <textarea
-                            className="home_input"
+                        <GrowingText
                             aria-label="Edit message"
                             autoFocus
                             maxLength={2000}

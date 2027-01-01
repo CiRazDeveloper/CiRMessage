@@ -8,8 +8,57 @@
 
 .message-form_row {
     display: flex;
-    align-items: stretch;
+    /* The buttons stay at the bottom when the text field grows */
+    align-items: flex-end;
     gap: 10px;
+}
+
+/* As high as the text field with two lines */
+.message-form_file,
+.message-form_gif,
+.message-form_row > .home_btn {
+    height: 54px;
+}
+
+/* --- SEND BUTTON: a dot that turns into an arrow once there is something to send --- */
+
+.message-form_send {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+
+    width: 54px;
+    padding: 0;
+
+    font-size: 24px;
+}
+
+/* Both icons are in the same place */
+.message-form_send > * {
+    grid-area: 1 / 1;
+    transition: opacity 0.2s, transform 0.2s;
+}
+
+/* The arrow waits small and below the dot */
+.message-form_send > :last-child {
+    opacity: 0;
+    transform: translateY(8px) scale(0.3);
+}
+
+.message-form_send-ready > :first-child {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.3);
+}
+
+.message-form_send-ready > :last-child {
+    opacity: 1;
+    transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .message-form_send > * {
+        transition: none;
+    }
 }
 
 /* The file button only looks like one, the real file input is invisible but focusable */
