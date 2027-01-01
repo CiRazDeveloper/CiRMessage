@@ -1,5 +1,14 @@
 // "?url": the audio thread loads the file by its address
 import workletUrl from "./noise_worklet.js?url";
+// What the neural network has learned. It is trained in the separate project CRNoiseSuppress
+import modelUrl from "./noise_model.bin?url";
+
+/** Load the learned values. The browser keeps the file for the next call. */
+async function loadModel() {
+    const response = await fetch(modelUrl);
+    if (!response.ok) throw new Error("The noise suppression could not be loaded");
+    return response.arrayBuffer();
+}
 
 /**
  * The own microphone with noise suppression (see noise_worklet.js).
@@ -25,17 +34,21 @@ export class Microphone {
             audio: { noiseSuppression: false, echoCancellation: true, autoGainControl: false }
         });
 
+        let model;
         try {
-            await context.audioWorklet.addModule(workletUrl);
+            [model] = await Promise.all([
+                loadModel(),
+                context.audioWorklet.addModule(workletUrl)
+            ]);
         } catch (error) {
             stream.getTracks().forEach((track) => track.stop());
             throw error;
         }
 
-        return new Microphone(context, stream, level, onSpeaking, onLost);
+        return new Microphone(context, stream, level, model, onSpeaking, onLost);
     }
 
-    constructor(context, stream, level, onSpeaking, onLost) {
+    constructor(context, stream, level, model, onSpeaking, onLost) {
         this.stream = stream;
         this.source = context.createMediaStreamSource(stream);
         this.filter = new AudioWorkletNode(context, "noise-suppression", {
@@ -43,7 +56,7 @@ export class Microphone {
             outputChannelCount: [1],
             channelCount: 1,
             channelCountMode: "explicit",
-            processorOptions: { level }
+            processorOptions: { level, model }
         });
         this.destination = context.createMediaStreamDestination();
         this.source.connect(this.filter).connect(this.destination);
