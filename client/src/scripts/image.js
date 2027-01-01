@@ -1,5 +1,5 @@
 /** Width and height of group icons in pixels. */
-const ICON_SIZE = 128;
+export const ICON_SIZE = 128;
 
 /**
  * Turn an image file into a small square icon. The middle of the image is used.

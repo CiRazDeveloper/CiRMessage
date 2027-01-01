@@ -71,7 +71,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/resetPassword` | Account | everyone |
 | `GET /auth/check` | Logged in user | user |
 | `GET /groups` | Own groups with channels and members | user |
-| `POST /groups` `{ name }` | Create a group | user |
+| `POST /groups` `{ name, icon }` | Create a group. `icon` is optional | user |
 | `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
 | `GET /groups/invites/:code` | Group behind an invite | recipient |
 | `POST /groups/invites/:code/join` | Use an invite, works once | recipient |

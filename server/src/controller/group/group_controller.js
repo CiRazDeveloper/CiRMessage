@@ -24,6 +24,13 @@ const ICON_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
 const isValidName = (name) => name.length > 0 && name.length <= 50;
 const NAME_ERROR = "Group name must be 1 to 50 characters long";
 
+/** Check an icon received from a client. An empty text means no icon. */
+const isValidIcon = (icon) =>
+    typeof icon === "string"
+    && icon.length <= MAX_ICON_LENGTH
+    && (icon === "" || ICON_REGEX.test(icon));
+const ICON_ERROR = "The icon has to be a small PNG, JPEG or WebP image";
+
 /** GET /api/groups - all groups of the user, including channels and members. */
 export const getGroups = handle("getGroups", async (req, res) => {
     const groups = await mod_group
@@ -52,7 +59,10 @@ export const getGroups = handle("getGroups", async (req, res) => {
     })));
 });
 
-/** POST /api/groups { name } - create a group with a first channel. Creator becomes owner. */
+/**
+ * POST /api/groups { name, icon } - create a group with a first channel. The icon is
+ * optional. The creator becomes the owner.
+ */
 export const createGroup = handle("createGroup", async (req, res) => {
     const name = cleanText(req.body?.name);
 
@@ -60,8 +70,14 @@ export const createGroup = handle("createGroup", async (req, res) => {
         return sendError(res, ERROR.WEB_BAD_REQUEST, NAME_ERROR);
     }
 
+    const icon = req.body?.icon ?? "";
+    if (!isValidIcon(icon)) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, ICON_ERROR);
+    }
+
     const group = await mod_group.create({
         name,
+        icon,
         members: [{ user: req.user._id, role: OWNER }]
     });
 
@@ -87,11 +103,8 @@ export const updateGroup = handle("updateGroup", async (req, res) => {
         return sendError(res, ERROR.WEB_BAD_REQUEST, NAME_ERROR);
     }
 
-    const isValidIcon = typeof icon === "string"
-        && icon.length <= MAX_ICON_LENGTH
-        && (icon === "" || ICON_REGEX.test(icon));
-    if (!isValidIcon) {
-        return sendError(res, ERROR.WEB_BAD_REQUEST, "The icon has to be a small PNG, JPEG or WebP image");
+    if (!isValidIcon(icon)) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, ICON_ERROR);
     }
 
     await mod_group.updateOne({ _id: group._id }, { $set: { name, icon } });

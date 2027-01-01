@@ -3,6 +3,7 @@ import "./../../styles/components/group/addGroup.css";
 import { useState } from "react";
 
 import InputField from "../input/InputField.jsx";
+import IconPicker from "./IconPicker.jsx";
 import { createGroup } from "../../scripts/api.js";
 
 /**
@@ -13,12 +14,14 @@ import { createGroup } from "../../scripts/api.js";
  */
 function AddGroup({ run, onAdded }) {
     const [name, setName] = useState("");
+    // Optional, "" for no icon
+    const [icon, setIcon] = useState("");
 
     /** Create the group and open it. */
     async function handleSubmit(event) {
         event.preventDefault();
 
-        const group = await run(() => createGroup(name));
+        const group = await run(() => createGroup(name, icon));
         if (group) onAdded(group._id);
     }
 
@@ -26,6 +29,7 @@ function AddGroup({ run, onAdded }) {
         <div className="add-group_main">
             <form onSubmit={handleSubmit}>
                 <h2>Create a group</h2>
+                <IconPicker name={name} icon={icon} onChange={setIcon} />
                 <InputField
                     label="Group name"
                     name="add-group_name-input"

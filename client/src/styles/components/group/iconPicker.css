@@ -1,0 +1,37 @@
+/* IconPicker.jsx: preview, buttons and size hint for a group icon */
+
+.icon-picker_main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* The label looks like a button, the real file input is invisible but focusable */
+.icon-picker_file {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+
+    font-size: 14px;
+}
+
+.icon-picker_file input {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.icon-picker_file:focus-within {
+    outline: 2px solid var(--color-text);
+}
+
+/* In its own line below the buttons */
+.icon-picker_main small {
+    color: var(--color-text-muted);
+    flex-basis: 100%;
+}
