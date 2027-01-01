@@ -2,8 +2,6 @@ import { pick, random } from "./random.js";
 
 const COLORS = ["#ff4d6d", "#ffd166", "#3ddc97", "#4dabf7", "#b388ff", "#ff9f43"];
 const GRAVITY = 420;
-/** Stops endless clicking from slowing down the page. */
-const MAX_PIECES = 400;
 
 /** Profile effect: confetti from both sides. See profile_effects.js for the functions. */
 export function createConfetti() {
@@ -12,7 +10,7 @@ export function createConfetti() {
 
     /** Throw pieces from a point. angle is the direction, 0 is right and -PI / 2 is up. */
     function throwPieces(count, x, y, angle, spread, speed) {
-        for (let i = 0; i < count && pieces.length < MAX_PIECES; i++) {
+        for (let i = 0; i < count; i++) {
             const direction = angle + random(-spread, spread);
             const force = speed * random(0.5, 1);
 
@@ -65,10 +63,6 @@ export function createConfetti() {
                 context.fillRect(-size / 2, -size / 3, size, size / 1.5);
                 context.restore();
             }
-        },
-
-        press({ x, y }) {
-            throwPieces(30, x, y, -Math.PI / 2, Math.PI, 260);
         }
     };
 }

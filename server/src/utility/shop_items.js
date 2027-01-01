@@ -50,7 +50,7 @@ export const SHOP_ITEMS = [
         key: "confetti",
         type: ITEM_TYPES.PROFILE,
         name: "Confetti",
-        description: "A party when the profile opens. Click to throw more."
+        description: "A party when the profile opens."
     }
 ];
 

@@ -9,8 +9,8 @@ const MAX_STEP = 0.05;
 
 /**
  * Animated effect that covers the element around it, which needs "position: relative". Clicks
- * go through to the content below. Plays once, and some effects react to clicks afterwards.
- * Stays empty if the device should show less motion.
+ * go through to the content below. Plays once when it appears. Stays empty if the
+ * device should show less motion.
  *
  * @param {string} effect - Key from scripts/effects/profile_effects.js. Others show nothing.
  */
@@ -28,9 +28,8 @@ function ProfileEffect({ effect }) {
         const scale = Math.min(window.devicePixelRatio, 2);
         const size = { width: 0, height: 0 };
         let pointer = null;
-        let lastTime;
-        // Number of the next picture, null while nothing moves
-        let frame = null;
+        let lastTime = performance.now();
+        let frame;
 
         /** Use the size of the element around it. */
         function resize() {
@@ -50,13 +49,6 @@ function ProfileEffect({ effect }) {
         const handleLeave = () => {
             pointer = null;
         };
-        const handlePress = (event) => {
-            if (!animation.press) return;
-
-            animation.press(getPoint(event));
-            // Wake up if the effect was already over
-            if (frame === null) start();
-        };
 
         /** Paint one picture and wait for the next one. */
         function animate(time) {
@@ -69,18 +61,9 @@ function ProfileEffect({ effect }) {
             context.clearRect(0, 0, size.width, size.height);
             context.globalAlpha = 1;
 
-            if (animation.isFinished()) {
-                frame = null;
-                return;
-            }
+            if (animation.isFinished()) return;
 
             animation.draw(context);
-            frame = requestAnimationFrame(animate);
-        }
-
-        /** Start painting. */
-        function start() {
-            lastTime = performance.now();
             frame = requestAnimationFrame(animate);
         }
 
@@ -91,15 +74,13 @@ function ProfileEffect({ effect }) {
         observer.observe(area);
         area.addEventListener("pointermove", handleMove);
         area.addEventListener("pointerleave", handleLeave);
-        area.addEventListener("pointerdown", handlePress);
-        start();
+        frame = requestAnimationFrame(animate);
 
         return () => {
             cancelAnimationFrame(frame);
             observer.disconnect();
             area.removeEventListener("pointermove", handleMove);
             area.removeEventListener("pointerleave", handleLeave);
-            area.removeEventListener("pointerdown", handlePress);
         };
     }, [effect]);
 

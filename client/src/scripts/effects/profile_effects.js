@@ -8,9 +8,7 @@
  *   update(seconds, size, pointer)  move everything. seconds since the last picture, pointer is
  *                                   the position of the mouse as { x, y } or null
  *   draw(context)                   paint everything on the empty canvas
- *   isFinished()                    true if nothing is visible anymore. It is not painted again
- *                                   until the next press
- *   press(point)                    optional, called for clicks and touches with { x, y }
+ *   isFinished()                    true if nothing is visible anymore. The effect stops then
  */
 
 import { createConfetti } from "./confetti.js";
