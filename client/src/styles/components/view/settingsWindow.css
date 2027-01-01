@@ -1,0 +1,70 @@
+/* SettingsWindow.jsx: window with title and close button above the page */
+
+.settings-window_overlay {
+    background-color: rgba(0, 0, 0, 0.6);
+
+    position: fixed;
+    inset: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    padding: 15px;
+
+    z-index: 9000; /* Below the notifications, so errors stay visible */
+}
+
+/* Fixed size, so the window does not jump when the page changes */
+.settings-window_main {
+    background-color: var(--color-background-panel);
+
+    display: flex;
+    flex-direction: column;
+
+    width: min(900px, 100%);
+    height: min(600px, 100%);
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 10px;
+    outline: none;
+
+    overflow: hidden;
+}
+
+.settings-window_header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 15px 20px;
+    gap: 10px;
+
+    border-bottom: 1px solid var(--color-background-hover);
+}
+
+/* Only as high as the content */
+.settings-window_compact {
+    width: min(450px, 100%);
+    height: auto;
+    max-height: 100%;
+}
+
+/* --- SMALL SCREENS: the window fills the screen --- */
+
+@media (max-width: 700px) {
+    .settings-window_overlay {
+        padding: 0;
+    }
+
+    .settings-window_main {
+        width: 100%;
+        height: 100%;
+        border-width: 0;
+        border-radius: 0;
+    }
+
+    .settings-window_header {
+        padding: 8px 8px 8px 15px;
+    }
+}

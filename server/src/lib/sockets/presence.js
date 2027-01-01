@@ -1,9 +1,9 @@
-import mod_friendship from "../../model/mod_friendship.js";
 import mod_group from "../../model/mod_group.js";
 
-import { groupRoom, userRoom } from "../../utility/message_target.js";
+import { userRoom } from "../../utility/message_target.js";
 import { USER_STATUS } from "../../utility/user_status.js";
 import { getIO } from "./instance.js";
+import { getContactRooms, getFriendIds } from "./rooms.js";
 import { safely } from "./safely.js";
 
 const { ONLINE, AWAY, OFFLINE } = USER_STATUS;
@@ -27,18 +27,6 @@ function getStatus(userId) {
 
     // Being active in one tab or device is enough
     return [...user.sockets.values()].every((isIdle) => isIdle) ? AWAY : ONLINE;
-}
-
-/** Load the ids of all accepted friends of a user. */
-async function getFriendIds(userId) {
-    const friendships = await mod_friendship.find({
-        status: "accepted",
-        $or: [{ requester: userId }, { recipient: userId }]
-    });
-
-    return friendships.map((f) =>
-        String(f.requester) === userId ? String(f.recipient) : String(f.requester)
-    );
 }
 
 /**
@@ -77,17 +65,10 @@ export async function updatePresence(userId) {
     if (status === user.sent) return;
     user.sent = status;
 
-    const [groups, friendIds] = await Promise.all([
-        mod_group.find({ "members.user": userId }).select("_id"),
-        getFriendIds(userId)
-    ]);
+    const rooms = await getContactRooms(userId);
 
     getIO()
-        .to([
-            userRoom(userId),
-            ...groups.map((g) => groupRoom(g._id)),
-            ...friendIds.map(userRoom)
-        ])
+        .to(rooms)
         // Read again: it may have changed during the queries, the newest one has to win
         .emit("presence:update", { userId, status: getStatus(userId) });
 }

@@ -1,0 +1,65 @@
+import "./../../styles/components/view/settingsWindow.css";
+
+import { useEffect, useId, useRef } from "react";
+
+import CloseButton from "./CloseButton.jsx";
+
+/**
+ * Window above the page with a title and a close button. Used for the settings of groups
+ * and of the user. Also closes with Escape or a click next to it.
+ *
+ * @param {string} title - Shown at the top.
+ * @param {boolean} [isCompact] - Small window that is only as high as its content.
+ * @param {Function} onClose - Called if the user closes the window.
+ * @param {*} children - Content below the title.
+ */
+function SettingsWindow({ title, isCompact = false, onClose, children }) {
+    const windowRef = useRef(null);
+    const titleId = useId();
+
+    // Move the keyboard focus into the window and back to the old element afterwards
+    useEffect(() => {
+        const previousElement = document.activeElement;
+        windowRef.current.focus();
+
+        return () => previousElement?.focus();
+    }, []);
+
+    // Escape closes the window
+    useEffect(() => {
+        const onKeyDown = (event) => {
+            if (event.key === "Escape") onClose();
+        };
+
+        window.addEventListener("keydown", onKeyDown);
+        return () => window.removeEventListener("keydown", onKeyDown);
+    }, [onClose]);
+
+    return (
+        // A click on the dark area around the window closes it
+        <div
+            className="settings-window_overlay"
+            onMouseDown={(e) => {
+                if (e.target === e.currentTarget) onClose();
+            }}
+        >
+            <div
+                className={`settings-window_main ${isCompact ? "settings-window_compact" : ""}`}
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby={titleId}
+                tabIndex={-1}
+                ref={windowRef}
+            >
+                <div className="settings-window_header">
+                    <h2 id={titleId}>{title}</h2>
+                    <CloseButton label="Close settings" onClick={onClose} />
+                </div>
+
+                {children}
+            </div>
+        </div>
+    );
+}
+
+export default SettingsWindow;

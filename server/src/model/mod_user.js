@@ -2,6 +2,29 @@ import mongoose from "mongoose";
 
 import { USER_STATUS } from "../utility/user_status.js";
 
+/** Icon of a user. The file itself is stored by lib/media_storage.js. */
+const iconSchema = new mongoose.Schema(
+{
+    // Part of the address, changes with every new icon
+    fileId:{
+        type: mongoose.Schema.Types.ObjectId,
+        required: true
+    },
+    // Path in MinIO
+    key:{
+        type: String,
+        required: true
+    },
+    kind: String,
+    name: String,
+    type: String,
+    // In bytes
+    size: Number
+},
+{
+    _id: false
+});
+
 /** A registered account. */
 const userSchema = new mongoose.Schema(
 {
@@ -35,9 +58,16 @@ const userSchema = new mongoose.Schema(
         unique: false,
         minlength: 8
     },
+    // Address of the icon below /api, "" without icon. Changes together with iconFile
     profilePicture:{
         type: String,
         default: ""
+    },
+    // Only needed to open or delete the icon, so queries leave it out
+    iconFile:{
+        type: iconSchema,
+        default: null,
+        select: false
     },
     // Chosen by the user. Others only get the result from lib/sockets/presence.js
     status:{

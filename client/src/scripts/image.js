@@ -1,4 +1,4 @@
-/** Width and height of group icons in pixels. */
+/** Width and height of group and user icons in pixels. */
 export const ICON_SIZE = 128;
 
 /**

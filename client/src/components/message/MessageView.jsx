@@ -98,6 +98,15 @@ function MessageView({ type, targetId, title, userId, getStatus, canModerate, ca
         const onDelete = ({ _id }) =>
             setMessages((list) => list.filter((m) => m._id !== _id));
 
+        // Someone changed their name or icon. Other messages have to stay the same objects,
+        // otherwise the list would scroll to the end
+        const onUser = (changed) =>
+            setMessages((list) => list.map((m) => (
+                m.author?._id === changed._id
+                    ? { ...m, author: { ...m.author, ...changed } }
+                    : m
+            )));
+
         // Messages were delivered or read. Contains deliveredAt or readAt
         const onStatus = ({ targetId: changedId, messageIds, ...times }) => {
             if (changedId !== targetId) return;
@@ -122,6 +131,7 @@ function MessageView({ type, targetId, title, userId, getStatus, canModerate, ca
             "message:update": onUpdate,
             "message:delete": onDelete,
             "messages:status": onStatus,
+            "user:update": onUser,
             "typing": onTyping
         };
 

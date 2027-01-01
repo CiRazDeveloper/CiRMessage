@@ -3,20 +3,12 @@ import "dotenv/config";
 import mod_user from "../../model/mod_user.js";
 
 import { encrypt } from "../../utility/crypt.js";
+import { getDisplayNameError } from "../../utility/display_name.js";
 import { hashPassword } from "../../utility/hash.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 import { generateToken } from "../../lib/jwt.js";
 
 // The check functions below return an error message, or null if the value is valid.
-
-/** Display name: at least 3 characters. */
-async function checkDisplayName(displayName) {
-    if (displayName.length < 3) {
-        return "Display name length must be three (3) or more";
-    }
-
-    return null;
-}
 
 /** Username: at least 3 characters, matches USERNAME_REGEX and is not taken. */
 async function checkUsername(username) {
@@ -112,7 +104,7 @@ export const register = async (req, res) => {
         password = password.trim();
 
         // Validate displayName
-        const displayNameError = await checkDisplayName(displayName);
+        const displayNameError = getDisplayNameError(displayName);
         if (displayNameError) {
             return res
                 .status(STATUS_CODES.ERROR.WEB_BAD_REQUEST)

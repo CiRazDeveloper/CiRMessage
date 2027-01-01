@@ -3,9 +3,10 @@ import mod_group from "../../model/mod_group.js";
 import mod_invite from "../../model/mod_invite.js";
 
 import { getIO, joinGroupRoom, leaveGroupRoom } from "../../lib/socket.js";
-import { deleteUnused, isValidIcon, moveToGroupFolder, saveIcon } from "../../utility/group_media.js";
+import { moveToGroupFolder } from "../../utility/group_media.js";
+import { deleteUnused, ICON_ERROR, isValidIcon, saveIcon } from "../../utility/icon.js";
 import { deleteMessagesOf } from "../../utility/media_expiry.js";
-import { getGroupNameKey } from "../../utility/media_path.js";
+import { getGroupFolder, getGroupNameKey } from "../../utility/media_path.js";
 import { groupRoom, userRoom } from "../../utility/message_target.js";
 import { getHistoryFrom, getRole, hasRight, OWNER, RIGHTS } from "../../utility/permissions.js";
 import { cleanText, DUPLICATE_KEY, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
@@ -17,8 +18,6 @@ const { ERROR, INFO } = STATUS_CODES;
 const isValidName = (name) => name.length > 0 && name.length <= 50;
 const NAME_ERROR = "Group name must be 1 to 50 characters long";
 const NAME_TAKEN = "A group with this name already exists";
-
-const ICON_ERROR = "The icon has to be a small PNG, JPEG or WebP image";
 
 /** Address of an icon or banner below /api. */
 const getMediaPath = (groupId, file) => `/groups/${groupId}/media/${file.fileId}`;
@@ -78,7 +77,7 @@ export const createGroup = handle("createGroup", async (req, res) => {
         return sendError(res, ERROR.WEB_BAD_REQUEST, ICON_ERROR);
     }
 
-    const iconFile = await saveIcon(icon, name);
+    const iconFile = await saveIcon(icon, getGroupFolder(name, "image"));
     let group;
 
     try {
@@ -134,7 +133,7 @@ export const updateGroup = handle("updateGroup", async (req, res) => {
     if (isRenamed) changes.nameKey = getGroupNameKey(name);
 
     if (icon !== undefined) {
-        changes.iconFile = await saveIcon(icon, name);
+        changes.iconFile = await saveIcon(icon, getGroupFolder(name, "image"));
         changes.icon = "";
     }
 

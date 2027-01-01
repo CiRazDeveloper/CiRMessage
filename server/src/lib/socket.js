@@ -13,6 +13,7 @@ import { registerTyping } from "./sockets/typing.js";
 // The rest of the server only imports this file, not the ones in the sockets folder
 export { getIO } from "./sockets/instance.js";
 export { setChosenStatus } from "./sockets/presence.js";
+export { announceProfile } from "./sockets/profile.js";
 export { joinGroupRoom, leaveGroupRoom } from "./sockets/rooms.js";
 
 /** Set up a socket that passed the login check. */
@@ -32,7 +33,7 @@ async function handleConnection(socket) {
  *
  * Events sent to clients:
  *   message:new, message:update, message:delete, messages:status, typing, presence:update,
- *   presence:chosen, groups:update, friends:update, conversations:update
+ *   presence:chosen, user:update, groups:update, friends:update, conversations:update
  * The "*:update" list events carry no data, they tell the client to reload the list.
  */
 export function initializeSocket(server) {

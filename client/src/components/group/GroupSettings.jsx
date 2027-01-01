@@ -1,6 +1,6 @@
 import "./../../styles/components/group/groupSettings.css";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 
 import AssignRoles from "./AssignRoles.jsx";
 import BannedUsers from "./BannedUsers.jsx";
@@ -9,7 +9,7 @@ import LeaveGroup from "./LeaveGroup.jsx";
 import ManageMembers from "./ManageMembers.jsx";
 import RoleForm from "./RoleForm.jsx";
 import SendInvite from "./SendInvite.jsx";
-import CloseButton from "../view/CloseButton.jsx";
+import SettingsWindow from "../view/SettingsWindow.jsx";
 import { hasRight } from "../../scripts/roles.js";
 
 /** List of buttons in one of the side panels. */
@@ -43,7 +43,6 @@ function SettingsNav({ label, className, items, activeKey, onSelect }) {
  * @param {Function} onClose - Called if the user closes the window.
  */
 function GroupSettings({ group, role, friends, run, onClose }) {
-    const windowRef = useRef(null);
     const [categoryKey, setCategoryKey] = useState("general");
     const [pageKey, setPageKey] = useState(null);
 
@@ -117,24 +116,6 @@ function GroupSettings({ group, role, friends, run, onClose }) {
     const pages = category.pages.filter(Boolean);
     const page = pages.find((p) => p.key === pageKey) ?? pages[0];
 
-    // Move the keyboard focus into the window and back to the old element afterwards
-    useEffect(() => {
-        const previousElement = document.activeElement;
-        windowRef.current.focus();
-
-        return () => previousElement?.focus();
-    }, []);
-
-    // Escape closes the window
-    useEffect(() => {
-        const onKeyDown = (event) => {
-            if (event.key === "Escape") onClose();
-        };
-
-        window.addEventListener("keydown", onKeyDown);
-        return () => window.removeEventListener("keydown", onKeyDown);
-    }, [onClose]);
-
     /** Open a category with its first page. */
     function openCategory(key) {
         setCategoryKey(key);
@@ -147,50 +128,30 @@ function GroupSettings({ group, role, friends, run, onClose }) {
     }
 
     return (
-        // A click on the dark area around the window closes it
-        <div
-            className="group-settings_overlay"
-            onMouseDown={(e) => {
-                if (e.target === e.currentTarget) onClose();
-            }}
-        >
-            <div
-                className="group-settings_main"
-                role="dialog"
-                aria-modal="true"
-                aria-labelledby="group-settings_title"
-                tabIndex={-1}
-                ref={windowRef}
-            >
-                <div className="group-settings_header">
-                    <h2 id="group-settings_title">{group.name}</h2>
-                    <CloseButton label="Close settings" onClick={onClose} />
-                </div>
+        <SettingsWindow title={group.name} onClose={onClose}>
+            <div className="group-settings_body">
+                <SettingsNav
+                    label="Categories"
+                    className="group-settings_categories"
+                    items={categories}
+                    activeKey={category.key}
+                    onSelect={openCategory}
+                />
 
-                <div className="group-settings_body">
+                {/* A single page needs no second panel */}
+                {pages.length > 1 && (
                     <SettingsNav
-                        label="Categories"
-                        className="group-settings_categories"
-                        items={categories}
-                        activeKey={category.key}
-                        onSelect={openCategory}
+                        label={category.label}
+                        className="group-settings_pages"
+                        items={pages}
+                        activeKey={page.key}
+                        onSelect={setPageKey}
                     />
+                )}
 
-                    {/* A single page needs no second panel */}
-                    {pages.length > 1 && (
-                        <SettingsNav
-                            label={category.label}
-                            className="group-settings_pages"
-                            items={pages}
-                            activeKey={page.key}
-                            onSelect={setPageKey}
-                        />
-                    )}
-
-                    <div className="group-settings_content">{page.render()}</div>
-                </div>
+                <div className="group-settings_content">{page.render()}</div>
             </div>
-        </div>
+        </SettingsWindow>
     );
 }
 

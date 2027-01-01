@@ -1,48 +1,5 @@
-/* GroupSettings.jsx: window with categories, pages and the open page next to each other.
+/* GroupSettings.jsx: categories, pages and the open page next to each other in a window.
    The rows and selects are shared by all pages. */
-
-.group-settings_overlay {
-    background-color: rgba(0, 0, 0, 0.6);
-
-    position: fixed;
-    inset: 0;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-
-    padding: 15px;
-
-    z-index: 9000; /* Below the notifications, so errors stay visible */
-}
-
-/* Fixed size, so the window does not jump when the page changes */
-.group-settings_main {
-    background-color: var(--color-background-panel);
-
-    display: flex;
-    flex-direction: column;
-
-    width: min(900px, 100%);
-    height: min(600px, 100%);
-
-    border: 1px solid var(--color-background-hover);
-    border-radius: 10px;
-    outline: none;
-
-    overflow: hidden;
-}
-
-.group-settings_header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    padding: 15px 20px;
-    gap: 10px;
-
-    border-bottom: 1px solid var(--color-background-hover);
-}
 
 .group-settings_body {
     display: flex;
@@ -168,23 +125,9 @@
     margin-top: 3px;
 }
 
-/* --- SMALL SCREENS: the window fills the screen, both panels become rows above the page --- */
+/* --- SMALL SCREENS: both panels become rows above the page --- */
 
 @media (max-width: 700px) {
-    .group-settings_overlay {
-        padding: 0;
-    }
-
-    .group-settings_main {
-        height: 100%;
-        border-width: 0;
-        border-radius: 0;
-    }
-
-    .group-settings_header {
-        padding: 8px 8px 8px 15px;
-    }
-
     .group-settings_content {
         padding: 15px;
     }

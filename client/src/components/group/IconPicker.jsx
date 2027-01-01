@@ -5,14 +5,16 @@ import { createIcon, ICON_SIZE } from "../../scripts/image.js";
 import { useNotification } from "../../scripts/notification_context.js";
 
 /**
- * Choose or remove the icon of a group, with a preview of the button in the group bar.
- * Used when creating a group and in its settings. Does not save anything itself.
+ * Choose or remove an icon, with a preview. Used when creating a group, in its settings and
+ * in the user settings. Does not save anything itself.
  *
- * @param {string} name - Name of the group. Its initials are shown without an icon.
- * @param {string} icon - Current icon as data URL, "" for no icon.
+ * @param {string} [name] - Name of the group. Its initials are shown without an icon.
+ * @param {string} icon - Current icon as address or data URL, "" for no icon.
+ * @param {*} [preview] - Element that shows the icon. Without it, the button in the group
+ *   bar is shown.
  * @param {Function} onChange - Receives the new icon as data URL or "".
  */
-function IconPicker({ name, icon, onChange }) {
+function IconPicker({ name, icon, preview, onChange }) {
     const { showNotification } = useNotification();
 
     /** Read the chosen file and turn it into an icon. */
@@ -35,7 +37,7 @@ function IconPicker({ name, icon, onChange }) {
         <div className="icon-picker_main">
             {/* Only a preview, cannot be clicked */}
             <div inert>
-                <ShowGroup name={name} img={icon} />
+                {preview ?? <ShowGroup name={name} img={icon} />}
             </div>
 
             <label className="home_btn icon-picker_file">

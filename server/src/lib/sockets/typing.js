@@ -5,7 +5,7 @@ import { safely } from "./safely.js";
 
 /** Register the typing status event. */
 export function registerTyping(socket) {
-    const { userId, displayName } = socket.data;
+    const { userId } = socket.data;
 
     // Client is typing in a channel/conversation. Forwarded to the other participants.
     socket.on("typing", safely("typing", async (data) => {
@@ -15,6 +15,8 @@ export function registerTyping(socket) {
         const target = await resolveTarget(type, targetId, userId);
         if (!target) return;
 
+        // Read here and not above, because the name can change while the socket is open
+        const { displayName } = socket.data;
         socket.to(target.rooms).emit("typing", { type, targetId, userId, displayName });
     }));
 }

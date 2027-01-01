@@ -1,5 +1,6 @@
 import "./../../styles/components/view/avatar.css";
 
+import { getIconUrl } from "../../scripts/api.js";
 import { STATUS_LABELS } from "../../scripts/status.js";
 
 /**
@@ -12,7 +13,7 @@ function Avatar({ user, status }) {
     return (
         <span className="avatar_main">
             {user.profilePicture
-                ? <img src={user.profilePicture} alt="" />
+                ? <img src={getIconUrl(user.profilePicture)} alt="" />
                 : <span className="avatar_letter">{user.displayName.charAt(0).toUpperCase()}</span>}
 
             {status && (

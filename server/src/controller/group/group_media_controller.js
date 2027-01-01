@@ -2,7 +2,7 @@ import mod_group from "../../model/mod_group.js";
 
 import { deleteFile } from "../../lib/media_storage.js";
 import { getIO } from "../../lib/socket.js";
-import { deleteUnused } from "../../utility/group_media.js";
+import { deleteUnused } from "../../utility/icon.js";
 import { getGroupFolder } from "../../utility/media_path.js";
 import { receiveFile, sendFile } from "../../utility/media_transfer.js";
 import { MAX_BANNER_SIZE } from "../../utility/media_types.js";

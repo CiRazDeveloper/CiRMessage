@@ -12,6 +12,7 @@ A group and direct messaging app with its own look. React client, Express + Sock
 - Online, away and offline status, chosen by the user or automatic
 - Pictures, videos and other files in direct messages and groups. In groups they are deleted after 7 days
 - Icon and banner (picture or video) for groups
+- Display name and icon of the account can be changed
 - Works on phones and tablets
 - Sent, delivered and read status with the read time in direct messages
 
@@ -55,12 +56,12 @@ Create random values with `node -e "console.log(require('crypto').randomBytes(32
 ```
 client/src/
   pages/         One component per page
-  components/    group, friend, message, input, view (general elements)
+  components/    group, friend, message, user, input, view (general elements)
   scripts/       API calls, data loading, storage, lib (axios, socket), security
   styles/        Same structure as pages and components. Up to 900px the sidebars become panels
 server/src/
   route/         URLs, connected to controllers
-  controller/    Request handling: auth, group, friend, message, media
+  controller/    Request handling: auth, profile, group, friend, message, media
   middleware/    Login and id checks
   model/         MongoDB models
   lib/           Database, file storage, background jobs, Socket.IO, JWT, CORS
@@ -79,6 +80,8 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/resetPassword` | Account | everyone |
 | `GET /auth/check` | Logged in user | user |
 | `PATCH /auth/status` `{ status }` | Choose `online`, `away` or `offline` | user |
+| `PATCH /profile` `{ displayName, icon }` | Change the own display name (3 to 50 characters) and icon. Both are optional. `icon` is a small image as data URL, or empty to remove it | user |
+| `GET /profile/:userId/icon/:fileId` | Icon of a user | user |
 | `GET /groups` | Own groups with channels and members | user |
 | `POST /groups` `{ name, icon }` | Create a group. `icon` is optional, the name has to be free | user |
 | `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168, 720 or 0. With 0 the invite has no time limit but works once, all others work until the time is up. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
@@ -123,6 +126,7 @@ Files are stored in MinIO. MongoDB only knows their path, so a backup needs both
 | `<username>/friends/<friend>/media/<kind>/` | Sent in a direct chat. Stays until the message is deleted |
 | `<username>/groups/<group>/media/<kind>/` | Sent in a group. Deleted after 7 days |
 | `<group>/media/<kind>/` | Icon and banner of a group |
+| `<username>/media/<kind>/` | Icon of a user |
 
 `<kind>` is `pics`, `vids` or `files`. File names start with a unique id. Characters like `/` become `-`. Because of the folders, a group name can only be used once, no matter if upper or lower case. After renaming a group, its icon and banner move to the new folder. Files that were already sent stay in the old one until they expire.
 
@@ -178,6 +182,7 @@ The choice is saved with the account. The logic is in `server/src/lib/sockets/pr
 | `messages:delivered` | to server | `{ messageIds }`, or nothing for all waiting direct messages |
 | `messages:read` | to server | `{ targetId, messageIds }`, at most 100 ids |
 | `groups:update`, `friends:update`, `conversations:update` | to client | None, reload the list |
+| `user:update` | to client | `{ _id, username, displayName, profilePicture }`, a contact or the user changed the name or icon |
 | `presence:update` | to client | `{ userId, status }` |
 | `presence:chosen` | to client | `{ status }`, the own choice was changed in any tab |
 | `presence:get` | to server | Callback receives `{ statuses, chosen }`. `statuses` is `{ userId: status }` without users who are offline |

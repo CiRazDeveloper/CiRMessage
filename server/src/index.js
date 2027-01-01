@@ -17,7 +17,7 @@ import { initializeSocket } from "./lib/socket.js";
 import { getAllowedOrigins } from "./lib/cors.js";
 
 import routeAuth from "./route/auth.js";
-// import profileRoutes from "./route/profile.js";
+import profileRoutes from "./route/profile.js";
 import mediaRoutes from "./route/media.js";
 import routesMessages from "./route/messages.js";
 import routesGroups from "./route/groups.js";
@@ -68,7 +68,7 @@ const HOST = process.env.HOST || "0.0.0.0";
 
 // --- ROUTES ---
 app.use("/api/auth", routeAuth);
-// app.use("/api/profile", profileRoutes);
+app.use("/api/profile", profileRoutes);
 app.use("/api/media", mediaRoutes);
 app.use("/api/messages", routesMessages);
 app.use("/api/groups", routesGroups);

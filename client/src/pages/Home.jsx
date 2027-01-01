@@ -12,14 +12,16 @@ import FriendPanel from "../components/friend/FriendPanel.jsx";
 import Loading from "../components/Loading.jsx";
 import ConversationList from "../components/message/ConversationList.jsx";
 import MessageView from "../components/message/MessageView.jsx";
+import UserSettings from "../components/user/UserSettings.jsx";
 import Scrollbar from "../components/view/Scrollbar.jsx";
 import StatusMenu from "../components/view/StatusMenu.jsx";
 
 import { getErrorMessage, logout, openConversation, updateStatus } from "../scripts/api.js";
 import { useNotification } from "../scripts/notification_context.js";
 import { hasRight } from "../scripts/roles.js";
-import { getUser, removeUser } from "../scripts/storage.js";
+import { removeUser } from "../scripts/storage.js";
 import { useHomeData } from "../scripts/use_home_data.js";
+import { useOwnUser } from "../scripts/use_own_user.js";
 import { usePresence } from "../scripts/use_presence.js";
 
 /**
@@ -39,7 +41,8 @@ function Home() {
     const { groupId, channelId, conversationId, inviteCode } = useParams();
 
     // null if the page was opened through the login bypass
-    const [user] = useState(getUser);
+    const { user, updateUser } = useOwnUser();
+    const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(false);
     const [isAddingGroup, setIsAddingGroup] = useState(false);
     // Small screens: open panel, "nav", "members" or null
     const [openPanel, setOpenPanel] = useState(null);
@@ -263,10 +266,11 @@ function Home() {
                     <div className="home_user">
                         {user ? (
                             <StatusMenu
-                                name={user.displayName}
+                                user={user}
                                 status={ownStatus}
                                 chosenStatus={chosenStatus}
                                 onChoose={(status) => run(() => updateStatus(status))}
+                                onOpenSettings={() => setIsUserSettingsOpen(true)}
                             />
                         ) : (
                             <span>Not logged in</span>
@@ -316,6 +320,15 @@ function Home() {
                 <Scrollbar className="home_members-scroll">
                     <MemberList group={group} getStatus={getStatus} />
                 </Scrollbar>
+            )}
+
+            {isUserSettingsOpen && (
+                <UserSettings
+                    user={user}
+                    run={run}
+                    onSaved={updateUser}
+                    onClose={() => setIsUserSettingsOpen(false)}
+                />
             )}
 
             {/* Dark area next to an open panel */}

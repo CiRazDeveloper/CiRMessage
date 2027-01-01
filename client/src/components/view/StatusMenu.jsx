@@ -2,6 +2,7 @@ import "./../../styles/components/view/statusMenu.css";
 
 import { useEffect, useRef, useState } from "react";
 
+import Avatar from "./Avatar.jsx";
 import { STATUS_LABELS } from "../../scripts/status.js";
 
 /** Explanation of each status in the menu. */
@@ -12,14 +13,16 @@ const DESCRIPTIONS = {
 };
 
 /**
- * Button with the own name and status. Opens a menu to choose the status.
+ * Button with the own icon, name and status. Opens a menu to choose the status and to open
+ * the user settings.
  *
- * @param {string} name - Display name of the user.
+ * @param {object} user - The logged in user.
  * @param {string} status - What others see right now: "online", "away" or "offline".
  * @param {string} chosenStatus - What the user has chosen.
  * @param {Function} onChoose - Receives the new status.
+ * @param {Function} onOpenSettings - Called by the button "User settings".
  */
-function StatusMenu({ name, status, chosenStatus, onChoose }) {
+function StatusMenu({ user, status, chosenStatus, onChoose, onOpenSettings }) {
     const [isOpen, setIsOpen] = useState(false);
     const menuRef = useRef(null);
     const buttonRef = useRef(null);
@@ -53,11 +56,18 @@ function StatusMenu({ name, status, chosenStatus, onChoose }) {
         if (newStatus !== chosenStatus) onChoose(newStatus);
     }
 
+    /** Close the menu and open the settings. They return the focus to this button later. */
+    function handleSettings() {
+        setIsOpen(false);
+        buttonRef.current.focus();
+        onOpenSettings();
+    }
+
     return (
         // The sidebar around it reacts to clicks, choosing a status should not do that
         <div className="status-menu_main" ref={menuRef} onClick={(e) => e.stopPropagation()}>
             {isOpen && (
-                <div className="status-menu_list" role="group" aria-label="Choose your status">
+                <div className="status-menu_list" role="group" aria-label="Status and settings">
                     {Object.entries(STATUS_LABELS).map(([key, label]) => (
                         <button
                             type="button"
@@ -73,6 +83,10 @@ function StatusMenu({ name, status, chosenStatus, onChoose }) {
                             </span>
                         </button>
                     ))}
+
+                    <button type="button" className="status-menu_settings" onClick={handleSettings}>
+                        User settings
+                    </button>
                 </div>
             )}
 
@@ -81,14 +95,17 @@ function StatusMenu({ name, status, chosenStatus, onChoose }) {
                 className="status-menu_button"
                 ref={buttonRef}
                 aria-expanded={isOpen}
-                title="Change your status"
+                title="Status and settings"
                 onClick={() => setIsOpen(!isOpen)}
             >
-                <span className="status-menu_name">{name}</span>
-                <small>
-                    <span className={`status-dot status-dot-${status}`} />
-                    {STATUS_LABELS[status]}
-                </small>
+                <Avatar user={user} />
+                <span className="status-menu_text">
+                    <span className="status-menu_name">{user.displayName}</span>
+                    <small>
+                        <span className={`status-dot status-dot-${status}`} />
+                        {STATUS_LABELS[status]}
+                    </small>
+                </span>
             </button>
         </div>
     );

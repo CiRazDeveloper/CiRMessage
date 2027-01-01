@@ -1,0 +1,29 @@
+/* UserSettings.jsx: form for the own display name and icon */
+
+.user-settings_main {
+    display: flex;
+    flex-direction: column;
+
+    padding: 20px;
+    gap: 15px;
+
+    overflow-y: auto;
+}
+
+/* Larger preview than in the lists */
+.user-settings_main .avatar_main {
+    display: block;
+    width: 64px;
+    height: 64px;
+
+    font-size: 24px;
+}
+
+.user-settings_main small {
+    color: var(--color-text-muted);
+    overflow-wrap: anywhere;
+}
+
+.user-settings_main > .home_btn {
+    align-self: flex-start;
+}

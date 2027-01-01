@@ -8,6 +8,9 @@ import { axiosInstance } from "./lib/axios.js";
 /** Complete address of a path below /api, for <img>, <video> and links. */
 const getUrl = (path) => `${axiosInstance.defaults.baseURL}${path}`;
 
+/** Address of a profilePicture or group icon. Also accepts a data URL or "". */
+export const getIconUrl = (icon) => (icon.startsWith("/") ? getUrl(icon) : icon);
+
 /** Address of a file in a message. */
 export const getMediaUrl = (fileId) => getUrl(`/media/${fileId}`);
 
@@ -31,6 +34,10 @@ export const logout = () => request("post", "/auth/logout");
 // status is "online", "away" or "offline"
 export const updateStatus = (status) => request("patch", "/auth/status", { status });
 
+// --- PROFILE ---
+// changes: { displayName, icon }, icon is a data URL or "". What is missing does not change
+export const updateProfile = (changes) => request("patch", "/profile", changes);
+
 // --- GROUPS ---
 /** All groups of the user. icon and banner.url are complete addresses. */
 export async function getGroups() {
@@ -38,8 +45,7 @@ export async function getGroups() {
 
     return groups.map((group) => ({
         ...group,
-        // Can also be "" or an old data URL
-        icon: group.icon.startsWith("/") ? getUrl(group.icon) : group.icon,
+        icon: getIconUrl(group.icon),
         banner: group.banner && { ...group.banner, url: getUrl(group.banner.url) }
     }));
 }

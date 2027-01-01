@@ -4,6 +4,7 @@
  *   <username>/friends/<friend>/media/<kind>   sent in a direct chat
  *   <username>/groups/<group>/media/<kind>     sent in a group
  *   <group>/media/<kind>                       icon and banner of a group
+ *   <username>/media/<kind>                    icon of a user
  *
  * <kind> is pics, vids or files.
  */
@@ -35,6 +36,10 @@ export const getFriendFolder = (username, friendName, kind) =>
 /** Folder for files that a user sends in a group. */
 export const getMemberFolder = (username, groupName, kind) =>
     `${toPathName(username)}/groups/${toPathName(groupName)}/media/${KIND_FOLDERS[kind]}`;
+
+/** Folder for the icon of a user. */
+export const getUserFolder = (username, kind) =>
+    `${toPathName(username)}/media/${KIND_FOLDERS[kind]}`;
 
 /** Folder for the icon and banner of a group. */
 export const getGroupFolder = (groupName, kind) =>

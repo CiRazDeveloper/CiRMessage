@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { getConversations, getErrorMessage, getFriends, getGroups } from "./api.js";
 import { socket } from "./lib/socket.js";
+import { replaceUser } from "./users.js";
 
 const NO_FRIENDS = { friends: [], incoming: [] };
 
@@ -67,12 +68,20 @@ export function useHomeData(userId, onError) {
             });
         };
 
+        // Someone changed their name or icon
+        const onUser = (changed) => {
+            setGroups((list) => replaceUser(list, changed));
+            setFriends((lists) => replaceUser(lists, changed));
+            setConversations((list) => replaceUser(list, changed));
+        };
+
         const listeners = {
             "connect": onConnect,
             "groups:update": refreshGroups,
             "friends:update": refreshFriends,
             "conversations:update": refreshConversations,
-            "message:new": onMessage
+            "message:new": onMessage,
+            "user:update": onUser
         };
 
         Object.entries(listeners).forEach(([event, fn]) => socket.on(event, fn));
