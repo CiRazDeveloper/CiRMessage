@@ -5,6 +5,7 @@ import { NavLink } from "react-router-dom";
 
 import GroupBanner from "./GroupBanner.jsx";
 import GroupSettings from "./GroupSettings.jsx";
+import CloseButton from "../view/CloseButton.jsx";
 import { createChannel, deleteChannel } from "../../scripts/api.js";
 import { hasRight } from "../../scripts/roles.js";
 
@@ -61,15 +62,11 @@ function GroupSidebar({ group, role, friends, run }) {
                     </NavLink>
 
                     {hasRight(group, role, "deleteChannels") && (
-                        <button
-                            type="button"
-                            className="home_btn-text"
-                            onClick={() => handleDeleteChannel(channel)}
-                            aria-label={`Delete channel ${channel.name}`}
+                        <CloseButton
+                            label={`Delete channel ${channel.name}`}
                             title="Delete channel"
-                        >
-                            ✕
-                        </button>
+                            onClick={() => handleDeleteChannel(channel)}
+                        />
                     )}
                 </div>
             ))}

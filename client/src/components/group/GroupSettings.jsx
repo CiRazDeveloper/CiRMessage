@@ -9,6 +9,7 @@ import LeaveGroup from "./LeaveGroup.jsx";
 import ManageMembers from "./ManageMembers.jsx";
 import RoleForm from "./RoleForm.jsx";
 import SendInvite from "./SendInvite.jsx";
+import CloseButton from "../view/CloseButton.jsx";
 import { hasRight } from "../../scripts/roles.js";
 
 /** List of buttons in one of the side panels. */
@@ -163,15 +164,7 @@ function GroupSettings({ group, role, friends, run, onClose }) {
             >
                 <div className="group-settings_header">
                     <h2 id="group-settings_title">{group.name}</h2>
-                    <button
-                        type="button"
-                        className="home_btn-text"
-                        onClick={onClose}
-                        aria-label="Close settings"
-                        title="Close settings"
-                    >
-                        ✕
-                    </button>
+                    <CloseButton label="Close settings" onClick={onClose} />
                 </div>
 
                 <div className="group-settings_body">

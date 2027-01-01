@@ -38,18 +38,9 @@
     min-width: 0;
 }
 
-.notification_main button {
-    background-color: transparent;
-    color: var(--color-text-muted);
-
-    padding: 4px;
-
-    border-width: 0;
-    cursor: pointer;
-}
-
-.notification_main button:hover {
-    color: var(--color-text);
+/* Uses the space around the text, so the notification does not get higher */
+.notification_main .close-button_main {
+    margin: -8px -8px -8px 0;
 }
 
 .notification_error {

@@ -2,6 +2,7 @@ import "./../../styles/components/view/notification.css";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import CloseButton from "./CloseButton.jsx";
 import { NotificationContext } from "../../scripts/notification_context.js";
 
 // Time in milliseconds until an automatic notification disappears
@@ -28,9 +29,7 @@ function Notification({ notification, onClose }) {
             role={type === "error" ? "alert" : "status"}
         >
             <span>{message}</span>
-            <button type="button" onClick={() => onClose(id)} aria-label="Close notification">
-                ✕
-            </button>
+            <CloseButton label="Close notification" onClick={() => onClose(id)} />
         </div>
     );
 }

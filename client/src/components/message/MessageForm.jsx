@@ -2,6 +2,7 @@ import "./../../styles/components/message/messageForm.css";
 
 import { useRef, useState } from "react";
 
+import CloseButton from "../view/CloseButton.jsx";
 import { sendMessage, uploadMedia } from "../../scripts/api.js";
 import { formatSize, inspectFile, MAX_FILES } from "../../scripts/files.js";
 import { socket } from "../../scripts/lib/socket.js";
@@ -156,15 +157,11 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                                 )}
                             </span>
 
-                            <button
-                                type="button"
-                                className="home_btn-text"
-                                onClick={() => removeFile(item)}
-                                aria-label={`Remove ${item.file.name}`}
+                            <CloseButton
+                                label={`Remove ${item.file.name}`}
                                 title={progress?.id === item.id ? "Cancel" : "Remove"}
-                            >
-                                ✕
-                            </button>
+                                onClick={() => removeFile(item)}
+                            />
                         </li>
                     ))}
                 </ul>

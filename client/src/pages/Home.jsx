@@ -22,8 +22,6 @@ import { getUser, removeUser } from "../scripts/storage.js";
 import { useHomeData } from "../scripts/useHomeData.js";
 import { usePresence } from "../scripts/usePresence.js";
 
-import cirazImg from "./../assets/CiRaz-Image.PNG";
-
 /**
  * Main page: group bar, sidebar and view, from left to right.
  * The URL decides what is open:
@@ -221,7 +219,7 @@ function Home() {
                     <div className="home_group">
                         <ShowGroup
                             name="Direct messages"
-                            img={cirazImg}
+                            symbol="DMs"
                             isActive={!groupId && !isAddingGroup}
                             onToggle={() => open("/home")}
                         />
