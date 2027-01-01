@@ -3,12 +3,22 @@
  * checks every action again (server/src/utility/permissions.js).
  */
 
-/** Everything a role can allow, sorted into categories for the role settings. */
+/**
+ * Everything a role can allow, sorted into categories for the role settings.
+ * "General" stays on top, all other categories are in alphabetical order.
+ */
 export const RIGHT_CATEGORIES = [
     {
-        title: "Group",
+        title: "General",
         rights: [
             { key: "editGroup", label: "Change name and icon" }
+        ]
+    },
+    {
+        title: "Channels",
+        rights: [
+            { key: "createChannels", label: "Create channels" },
+            { key: "deleteChannels", label: "Delete channels" }
         ]
     },
     {
@@ -17,13 +27,6 @@ export const RIGHT_CATEGORIES = [
             { key: "sendInvites", label: "Send invites" },
             { key: "kickMembers", label: "Kick members" },
             { key: "banMembers", label: "Ban and unban members" }
-        ]
-    },
-    {
-        title: "Channels",
-        rights: [
-            { key: "createChannels", label: "Create channels" },
-            { key: "deleteChannels", label: "Delete channels" }
         ]
     },
     {

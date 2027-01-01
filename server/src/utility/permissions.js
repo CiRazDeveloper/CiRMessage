@@ -9,17 +9,17 @@ export const DEFAULT_ROLE = "member";
  * see client/src/scripts/roles.js. New rights have to be added in both files.
  */
 export const RIGHTS = {
-    // Group
+    // General
     EDIT_GROUP: "editGroup",
+
+    // Channels
+    CREATE_CHANNELS: "createChannels",
+    DELETE_CHANNELS: "deleteChannels",
 
     // Members
     SEND_INVITES: "sendInvites",
     KICK_MEMBERS: "kickMembers",
     BAN_MEMBERS: "banMembers",
-
-    // Channels
-    CREATE_CHANNELS: "createChannels",
-    DELETE_CHANNELS: "deleteChannels",
 
     // Messages
     DELETE_MESSAGES: "deleteMessages"

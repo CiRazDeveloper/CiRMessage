@@ -105,9 +105,9 @@ Every member has one role. New groups start with `admin` (all rights) and `membe
 
 | Category | Rights |
 | --- | --- |
-| Group | `editGroup` |
-| Members | `sendInvites`, `kickMembers`, `banMembers` |
+| General | `editGroup` |
 | Channels | `createChannels`, `deleteChannels` |
+| Members | `sendInvites`, `kickMembers`, `banMembers` |
 | Messages | `deleteMessages` |
 
 The owner cannot be kicked or banned. Roles that can kick or ban are protected from each other, only the owner can remove them. To add a right, extend `server/src/utility/permissions.js` and `client/src/scripts/roles.js`.
