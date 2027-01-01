@@ -7,7 +7,10 @@ import Attachment from "./Attachment.jsx";
 import Avatar from "../view/Avatar.jsx";
 import DropdownMenu from "../view/DropdownMenu.jsx";
 import { deleteMessage, editMessage } from "../../scripts/api.js";
-import { formatDay, formatTime, isPast, isSameDay } from "../../scripts/date.js";
+import { formatDay, formatTime, isOlderThan, isPast, isSameDay } from "../../scripts/date.js";
+
+/** How long a message can be edited after sending. The server checks it too. */
+const EDIT_MINUTES = 10;
 
 /** Shown if the account of an author no longer exists. */
 const DELETED_USER = { displayName: "Deleted user" };
@@ -59,7 +62,7 @@ function InviteLink({ invite, isOwn }) {
  *
  * @param {object} message - Message from the API, with populated author.
  * @param {string} [authorStatus] - Status of the author, missing if the account was deleted.
- * @param {boolean} isOwn - Written by the logged in user. Allows editing.
+ * @param {boolean} isOwn - Written by the logged in user. Allows editing for 10 minutes.
  * @param {boolean} canDelete - Own message, or the user manages the group.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
@@ -73,7 +76,9 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
 
     const author = message.author ?? DELETED_USER;
 
-    const canEdit = isOwn && !message.invite && !message.attachment;
+    // Opening the menu renders again, so the age is always checked at that moment
+    const canEdit = isOwn && !message.invite && !message.attachment
+        && !isOlderThan(message.createdAt, EDIT_MINUTES);
     const actions = [
         canEdit && { label: "Edit", onSelect: () => setDraft(message.content) },
         canDelete && { label: "Delete", onSelect: handleDelete, isCritical: true }

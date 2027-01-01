@@ -112,7 +112,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /messages/:type/:targetId` `{ content }` | Send a message | participants |
 | `POST /media/:type/:targetId?name=&type=&width=&height=` | Send a file. The body is the file as `application/octet-stream` | participants, right `sendFiles` in channels |
 | `GET /media/:fileId` | Open a file, supports ranges. `?download=1` saves it | participants |
-| `PATCH /messages/:messageId` `{ content }` | Edit a message | author |
+| `PATCH /messages/:messageId` `{ content }` | Edit a message, up to 10 minutes after sending | author |
 | `DELETE /messages/:messageId` | Delete a message. In channels, messages with a file stay and say who deleted it | author, or right `deleteMessages` in channels |
 
 `:type` is `channel` or `conversation`.

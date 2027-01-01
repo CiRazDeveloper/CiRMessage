@@ -23,6 +23,9 @@ const PAGE_SIZE = 50;
 const MAX_LENGTH = 2000;
 const LENGTH_ERROR = `A message must be 1 to ${MAX_LENGTH} characters long`;
 
+/** How long a message can be edited after sending. Same value in MessageItem.jsx */
+const EDIT_MINUTES = 10;
+
 /** Check the length of an already trimmed message. */
 const isValidContent = (content) => content.length > 0 && content.length <= MAX_LENGTH;
 
@@ -99,7 +102,10 @@ export const sendMessage = handle("sendMessage", async (req, res) => {
     return res.status(INFO.WEB_CREATED).json(message);
 });
 
-/** PATCH /api/messages/:messageId { content } - edit an own message. */
+/**
+ * PATCH /api/messages/:messageId { content } - edit an own message. Only possible for
+ * EDIT_MINUTES after sending.
+ */
 export const editMessage = handle("editMessage", async (req, res) => {
     const content = cleanText(req.body?.content);
 
@@ -122,6 +128,14 @@ export const editMessage = handle("editMessage", async (req, res) => {
 
     if (message.attachment || message.removedMedia) {
         return sendError(res, ERROR.WEB_BAD_REQUEST, "Messages with files cannot be edited");
+    }
+
+    if (Date.now() - message.createdAt > EDIT_MINUTES * 60 * 1000) {
+        return sendError(
+            res,
+            ERROR.WEB_FORBIDDEN,
+            `Messages can only be edited for ${EDIT_MINUTES} minutes after sending`
+        );
     }
 
     message.content = content;

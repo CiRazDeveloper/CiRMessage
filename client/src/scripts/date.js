@@ -16,6 +16,10 @@ export const formatDay = (date) =>
 /** True if the date is over. */
 export const isPast = (date) => new Date(date) <= new Date();
 
+/** True if the date is more than this many minutes ago. */
+export const isOlderThan = (date, minutes) =>
+    Date.now() - new Date(date) > minutes * 60 * 1000;
+
 /** True if both dates are on the same day in the time zone of the user. */
 export const isSameDay = (dateA, dateB) =>
     new Date(dateA).toDateString() === new Date(dateB).toDateString();
