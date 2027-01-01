@@ -52,7 +52,6 @@ export default function Scrollbar({ children, className = '', style }) {
     // Keep the thumb in sync with scrolling and with size changes
     useEffect(() => {
         const el = viewportRef.current;
-        update();
 
         const onScroll = () => {
             update();
@@ -62,9 +61,13 @@ export default function Scrollbar({ children, className = '', style }) {
         };
 
         el.addEventListener('scroll', onScroll, { passive: true });
+        // Also runs once at the start, after the browser has calculated the layout. Calling
+        // update() here instead would force the layout before the page is fully loaded.
         const ro = new ResizeObserver(update);
         ro.observe(el);
         ro.observe(contentRef.current);
+        // The track has no height until it becomes visible, then the thumb is measured again
+        ro.observe(trackRef.current);
 
         return () => {
             el.removeEventListener('scroll', onScroll);
