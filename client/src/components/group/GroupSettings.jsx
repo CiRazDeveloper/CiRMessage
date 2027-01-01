@@ -51,16 +51,16 @@ function GroupSettings({ group, role, friends, run, onClose }) {
     const categories = [
         {
             key: "general",
-            label: "General",
+            label: "Appearance",
             pages: [
                 hasRight(group, role, "editGroup") && {
                     key: "profile",
-                    label: "Name, icon, banner",
+                    label: "General",
                     render: () => <GroupProfile group={group} run={run} />
                 },
                 {
                     key: "leave",
-                    label: isOwner ? "Delete group" : "Leave group",
+                    label: isOwner ? "Delete" : "Leave group",
                     render: () => <LeaveGroup group={group} isOwner={isOwner} run={run} />
                 }
             ]

@@ -21,7 +21,7 @@ function LeaveGroup({ group, isOwner, run }) {
 
     return (
         <>
-            <h3>{isOwner ? "Delete group" : "Leave group"}</h3>
+            <h3>{isOwner ? "Delete" : "Leave group"}</h3>
             <p>
                 {isOwner
                     ? "Deletes all channels and messages. This cannot be undone."
