@@ -32,6 +32,7 @@ function App() {
                     {/* Protected routes. All show Home, the URL decides what is opened in it */}
                     <Route element={<ProtectedRoute />}>
                         <Route path="/home" element={<Home />} />
+                        <Route path="/shop" element={<Home />} />
                         <Route path="/invite/:inviteCode" element={<Home />} />
                         <Route path="/chat/:conversationId" element={<Home />} />
                         <Route path="/group/:groupId/:channelId?" element={<Home />} />

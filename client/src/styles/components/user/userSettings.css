@@ -1,4 +1,4 @@
-/* UserSettings.jsx: form for the own display name and icon */
+/* UserSettings.jsx: form for the own display name, icon and bio */
 
 .user-settings_main {
     display: flex;
@@ -17,6 +17,11 @@
     height: 64px;
 
     font-size: 24px;
+}
+
+.user-settings_main textarea {
+    display: block;
+    margin: 5px 0;
 }
 
 .user-settings_main small {

@@ -1,0 +1,75 @@
+/* UserProfile.jsx: window with the profile of a user */
+
+/* Does not scroll itself, so the effect always covers the visible part */
+.user-profile_main {
+    position: relative;
+
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    min-height: 320px;
+    overflow: hidden;
+}
+
+.user-profile_content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    min-height: 0;
+    /* Space for the effects around the avatar */
+    padding: 35px 30px 25px;
+    gap: 20px;
+
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+}
+
+.user-profile_content .avatar_main {
+    display: block;
+    width: 96px;
+    height: 96px;
+
+    font-size: 36px;
+}
+
+.user-profile_content .avatar_main .avatar_status {
+    right: 4px;
+    bottom: 4px;
+
+    width: 20px;
+    height: 20px;
+    border-width: 4px;
+}
+
+.home_main .user-profile_name {
+    color: var(--color-text);
+
+    margin: 0;
+    font-size: 22px;
+}
+
+.user-profile_content small {
+    color: var(--color-text-muted);
+}
+
+.user-profile_bio {
+    background-color: var(--color-background-input);
+
+    padding: 12px;
+    border-radius: 5px;
+}
+
+.user-profile_bio h4 {
+    color: var(--color-text-muted);
+
+    margin: 0 0 6px;
+    font-size: 13px;
+}
+
+/* Keeps the line breaks of the bio */
+.user-profile_bio p {
+    margin: 0;
+    white-space: pre-wrap;
+}

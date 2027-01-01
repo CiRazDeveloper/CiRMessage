@@ -1,0 +1,14 @@
+/* ProfileButton.jsx: looks like its content */
+
+.profile-button_main {
+    background-color: transparent;
+    color: inherit;
+
+    padding: 0;
+    border-width: 0;
+    border-radius: 5px;
+
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}

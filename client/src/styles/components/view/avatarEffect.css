@@ -1,0 +1,175 @@
+/* AvatarEffect.jsx: decorations around avatars and group icons.
+
+   Every effect is a class named like the key of its item and consists of two elements,
+   _first and _second, which can also use ::before and ::after. Sizes are in percent, because
+   avatars have different sizes. --effect-x and --effect-y are the position of the mouse from
+   -1 to 1. Use --effect-state for animation-play-state, so effects only move when they should.
+
+   Around a group icon, --effect-radius is the radius of its corners (see showGroup.css). */
+
+.avatar-effect_main {
+    --effect-x: 0;
+    --effect-y: 0;
+    --effect-state: paused;
+
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+}
+
+.avatar-effect_main span,
+.avatar-effect_main span::before,
+.avatar-effect_main span::after {
+    position: absolute;
+    display: block;
+}
+
+.avatar-effect_animated,
+:hover > .avatar-effect_main,
+button:hover .avatar-effect_main,
+a:hover .avatar-effect_main {
+    --effect-state: running;
+}
+
+@keyframes avatar-effect-turn {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* --- EMBER RING: turning fire behind a mask that only leaves a ring --- */
+
+.avatar-effect_emberRing .avatar-effect_first {
+    inset: -9%;
+    padding: 9%;
+
+    border-radius: var(--effect-radius, 50%);
+    overflow: hidden;
+
+    /* Everything except for the content box */
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+.avatar-effect_emberRing .avatar-effect_first::before {
+    content: "";
+    inset: -50%;
+
+    background: conic-gradient(#ff3d00, #ffb300, #ff6d00, #7a0c00, #ff3d00, #ffd54f, #ff6d00, #7a0c00, #ff3d00);
+    animation: avatar-effect-turn 4s linear infinite var(--effect-state);
+}
+
+/* Glow, stronger on the side of the mouse */
+.avatar-effect_emberRing .avatar-effect_second {
+    inset: -6%;
+
+    border-radius: var(--effect-radius, 50%);
+    box-shadow:
+        calc(var(--effect-x) * 8px) calc(var(--effect-y) * 8px) 10px 1px rgba(255, 110, 0, 0.7);
+
+    animation: avatar-effect-glow 1.3s ease-in-out infinite alternate var(--effect-state);
+}
+
+@keyframes avatar-effect-glow {
+    to {
+        opacity: 0.45;
+    }
+}
+
+/* --- ORBIT: track with two planets, tilted by the mouse --- */
+
+.avatar-effect_orbit .avatar-effect_first {
+    inset: -14%;
+
+    border: max(1px, 0.07em) solid rgba(130, 170, 255, 0.55);
+    border-radius: 50%;
+
+    transform:
+        perspective(300px)
+        rotateX(calc(var(--effect-y) * -35deg))
+        rotateY(calc(var(--effect-x) * 35deg));
+    transition: transform 0.15s ease-out;
+}
+
+.avatar-effect_orbit .avatar-effect_second {
+    inset: -14%;
+
+    transform:
+        perspective(300px)
+        rotateX(calc(var(--effect-y) * -35deg))
+        rotateY(calc(var(--effect-x) * 35deg));
+    transition: transform 0.15s ease-out;
+}
+
+/* Each one fills the whole track and only paints its planet, so turning it moves the planet */
+.avatar-effect_orbit .avatar-effect_second::before,
+.avatar-effect_orbit .avatar-effect_second::after {
+    content: "";
+    inset: -7%;
+
+    animation: avatar-effect-turn 5s linear infinite var(--effect-state);
+}
+
+.avatar-effect_orbit .avatar-effect_second::before {
+    background: radial-gradient(circle at 50% 6.5%, #bfe3ff 0, #4d9bff 5.5%, transparent 6.5%);
+}
+
+.avatar-effect_orbit .avatar-effect_second::after {
+    background: radial-gradient(circle at 50% 93.5%, #ffd9f2 0, #ff6bc1 3.8%, transparent 4.8%);
+}
+
+/* --- CAT EARS: two triangles at the top --- */
+
+.avatar-effect_catEars .avatar-effect_first,
+.avatar-effect_catEars .avatar-effect_second {
+    --ear-angle: -24deg;
+
+    top: -19%;
+    left: 4%;
+
+    width: 36%;
+    height: 40%;
+
+    background-color: #2f2a33;
+    clip-path: polygon(50% 0, 100% 88%, 72% 100%, 28% 100%, 0 88%);
+
+    transform: rotate(calc(var(--ear-angle) + var(--effect-x) * 14deg));
+    transform-origin: 50% 100%;
+    transition: transform 0.15s ease-out;
+    animation: avatar-effect-twitch 3.5s ease-in-out infinite var(--effect-state);
+}
+
+.avatar-effect_catEars .avatar-effect_second {
+    --ear-angle: 24deg;
+
+    right: 4%;
+    left: auto;
+
+    animation-delay: 0.25s;
+}
+
+/* Inside of the ears */
+.avatar-effect_catEars span::before {
+    content: "";
+    inset: 24% 24% 6%;
+
+    background-color: #ff9fb8;
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* rotate is added to the transform above */
+@keyframes avatar-effect-twitch {
+    0%, 80%, 88%, 96%, 100% {
+        rotate: 0deg;
+    }
+
+    84%, 92% {
+        rotate: 9deg;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .avatar-effect_main {
+        --effect-state: paused !important;
+    }
+}

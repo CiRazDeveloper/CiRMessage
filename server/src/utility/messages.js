@@ -30,8 +30,8 @@ export const findOrCreateConversation = async (userA, userB) => {
 /**
  * Save a message and deliver it live. The access has to be checked before.
  *
- * @param {object} data - Fields of mod_message: targetType, targetId, author, content, invite,
- *   attachment, call.
+ * @param {object} data - Fields of mod_message: targetType, targetId, author, content, gif,
+ *   invite, attachment, call.
  * @param {string[]} rooms - Socket rooms that receive the message.
  * @returns {Promise<object>} The message with populated author.
  */

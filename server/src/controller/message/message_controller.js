@@ -6,6 +6,7 @@ import mod_message from "../../model/mod_message.js";
 import { deleteFile } from "../../lib/media_storage.js";
 import { getIO } from "../../lib/socket.js";
 import { areFriends } from "../../utility/friends.js";
+import { parseGif } from "../../utility/gif.js";
 import { isHidden, resolveTarget } from "../../utility/message_target.js";
 import {
     createMessage,
@@ -73,18 +74,31 @@ export const getMessages = handle("getMessages", async (req, res) => {
     });
 });
 
-/** POST /api/messages/:type/:targetId { content } - send a message. */
+/**
+ * POST /api/messages/:type/:targetId { content } or { gif } - send a message or a GIF from Giphy.
+ * gif is { url, title, width, height }. In channels, GIFs need the right to send files.
+ */
 export const sendMessage = handle("sendMessage", async (req, res) => {
     const { type, targetId } = req.params;
-    const content = cleanText(req.body?.content);
+    const isGif = req.body?.gif !== undefined;
+    const gif = isGif ? parseGif(req.body.gif) : null;
+    const content = isGif ? "" : cleanText(req.body?.content);
 
-    if (!isValidContent(content)) {
+    if (isGif && !gif) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "This GIF is not valid");
+    }
+
+    if (!isGif && !isValidContent(content)) {
         return sendError(res, ERROR.WEB_BAD_REQUEST, LENGTH_ERROR);
     }
 
     const target = await resolveTarget(type, targetId, req.user._id);
     if (!target) {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Chat not found");
+    }
+
+    if (isGif && !target.canSendFiles) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "Your role is not allowed to send files");
     }
 
     // After unfriending, the history stays readable but the chat is closed
@@ -96,7 +110,8 @@ export const sendMessage = handle("sendMessage", async (req, res) => {
         targetType: type,
         targetId,
         author: req.user._id,
-        content
+        content,
+        gif
     }, target.rooms);
 
     return res.status(INFO.WEB_CREATED).json(message);
@@ -128,6 +143,10 @@ export const editMessage = handle("editMessage", async (req, res) => {
 
     if (message.attachment || message.removedMedia) {
         return sendError(res, ERROR.WEB_BAD_REQUEST, "Messages with files cannot be edited");
+    }
+
+    if (message.gif) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "GIFs cannot be edited");
     }
 
     if (message.call) {

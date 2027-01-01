@@ -1,0 +1,23 @@
+/* Gif.jsx: GIF in a message */
+
+.gif_main {
+    width: fit-content;
+    max-width: 100%;
+    margin: 6px 0 0;
+}
+
+.gif_main img {
+    background-color: var(--color-background-input);
+
+    display: block;
+    max-width: 100%;
+    height: auto;
+
+    border-radius: 5px;
+}
+
+.gif_main figcaption {
+    color: var(--color-text-muted);
+    margin-top: 2px;
+    font-size: 11px;
+}

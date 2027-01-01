@@ -17,6 +17,7 @@ import {
     deleteGroup,
     getGroups,
     leaveGroup,
+    setIconEffect,
     updateGroup
 } from "../controller/group/group_controller.js";
 import {
@@ -54,6 +55,7 @@ router.get("/", getGroups);
 router.post("/", createGroup);
 router.post("/:groupId/leave", leaveGroup);
 router.patch("/:groupId", updateGroup);
+router.put("/:groupId/effect", setIconEffect);
 router.delete("/:groupId", deleteGroup);
 
 // Icon and banner

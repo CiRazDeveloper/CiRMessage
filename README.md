@@ -11,9 +11,12 @@ A group and direct messaging app with its own look. React client, Express + Sock
 - Live messages with edit, delete and typing status
 - Online, away and offline status, chosen by the user or automatic
 - Pictures, videos and other files in direct messages and groups. In groups they are deleted after 7 days
+- GIFs from Giphy in direct messages and groups
 - Calls with friends and voice chats in groups, with camera, screen sharing, noise suppression and volume per person
 - Icon and banner (picture or video) for groups
 - Display name and icon of the account can be changed
+- Profiles with a bio of up to 400 characters, opened by a click on a name
+- Shop with free effects for avatars, group icons and profiles, equipped in the inventory
 - Works on phones and tablets
 - Sent, delivered and read status with the read time in direct messages
 
@@ -54,6 +57,7 @@ Create random values with `node -e "console.log(require('crypto').randomBytes(32
 | `VITE_TURN_URL_UDP`, `VITE_TURN_URL_TCP` | TURN server for calls, e.g. `turn:example.com:3478?transport=udp` and `...?transport=tcp`. |
 | `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL` | Login of the TURN server. Becomes part of the website, so every visitor can read it. |
 | `VITE_ICE_TRANSPORT_POLICY` | `relay` sends all calls through the TURN server, which hides the IP addresses of the users from each other. Everything else allows direct connections. |
+| `VITE_GIPHY_API_KEY` | Free key from [developers.giphy.com](https://developers.giphy.com) to search GIFs. Without it, the GIF button is hidden. Becomes part of the website, so every visitor can read it. A free key allows 100 searches per hour for all users together. |
 | `VITE_AUTH_BYPASS` | `false` turns on the real login. Otherwise the login is skipped and no data is loaded. |
 
 ## Structure
@@ -85,14 +89,18 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/resetPassword` | Account | everyone |
 | `GET /auth/check` | Logged in user | user |
 | `PATCH /auth/status` `{ status }` | Choose `online`, `away` or `offline` | user |
-| `PATCH /profile` `{ displayName, icon }` | Change the own display name (3 to 50 characters) and icon. Both are optional. `icon` is a small image as data URL, or empty to remove it | user |
+| `PATCH /profile` `{ displayName, icon, bio, avatarEffect, profileEffect }` | Change the own profile. Everything is optional. `displayName` has 3 to 50 characters, `bio` up to 400. `icon` is a small image as data URL. The effects are keys of items from the own inventory. Empty values remove icon, bio or effects | user |
+| `GET /profile/:userId` | Profile of a user with bio and effects | user |
 | `GET /profile/:userId/icon/:fileId` | Icon of a user | user |
+| `GET /shop` | All items, `isOwned` tells whether they are in the own inventory | user |
+| `POST /shop/:itemKey` | Put an item into the own inventory | user |
 | `GET /groups` | Own groups with members, categories and the channels the user can see, both in the order of the sidebar | user |
 | `POST /groups` `{ name, icon }` | Create a group. `icon` is optional, the name has to be free | user |
 | `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168, 720 or 0. With 0 the invite has no time limit but works once, all others work until the time is up. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
 | `GET /groups/invites/:code` | Group behind an invite | recipient |
 | `POST /groups/invites/:code/join` | Use an invite | recipient |
 | `PATCH /groups/:groupId` `{ name, icon }` | Change name and icon. `icon` is a small image as data URL or empty, without it the icon stays | right `editGroup` |
+| `PUT /groups/:groupId/effect` `{ effect }` | Avatar effect from the own inventory for the group icon, empty to take it off | right `editGroup` |
 | `PUT /groups/:groupId/banner?name=&type=&width=&height=` | Set the banner. The body is the file as `application/octet-stream` | right `editGroup` |
 | `DELETE /groups/:groupId/banner` | Remove the banner | right `editGroup` |
 | `GET /groups/:groupId/media/:fileId` | Icon or banner | members |
@@ -120,10 +128,10 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `GET /messages/conversations` | Own direct chats | user |
 | `POST /messages/conversations` `{ userId }` | Open a direct chat | friends |
 | `GET /messages/:type/:targetId?before=` | 50 messages, older than `before`. Limited to the time since joining if the invite said so | participants |
-| `POST /messages/:type/:targetId` `{ content }` | Send a message | participants |
+| `POST /messages/:type/:targetId` `{ content }` or `{ gif }` | Send a message or a GIF. `gif` is `{ url, title, width, height }` with an address of Giphy | participants, for GIFs right `sendFiles` in channels |
 | `POST /media/:type/:targetId?name=&type=&width=&height=` | Send a file. The body is the file as `application/octet-stream` | participants, right `sendFiles` in channels |
 | `GET /media/:fileId` | Open a file, supports ranges. `?download=1` saves it | participants |
-| `PATCH /messages/:messageId` `{ content }` | Edit a message, up to 10 minutes after sending | author |
+| `PATCH /messages/:messageId` `{ content }` | Edit a text message, up to 10 minutes after sending | author |
 | `DELETE /messages/:messageId` | Delete a message. In channels, messages with a file stay and say who deleted it | author, or right `deleteMessages` in channels |
 
 `:type` is `channel` or `conversation`.
@@ -187,6 +195,14 @@ Calls start with the microphone only. Camera and screen are turned on with a but
 - The access is checked by `canAccessChannel()` in `server/src/utility/permissions.js`. Someone who loses access to a voice chat is disconnected.
 - A text channel can become a voice chat. Its messages stay saved, but are hidden until it is a text channel again.
 
+## Effects
+
+Every item of the shop has a key that is stored in the inventories, so it must not change. To add an effect:
+
+1. Add it to `server/src/utility/shop_items.js` with type `avatar` or `profile`.
+2. Avatar effects are CSS: add a class with the key to `client/src/styles/components/view/avatarEffect.css`.
+3. Profile effects are painted on a canvas: create a file in `client/src/scripts/effects` and register it in `profile_effects.js`, which also describes the functions.
+
 ## Roles
 
 Every member has one role. New groups start with `admin` (all rights) and `member` (`sendInvites`, `sendFiles`). `member` is given to everyone who joins and cannot be deleted. The owner always has all rights and is the only one who manages and assigns roles.
@@ -220,7 +236,7 @@ The choice is saved with the account. The logic is in `server/src/lib/sockets/pr
 | `messages:delivered` | to server | `{ messageIds }`, or nothing for all waiting direct messages |
 | `messages:read` | to server | `{ targetId, messageIds }`, at most 100 ids |
 | `groups:update`, `friends:update`, `conversations:update` | to client | None, reload the list |
-| `user:update` | to client | `{ _id, username, displayName, profilePicture }`, a contact or the user changed the name or icon |
+| `user:update` | to client | The profile as in `GET /profile/:userId`, a contact or the user changed it |
 | `presence:update` | to client | `{ userId, status }` |
 | `presence:chosen` | to client | `{ status }`, the own choice was changed in any tab |
 | `presence:get` | to server | Callback receives `{ statuses, chosen }`. `statuses` is `{ userId: status }` without users who are offline |

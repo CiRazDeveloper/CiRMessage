@@ -7,6 +7,7 @@
 .member-list_member {
     display: flex;
 
+    width: 100%;
     padding: 8px 0;
     gap: 10px;
 }

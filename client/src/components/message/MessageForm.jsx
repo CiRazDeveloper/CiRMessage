@@ -1,11 +1,13 @@
 import "./../../styles/components/message/messageForm.css";
 
-import { useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 
+import GifPicker from "./GifPicker.jsx";
 import CloseButton from "../view/CloseButton.jsx";
 import Icon from "../view/Icon.jsx";
-import { sendMessage, uploadMedia } from "../../scripts/api.js";
+import { sendGif, sendMessage, uploadMedia } from "../../scripts/api.js";
 import { formatSize, inspectFile, MAX_FILES } from "../../scripts/files.js";
+import { canSearchGifs } from "../../scripts/giphy.js";
 import { socket } from "../../scripts/lib/socket.js";
 import { useNotification } from "../../scripts/notification_context.js";
 
@@ -13,12 +15,12 @@ import { useNotification } from "../../scripts/notification_context.js";
 const TYPING_SEND_INTERVAL = 2000;
 
 /**
- * Input below a chat: text and files. Every file becomes its own
- * message, the text is sent after them.
+ * Input below a chat: text, files and GIFs. Every file becomes its own
+ * message, the text is sent after them. A GIF is sent at once.
  *
  * @param {string} type - "channel" or "conversation".
  * @param {string} targetId - Id of the channel/conversation.
- * @param {boolean} canSendFiles - Whether the role of the user allows files.
+ * @param {boolean} canSendFiles - Whether the role of the user allows files and GIFs.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  * @param {Function} onSent - Receives every sent message.
  */
@@ -30,6 +32,10 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
     const [isSending, setIsSending] = useState(false);
     // Running upload: { id, percent }
     const [progress, setProgress] = useState(null);
+
+    const [isGifPickerOpen, setIsGifPickerOpen] = useState(false);
+    const gifButtonRef = useRef(null);
+    const closeGifPicker = useCallback(() => setIsGifPickerOpen(false), []);
 
     const lastTypingSent = useRef(0);
     // Cancels the running upload
@@ -118,6 +124,14 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
         setIsSending(false);
     }
 
+    /** Send the chosen GIF. The text and files in the form stay. */
+    async function handleGif({ title, full }) {
+        closeGifPicker();
+
+        const message = await run(() => sendGif(type, targetId, { ...full, title }));
+        if (message) onSent(message);
+    }
+
     /**
      * Enter sends, Shift+Enter adds a line. Ignores Enter of input methods (e.g. Japanese).
      * Keyboards of phones have no Shift+Enter, so there Enter adds a line.
@@ -168,6 +182,10 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                 </ul>
             )}
 
+            {isGifPickerOpen && (
+                <GifPicker anchorRef={gifButtonRef} onSelect={handleGif} onClose={closeGifPicker} />
+            )}
+
             <div className="message-form_row">
                 {canSendFiles && (
                     <label
@@ -187,6 +205,20 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                             }}
                         />
                     </label>
+                )}
+
+                {canSendFiles && canSearchGifs && (
+                    <button
+                        type="button"
+                        className="message-form_gif"
+                        ref={gifButtonRef}
+                        title="Send a GIF"
+                        aria-label="Send a GIF"
+                        aria-expanded={isGifPickerOpen}
+                        onClick={() => setIsGifPickerOpen(!isGifPickerOpen)}
+                    >
+                        <Icon name="gif" />
+                    </button>
                 )}
 
                 <textarea

@@ -76,6 +76,7 @@ export const login = async (req, res) => {
             displayName: user.displayName,
             username: user.username,
             profilePicture: user.profilePicture,
+            avatarEffect: user.avatarEffect,
         });
 
     } catch (error) {

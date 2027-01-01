@@ -22,6 +22,7 @@ import mediaRoutes from "./route/media.js";
 import routesMessages from "./route/messages.js";
 import routesGroups from "./route/groups.js";
 import routesFriends from "./route/friends.js";
+import shopRoutes from "./route/shop.js";
 
 // --- CONFIGURATIONS ---
 dotenv.config();
@@ -73,6 +74,7 @@ app.use("/api/media", mediaRoutes);
 app.use("/api/messages", routesMessages);
 app.use("/api/groups", routesGroups);
 app.use("/api/friends", routesFriends);
+app.use("/api/shop", shopRoutes);
 
 // --- HEALTH CHECK ---
 app.get("/api/health", (_req, res) => {

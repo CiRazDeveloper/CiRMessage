@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+import { MAX_BIO_LENGTH } from "../utility/bio.js";
 import { USER_STATUS } from "../utility/user_status.js";
 
 /** Icon of a user. The file itself is stored by lib/media_storage.js. */
@@ -67,6 +68,27 @@ const userSchema = new mongoose.Schema(
     iconFile:{
         type: iconSchema,
         default: null,
+        select: false
+    },
+    // Text about the user in their profile
+    bio:{
+        type: String,
+        default: "",
+        maxlength: MAX_BIO_LENGTH
+    },
+    // Keys of the equipped items, "" for none, see utility/shop_items.js
+    avatarEffect:{
+        type: String,
+        default: ""
+    },
+    profileEffect:{
+        type: String,
+        default: ""
+    },
+    // Keys of all items the user owns. Only the user needs them, so queries leave them out
+    inventory:{
+        type: [String],
+        default: [],
         select: false
     },
     // Chosen by the user. Others only get the result from lib/sockets/presence.js

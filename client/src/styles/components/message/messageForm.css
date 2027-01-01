@@ -1,6 +1,8 @@
-/* MessageForm.jsx: chosen files above the row with the text input */
+/* MessageForm.jsx: chosen files above the row with the text input. GIFs: see gifPicker.css */
 
 .message-form_main {
+    /* The window for GIFs opens above it */
+    position: relative;
     padding: 5px 15px 15px;
 }
 
@@ -10,9 +12,11 @@
     gap: 10px;
 }
 
-/* Looks like a button, the real file input is invisible but focusable */
-.message-form_file {
+/* The file button only looks like one, the real file input is invisible but focusable */
+.message-form_file,
+.message-form_gif {
     background-color: var(--color-background-hover);
+    color: var(--color-text);
 
     position: relative;
 
@@ -22,15 +26,20 @@
     flex-shrink: 0;
 
     width: 44px;
+    padding: 0;
 
+    border: none;
     border-radius: 5px;
 
     font-size: 24px;
     font-weight: bold;
+    cursor: pointer;
 }
 
 .message-form_file:hover,
-.message-form_file:focus-within {
+.message-form_file:focus-within,
+.message-form_gif:hover,
+.message-form_gif[aria-expanded="true"] {
     outline: 2px solid var(--color-primary);
 }
 

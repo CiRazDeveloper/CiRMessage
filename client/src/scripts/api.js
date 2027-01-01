@@ -35,8 +35,15 @@ export const logout = () => request("post", "/auth/logout");
 export const updateStatus = (status) => request("patch", "/auth/status", { status });
 
 // --- PROFILE ---
-// changes: { displayName, icon }, icon is a data URL or "". What is missing does not change
+export const getProfile = (userId) => request("get", `/profile/${userId}`);
+// changes: { displayName, icon, bio, avatarEffect, profileEffect }, icon is a data URL or "",
+// effects are keys of items or "". What is missing does not change
 export const updateProfile = (changes) => request("patch", "/profile", changes);
+
+// --- SHOP ---
+/** All items as { key, type, name, description, isOwned }. type is "avatar" or "profile". */
+export const getShop = () => request("get", "/shop");
+export const addItem = (itemKey) => request("post", `/shop/${itemKey}`);
 
 // --- GROUPS ---
 /** All groups of the user. icon and banner.url are complete addresses. */
@@ -55,6 +62,9 @@ export const createGroup = (name, icon) => request("post", "/groups", { name, ic
 // changes: { name, icon }, icon is a data URL or "". Without icon it does not change
 export const updateGroup = (groupId, changes) =>
     request("patch", `/groups/${groupId}`, changes);
+// effect is the key of an avatar effect from the own inventory or ""
+export const setIconEffect = (groupId, effect) =>
+    request("put", `/groups/${groupId}/effect`, { effect });
 export const leaveGroup = (groupId) => request("post", `/groups/${groupId}/leave`);
 export const deleteGroup = (groupId) => request("delete", `/groups/${groupId}`);
 /** Set the banner. Same parameters as uploadMedia() below. */
@@ -129,6 +139,9 @@ export const getMessages = (type, targetId, before) =>
     request("get", `/messages/${type}/${targetId}`, undefined, { before });
 export const sendMessage = (type, targetId, content) =>
     request("post", `/messages/${type}/${targetId}`, { content });
+/** Send a GIF. gif is { url, title, width, height }. */
+export const sendGif = (type, targetId, gif) =>
+    request("post", `/messages/${type}/${targetId}`, { gif });
 export const editMessage = (messageId, content) =>
     request("patch", `/messages/${messageId}`, { content });
 export const deleteMessage = (messageId) => request("delete", `/messages/${messageId}`);

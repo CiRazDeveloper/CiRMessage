@@ -28,6 +28,16 @@
     gap: 10px;
 }
 
+/* Avatar and name, opens the profile */
+.friend-panel_user {
+    display: flex;
+    flex: 1;
+    align-items: center;
+
+    min-width: 0;
+    gap: 10px;
+}
+
 .friend-panel_name {
     flex: 1;
     min-width: 0;

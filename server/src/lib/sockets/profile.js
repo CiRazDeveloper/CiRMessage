@@ -4,9 +4,9 @@ import { getIO } from "./instance.js";
 import { getContactRooms } from "./rooms.js";
 
 /**
- * Tell the user and all contacts about a new display name or icon.
+ * Tell the user and all contacts about a changed profile.
  *
- * @param {object} user - Public data: { _id, username, displayName, profilePicture }.
+ * @param {object} user - Public data, see getPublicProfile() in profile_controller.js.
  */
 export async function announceProfile(user) {
     const userId = String(user._id);

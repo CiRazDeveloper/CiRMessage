@@ -2,6 +2,7 @@ import mod_category from "../../model/mod_category.js";
 import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
 import mod_invite from "../../model/mod_invite.js";
+import mod_user from "../../model/mod_user.js";
 
 import { endCall, getIO, joinGroupRoom, leaveGroupRoom } from "../../lib/socket.js";
 import { BY_POSITION, createDefaultCategories, sortChannels } from "../../utility/channel_order.js";
@@ -19,6 +20,7 @@ import {
     RIGHTS
 } from "../../utility/permissions.js";
 import { cleanText, DUPLICATE_KEY, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
+import { canEquip, ITEM_TYPES } from "../../utility/shop_items.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
 const { ERROR, INFO } = STATUS_CODES;
@@ -193,6 +195,29 @@ export const updateGroup = handle("updateGroup", async (req, res) => {
     getIO().to(groupRoom(group._id)).emit("groups:update");
 
     return res.status(INFO.WEB_OK).json({ name });
+});
+
+/**
+ * PUT /api/groups/:groupId/effect { effect } - equip an avatar effect from the own inventory on
+ * the icon of a group, or take it off with "". It stays if the user leaves the group.
+ */
+export const setIconEffect = handle("setIconEffect", async (req, res) => {
+    const effect = req.body?.effect;
+
+    const group = await mod_group.findById(req.params.groupId);
+    if (!group || !hasRight(group, req.user._id, RIGHTS.EDIT_GROUP)) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "You are not allowed to do this");
+    }
+
+    const { inventory = [] } = await mod_user.findById(req.user._id).select("+inventory");
+    if (!canEquip(effect, ITEM_TYPES.AVATAR, inventory)) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "This effect is not in your inventory");
+    }
+
+    await mod_group.updateOne({ _id: group._id }, { $set: { iconEffect: effect } });
+    getIO().to(groupRoom(group._id)).emit("groups:update");
+
+    return res.status(INFO.WEB_OK).json({ iconEffect: effect });
 });
 
 /** POST /api/groups/:groupId/leave - leave a group. Owners have to delete it instead. */

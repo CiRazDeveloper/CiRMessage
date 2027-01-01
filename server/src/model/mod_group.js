@@ -100,6 +100,11 @@ const groupSchema = new mongoose.Schema(
         type: groupMediaSchema,
         default: null
     },
+    // Avatar effect around the icon, "" for none, see utility/shop_items.js
+    iconEffect:{
+        type: String,
+        default: ""
+    },
     // Large picture or video at the top of the group
     banner:{
         type: groupMediaSchema,

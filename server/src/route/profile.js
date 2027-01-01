@@ -1,6 +1,6 @@
 import express from "express";
 
-import { getUserIcon, updateProfile } from "../controller/profile/profile_controller.js";
+import { getProfile, getUserIcon, updateProfile } from "../controller/profile/profile_controller.js";
 import { protectRoute } from "../middleware/mid_auth.js";
 import { validateObjectId } from "../middleware/mid_object_id.js";
 
@@ -17,6 +17,7 @@ router.param("fileId", validateObjectId);
 // Mounted at /api/profile
 
 router.patch("/", updateProfile);
+router.get("/:userId", getProfile);
 router.get("/:userId/icon/:fileId", getUserIcon);
 
 export default router;

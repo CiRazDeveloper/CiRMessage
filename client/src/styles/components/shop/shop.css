@@ -1,0 +1,81 @@
+/* Shop.jsx and Inventory.jsx: tabs and lists of items */
+
+.shop_main {
+    padding: 20px;
+}
+
+.shop_error {
+    padding: 20px;
+}
+
+.shop_tabs {
+    display: flex;
+    gap: 5px;
+
+    border-bottom: 1px solid var(--color-background-hover);
+}
+
+.shop_tabs button {
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    min-height: 44px;
+    padding: 0 15px;
+
+    border-width: 0;
+    border-bottom: 3px solid transparent;
+
+    font: inherit;
+    cursor: pointer;
+}
+
+.shop_tabs button:hover,
+.shop_tabs button[aria-pressed="true"] {
+    color: var(--color-text);
+}
+
+/* The open tab */
+.shop_tabs button[aria-pressed="true"] {
+    border-bottom-color: var(--color-primary);
+}
+
+.shop_hint {
+    color: var(--color-text-muted);
+
+    margin: 0 0 10px;
+    font-size: 14px;
+}
+
+.shop_list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 15px;
+}
+
+.shop_target {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+
+    margin: 15px 0;
+    gap: 10px;
+}
+
+.shop_target label {
+    flex: 0 1 320px;
+    min-width: 0;
+}
+
+.shop_target select {
+    margin-top: 5px;
+}
+
+.shop_equipped {
+    background-color: var(--color-selected);
+}
+
+@media (max-width: 900px) {
+    .shop_main {
+        padding: 10px 15px 15px;
+    }
+}

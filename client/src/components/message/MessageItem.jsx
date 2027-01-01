@@ -4,6 +4,8 @@ import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import Attachment from "./Attachment.jsx";
+import Gif from "./Gif.jsx";
+import ProfileButton from "../user/ProfileButton.jsx";
 import Avatar from "../view/Avatar.jsx";
 import DropdownMenu from "../view/DropdownMenu.jsx";
 import Icon from "../view/Icon.jsx";
@@ -82,8 +84,8 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
     const author = message.author ?? DELETED_USER;
 
     // Opening the menu renders again, so the age is always checked at that moment
-    const canEdit = isOwn && !message.invite && !message.attachment && !message.call
-        && !isOlderThan(message.createdAt, EDIT_MINUTES);
+    const canEdit = isOwn && !message.invite && !message.attachment && !message.gif
+        && !message.call && !isOlderThan(message.createdAt, EDIT_MINUTES);
     const actions = [
         canEdit && { label: "Edit", onSelect: () => setDraft(message.content) },
         canDelete && { label: "Delete", onSelect: handleDelete, isCritical: true }
@@ -130,11 +132,15 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
 
     return (
         <div className="message-item_main" onContextMenu={handleContextMenu}>
-            <Avatar user={author} status={authorStatus} />
+            <ProfileButton user={author} className="message-item_avatar">
+                <Avatar user={author} status={authorStatus} />
+            </ProfileButton>
 
             <div className="message-item_body">
                 <div className="message-item_header">
-                    <strong>{author.displayName}</strong>
+                    <ProfileButton user={author}>
+                        <strong>{author.displayName}</strong>
+                    </ProfileButton>
                     <small>{formatTime(message.createdAt)}</small>
                     {message.editedAt && <small>(edited)</small>}
                 </div>
@@ -167,6 +173,7 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                         {getCallText(message.call)}
                     </p>
                 )}
+                {message.gif && <Gif gif={message.gif} />}
                 {message.attachment && <Attachment attachment={message.attachment} />}
                 {message.invite && <InviteLink invite={message.invite} isOwn={isOwn} />}
 

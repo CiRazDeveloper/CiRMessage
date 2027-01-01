@@ -2,7 +2,7 @@ import { StorageError } from "../lib/media_storage.js";
 import { STATUS_CODES } from "./status_codes.js";
 
 /** User fields that other users are allowed to see. Never add email/secret/password. */
-export const PUBLIC_USER_FIELDS = "displayName username profilePicture";
+export const PUBLIC_USER_FIELDS = "displayName username profilePicture avatarEffect";
 
 /** MongoDB error code for "value already exists in a unique index". */
 export const DUPLICATE_KEY = 11000;

@@ -3,18 +3,21 @@ import "./../../styles/components/friend/friendPanel.css";
 import { useState } from "react";
 
 import Avatar from "../view/Avatar.jsx";
+import ProfileButton from "../user/ProfileButton.jsx";
 import InputField from "../input/InputField.jsx";
 import { useNotification } from "../../scripts/notification_context.js";
 import { acceptFriendRequest, removeFriendship, sendFriendRequest } from "../../scripts/api.js";
 
-/** One person in the lists below. The buttons are passed as children. */
+/** One person in the lists below. A click on the name opens the profile. The buttons are passed as children. */
 function FriendRow({ user, status, children }) {
     return (
         <div className="friend-panel_row">
-            <Avatar user={user} status={status} />
-            <span className="friend-panel_name">
-                {user.displayName} <small>@{user.username}</small>
-            </span>
+            <ProfileButton user={user} className="friend-panel_user">
+                <Avatar user={user} status={status} />
+                <span className="friend-panel_name">
+                    {user.displayName} <small>@{user.username}</small>
+                </span>
+            </ProfileButton>
             {children}
         </div>
     );

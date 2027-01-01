@@ -68,12 +68,13 @@ const messageSchema = new mongoose.Schema(
         ref: "User",
         required: true
     },
-    // Empty if the message contains or contained a file, or is about a call
+    // Empty if the message contains or contained a file, is a GIF, or is about a call
     content:{
         type: String,
         default: "",
         required() {
-            return !this.attachment && !this.removedMedia && !this.call;
+            return !this.attachment && !this.removedMedia && !this.call
+                && !this.gif;
         },
         maxlength: 2000
     },
@@ -84,6 +85,14 @@ const messageSchema = new mongoose.Schema(
     // Set instead of attachment after the file was deleted
     removedMedia:{
         type: removedMediaSchema,
+        default: null
+    },
+    // Only set if the message is a GIF from Giphy. It stays there, see utility/gif.js
+    gif:{
+        type: new mongoose.Schema(
+            { url: String, title: String, width: Number, height: Number },
+            { _id: false }
+        ),
         default: null
     },
     // Only set if the message is an invite into a group (see mod_invite)

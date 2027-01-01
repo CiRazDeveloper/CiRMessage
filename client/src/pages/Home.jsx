@@ -1,7 +1,7 @@
 import "../styles/pages/home.css";
 
 import { useCallback, useEffect, useState } from "react";
-import { Navigate, useNavigate, useParams } from "react-router-dom";
+import { Navigate, useMatch, useNavigate, useParams } from "react-router-dom";
 
 import CallBar from "../components/call/CallBar.jsx";
 import CallPrompt from "../components/call/CallPrompt.jsx";
@@ -16,6 +16,8 @@ import FriendPanel from "../components/friend/FriendPanel.jsx";
 import Loading from "../components/Loading.jsx";
 import ConversationList from "../components/message/ConversationList.jsx";
 import MessageView from "../components/message/MessageView.jsx";
+import Shop from "../components/shop/Shop.jsx";
+import UserProfile from "../components/user/UserProfile.jsx";
 import UserSettings from "../components/user/UserSettings.jsx";
 import Icon from "../components/view/Icon.jsx";
 import IconButton from "../components/view/IconButton.jsx";
@@ -24,6 +26,7 @@ import StatusMenu from "../components/view/StatusMenu.jsx";
 
 import { getErrorMessage, logout, openConversation, updateStatus } from "../scripts/api.js";
 import { useNotification } from "../scripts/notification_context.js";
+import { ProfileContext } from "../scripts/profile_context.js";
 import { hasRight } from "../scripts/roles.js";
 import { removeUser } from "../scripts/storage.js";
 import { useCall } from "../scripts/use_call.js";
@@ -38,6 +41,7 @@ import { usePresence } from "../scripts/use_presence.js";
  *   /chat/:conversationId        direct messages
  *   /group/:groupId/:channelId   channel or voice chat of a group
  *   /invite/:inviteCode          invite into a group
+ *   /shop                        shop and inventory
  *
  * On small screens only the view is visible. The group bar with the sidebar ("nav") and
  * the member list ("members") are panels that open above it.
@@ -46,10 +50,13 @@ function Home() {
     const navigate = useNavigate();
     const { showNotification, clearNotifications } = useNotification();
     const { groupId, channelId, conversationId, inviteCode } = useParams();
+    const isShop = useMatch("/shop") !== null;
 
     // null if the page was opened through the login bypass
     const { user, updateUser } = useOwnUser();
     const [isUserSettingsOpen, setIsUserSettingsOpen] = useState(false);
+    // User whose profile is open, null = closed
+    const [profileUser, setProfileUser] = useState(null);
     const [isAddingGroup, setIsAddingGroup] = useState(false);
     // Small screens: open panel, "nav", "members" or null
     const [openPanel, setOpenPanel] = useState(null);
@@ -112,6 +119,8 @@ function Home() {
             return null;
         }
     }
+
+    const closeProfile = useCallback(() => setProfileUser(null), []);
 
     /** Open a page and close the "create group" view. */
     function open(path) {
@@ -188,10 +197,17 @@ function Home() {
         );
     }
 
+    /** Whether the user can change the icon of a group. */
+    function canEditGroup(g) {
+        const ownRole = g.members.find((m) => m.user._id === user._id)?.role;
+        return hasRight(g, ownRole, "editGroup");
+    }
+
     /** Title of the top bar. */
     function getTitle() {
         if (isAddingGroup) return "Create a group";
         if (inviteCode) return "Invite";
+        if (isShop) return "Shop";
         if (groupId) {
             if (!channel) return group?.name ?? "";
 
@@ -219,6 +235,17 @@ function Home() {
                     code={inviteCode}
                     run={run}
                     onJoined={handleGroupAdded}
+                />
+            );
+        }
+
+        if (isShop && user) {
+            return (
+                <Shop
+                    user={user}
+                    groups={groups.filter(canEditGroup)}
+                    run={run}
+                    onUserChanged={updateUser}
                 />
             );
         }
@@ -292,164 +319,176 @@ function Home() {
     }
 
     return (
-        <div className={`home_main ${openPanel ? `home_open-${openPanel}` : ""}`}>
-            <div className="home_nav">
-                <Scrollbar className="home_group-scroll">
-                    <div className="home_group">
-                        <ShowGroup
-                            name="Direct messages"
-                            symbol="DMs"
-                            isActive={!groupId && !isAddingGroup}
-                            onToggle={() => open("/home")}
-                        />
-
-                        {groups.map((g) => (
+        <ProfileContext value={setProfileUser}>
+            <div className={`home_main ${openPanel ? `home_open-${openPanel}` : ""}`}>
+                <div className="home_nav">
+                    <Scrollbar className="home_group-scroll">
+                        <div className="home_group">
                             <ShowGroup
-                                key={g._id}
-                                name={g.name}
-                                img={g.icon}
-                                isActive={g._id === groupId && !isAddingGroup}
-                                onToggle={() => open(`/group/${g._id}`)}
+                                name="Direct messages"
+                                symbol="DMs"
+                                isActive={!groupId && !isAddingGroup}
+                                onToggle={() => open("/home")}
                             />
-                        ))}
 
-                        <ShowGroup
-                            name="Create group"
-                            symbol={<Icon name="plus" />}
-                            isActive={isAddingGroup}
-                            onToggle={() => {
-                                setIsAddingGroup(true);
-                                setOpenPanel(null);
-                            }}
-                        />
-                    </div>
-                </Scrollbar>
+                            {groups.map((g) => (
+                                <ShowGroup
+                                    key={g._id}
+                                    name={g.name}
+                                    img={g.icon}
+                                    effect={g.iconEffect}
+                                    isActive={g._id === groupId && !isAddingGroup}
+                                    onToggle={() => open(`/group/${g._id}`)}
+                                />
+                            ))}
 
-                {/* Choosing something in the sidebar also closes the "create group" view */}
-                <div className="home_sidebar" onClick={handleSidebarClick}>
-                    <Scrollbar className="home_sidebar-scroll">
-                        {group
-                            ? <GroupSidebar
-                                key={group._id}
-                                group={group}
-                                role={role}
-                                friends={friends.friends}
-                                voiceUsers={voiceUsers}
-                                run={run}
+                            <ShowGroup
+                                name="Create group"
+                                symbol={<Icon name="plus" />}
+                                isActive={isAddingGroup}
+                                onToggle={() => {
+                                    setIsAddingGroup(true);
+                                    setOpenPanel(null);
+                                }}
                             />
-                            : <ConversationList conversations={conversations} getStatus={getStatus} />}
+                        </div>
                     </Scrollbar>
 
-                    {call && <CallBar {...getCallInfo()} call={call} session={session} />}
+                    {/* Choosing something in the sidebar also closes the "create group" view */}
+                    <div className="home_sidebar" onClick={handleSidebarClick}>
+                        <Scrollbar className="home_sidebar-scroll">
+                            {group
+                                ? <GroupSidebar
+                                    key={group._id}
+                                    group={group}
+                                    role={role}
+                                    friends={friends.friends}
+                                    voiceUsers={voiceUsers}
+                                    run={run}
+                                />
+                                : <ConversationList conversations={conversations} getStatus={getStatus} />}
+                        </Scrollbar>
 
-                    <div className="home_user">
-                        {user ? (
-                            <StatusMenu
-                                user={user}
-                                status={ownStatus}
-                                chosenStatus={chosenStatus}
-                                onChoose={(status) => run(() => updateStatus(status))}
-                                onOpenSettings={() => setIsUserSettingsOpen(true)}
-                            />
-                        ) : (
-                            <span>Not logged in</span>
-                        )}
-                        <button type="button" className="home_btn-text" onClick={handleLogout}>
-                            {user ? "Logout" : "Login"}
-                        </button>
+                        {call && <CallBar {...getCallInfo()} call={call} session={session} />}
+
+                        <div className="home_user">
+                            {user ? (
+                                <StatusMenu
+                                    user={user}
+                                    status={ownStatus}
+                                    chosenStatus={chosenStatus}
+                                    onChoose={(status) => run(() => updateStatus(status))}
+                                    onOpenSettings={() => setIsUserSettingsOpen(true)}
+                                />
+                            ) : (
+                                <span>Not logged in</span>
+                            )}
+                            <button type="button" className="home_btn-text" onClick={handleLogout}>
+                                {user ? "Logout" : "Login"}
+                            </button>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div className="home_view">
-                {/* The only headline of all pages. Its buttons for the panels are for small screens */}
-                <header className="home_topbar">
-                    <button
-                        type="button"
-                        className="home_topbar-btn"
-                        onClick={() => setOpenPanel("nav")}
-                        aria-expanded={openPanel === "nav"}
-                        aria-label="Open groups and chats"
-                    >
-                        <Icon name="menu" />
-                    </button>
-                    <h2>{getTitle()}</h2>
-                    {renderCallButton()}
-                    {hasMembers && (
+                <div className="home_view">
+                    {/* The only headline of all pages. Its buttons for the panels are for small screens */}
+                    <header className="home_topbar">
                         <button
                             type="button"
                             className="home_topbar-btn"
-                            onClick={() => setOpenPanel("members")}
-                            aria-expanded={openPanel === "members"}
+                            onClick={() => setOpenPanel("nav")}
+                            aria-expanded={openPanel === "nav"}
+                            aria-label="Open groups and chats"
                         >
-                            Members
+                            <Icon name="menu" />
                         </button>
-                    )}
-                </header>
+                        <h2>{getTitle()}</h2>
+                        {renderCallButton()}
+                        {hasMembers && (
+                            <button
+                                type="button"
+                                className="home_topbar-btn"
+                                onClick={() => setOpenPanel("members")}
+                                aria-expanded={openPanel === "members"}
+                            >
+                                Members
+                            </button>
+                        )}
+                    </header>
 
-                {!user && (
-                    <p className="home_notice">
-                        Preview without login: the login bypass is active, so no data is loaded.
-                    </p>
+                    {!user && (
+                        <p className="home_notice">
+                            Preview without login: the login bypass is active, so no data is loaded.
+                        </p>
+                    )}
+
+                    <div className="home_content">{renderView()}</div>
+                </div>
+
+                {hasMembers && (
+                    <Scrollbar className="home_members-scroll">
+                        <MemberList group={group} getStatus={getStatus} />
+                    </Scrollbar>
                 )}
 
-                <div className="home_content">{renderView()}</div>
-            </div>
-
-            {hasMembers && (
-                <Scrollbar className="home_members-scroll">
-                    <MemberList group={group} getStatus={getStatus} />
-                </Scrollbar>
-            )}
-
-            {isUserSettingsOpen && (
-                <UserSettings
-                    user={user}
-                    run={run}
-                    onSaved={updateUser}
-                    onClose={() => setIsUserSettingsOpen(false)}
-                />
-            )}
-
-            {/* Incoming calls and questions of other participants */}
-            <div className="call-prompt_list">
-                {incomingCalls.map(({ targetId, user: caller }) => (
-                    <CallPrompt
-                        key={targetId}
-                        user={caller}
-                        title={`${caller.displayName} is calling`}
-                        acceptLabel="Accept"
-                        declineLabel="Decline"
-                        onAccept={() => handleAcceptCall(targetId)}
-                        onDecline={() => declineCall(targetId)}
+                {profileUser && (
+                    <UserProfile
+                        key={profileUser._id}
+                        user={profileUser}
+                        status={getStatus(profileUser._id)}
+                        onClose={closeProfile}
                     />
-                ))}
-                {call?.participants
-                    .filter((p) => call.pointerRequests.includes(p.user._id))
-                    .map(({ user: guest }) => (
+                )}
+
+                {isUserSettingsOpen && (
+                    <UserSettings
+                        user={user}
+                        run={run}
+                        onSaved={updateUser}
+                        onClose={() => setIsUserSettingsOpen(false)}
+                    />
+                )}
+
+                {/* Incoming calls and questions of other participants */}
+                <div className="call-prompt_list">
+                    {incomingCalls.map(({ targetId, user: caller }) => (
                         <CallPrompt
-                            key={guest._id}
-                            user={guest}
-                            title={`Do you want to let ${guest.displayName} point at your screen?`}
-                            text="They only get a visible pointer. They cannot click or type anything."
-                            acceptLabel="Yes"
-                            declineLabel="No"
-                            onAccept={() => session.answerPointer(guest._id, true)}
-                            onDecline={() => session.answerPointer(guest._id, false)}
+                            key={targetId}
+                            user={caller}
+                            title={`${caller.displayName} is calling`}
+                            acceptLabel="Accept"
+                            declineLabel="Decline"
+                            onAccept={() => handleAcceptCall(targetId)}
+                            onDecline={() => declineCall(targetId)}
                         />
                     ))}
-            </div>
+                    {call?.participants
+                        .filter((p) => call.pointerRequests.includes(p.user._id))
+                        .map(({ user: guest }) => (
+                            <CallPrompt
+                                key={guest._id}
+                                user={guest}
+                                title={`Do you want to let ${guest.displayName} point at your screen?`}
+                                text="They only get a visible pointer. They cannot click or type anything."
+                                acceptLabel="Yes"
+                                declineLabel="No"
+                                onAccept={() => session.answerPointer(guest._id, true)}
+                                onDecline={() => session.answerPointer(guest._id, false)}
+                            />
+                        ))}
+                </div>
 
-            {/* Dark area next to an open panel */}
-            {openPanel && (
-                <button
-                    type="button"
-                    className="home_backdrop"
-                    onClick={() => setOpenPanel(null)}
-                    aria-label="Close panel"
-                />
-            )}
-        </div>
+                {/* Dark area next to an open panel */}
+                {openPanel && (
+                    <button
+                        type="button"
+                        className="home_backdrop"
+                        onClick={() => setOpenPanel(null)}
+                        aria-label="Close panel"
+                    />
+                )}
+            </div>
+        </ProfileContext>
     );
 }
 

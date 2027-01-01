@@ -5,15 +5,16 @@ import { useEffect, useId, useRef, useState } from "react";
 import CloseButton from "./CloseButton.jsx";
 
 /**
- * Window above the page with a title and a close button. Used for the settings of groups
- * and of the user. Also closes with Escape or a click next to it.
+ * Window above the page with a title and a close button. Used for settings and for
+ * profiles. Also closes with Escape or a click next to it.
  *
  * @param {string} title - Shown at the top.
+ * @param {string} [closeLabel] - What the close button does.
  * @param {boolean} [isCompact] - Small window that is only as high as its content.
  * @param {Function} onClose - Called if the user closes the window.
  * @param {*} children - Content below the title.
  */
-function SettingsWindow({ title, isCompact = false, onClose, children }) {
+function SettingsWindow({ title, closeLabel = "Close settings", isCompact = false, onClose, children }) {
     const windowRef = useRef(null);
     const titleId = useId();
 
@@ -55,7 +56,7 @@ function SettingsWindow({ title, isCompact = false, onClose, children }) {
             >
                 <div className="settings-window_header">
                     <h2 id={titleId}>{title}</h2>
-                    <CloseButton label="Close settings" onClick={onClose} />
+                    <CloseButton label={closeLabel} onClick={onClose} />
                 </div>
 
                 {children}

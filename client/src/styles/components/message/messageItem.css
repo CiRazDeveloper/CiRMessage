@@ -13,6 +13,15 @@
     background-color: var(--color-background-hover);
 }
 
+/* As high as the avatar, not as the message */
+.message-item_avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-self: flex-start;
+
+    border-radius: 50%;
+}
+
 .message-item_body {
     flex: 1;
     min-width: 0;
