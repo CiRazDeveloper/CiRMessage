@@ -33,8 +33,8 @@ export const leaveGroup = (groupId) => request("post", `/groups/${groupId}/leave
 export const deleteGroup = (groupId) => request("delete", `/groups/${groupId}`);
 
 // --- INVITES ---
-export const sendInvite = (groupId, userId, hours) =>
-    request("post", `/groups/${groupId}/invites`, { userId, hours });
+export const sendInvite = (groupId, userId, hours, showHistory) =>
+    request("post", `/groups/${groupId}/invites`, { userId, hours, showHistory });
 export const getInvite = (code) => request("get", `/groups/invites/${code}`);
 export const acceptInvite = (code) => request("post", `/groups/invites/${code}/join`);
 

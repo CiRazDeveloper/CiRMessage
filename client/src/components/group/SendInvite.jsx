@@ -22,6 +22,7 @@ function SendInvite({ group, friends, run }) {
     const { showNotification } = useNotification();
     const [friendId, setFriendId] = useState("");
     const [hours, setHours] = useState(24);
+    const [showHistory, setShowHistory] = useState(group.canShareHistory);
 
     const invitable = friends.filter(({ user }) =>
         !group.members.some((m) => m.user._id === user._id)
@@ -31,7 +32,7 @@ function SendInvite({ group, friends, run }) {
     async function handleInvite(event) {
         event.preventDefault();
 
-        const result = await run(() => sendInvite(group._id, friendId, hours));
+        const result = await run(() => sendInvite(group._id, friendId, hours, showHistory));
         if (result) {
             showNotification(result.message, "success", { dismiss: "automatic" });
             setFriendId("");
@@ -75,6 +76,21 @@ function SendInvite({ group, friends, run }) {
                     </select>
 
                     <button className="home_btn">Send invite</button>
+
+                    <label className="group-settings_option">
+                        <input
+                            type="checkbox"
+                            disabled={!group.canShareHistory}
+                            checked={showHistory}
+                            onChange={(e) => setShowHistory(e.target.checked)}
+                        />
+                        <span>
+                            Can read messages from before joining
+                            {!group.canShareHistory && (
+                                <small>Not possible, because you cannot see them yourself.</small>
+                            )}
+                        </span>
+                    </label>
                 </form>
             )}
         </>

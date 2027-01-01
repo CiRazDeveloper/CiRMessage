@@ -17,6 +17,11 @@ const memberSchema = new mongoose.Schema(
     role:{
         type: String,
         default: DEFAULT_ROLE
+    },
+    // The member only sees messages since this time, null = complete history
+    historyFrom:{
+        type: Date,
+        default: null
     }
 },
 {

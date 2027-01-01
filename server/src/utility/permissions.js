@@ -43,6 +43,14 @@ export const getRole = (group, userId) => {
     return member?.role ?? null;
 };
 
+/**
+ * Get the time from which on a member can read messages.
+ *
+ * @returns {Date|null} null if the member can read the complete history.
+ */
+export const getHistoryFrom = (group, userId) =>
+    group.members.find((m) => String(m.user?._id) === String(userId))?.historyFrom ?? null;
+
 /** True if the role contains the right. Always true for the owner. */
 const roleHasRight = (group, roleKey, right) =>
     roleKey === OWNER

@@ -5,7 +5,7 @@ import mod_message from "../../model/mod_message.js";
 
 import { getIO, joinGroupRoom, leaveGroupRoom } from "../../lib/socket.js";
 import { groupRoom, userRoom } from "../../utility/message_target.js";
-import { getRole, hasRight, OWNER, RIGHTS } from "../../utility/permissions.js";
+import { getHistoryFrom, getRole, hasRight, OWNER, RIGHTS } from "../../utility/permissions.js";
 import { cleanText, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
@@ -41,7 +41,11 @@ export const getGroups = handle("getGroups", async (req, res) => {
     return res.status(INFO.WEB_OK).json(groups.map((group) => ({
         ...group,
         // populate() yields null for users that no longer exist
-        members: group.members.filter((m) => m.user),
+        members: group.members
+            .filter((m) => m.user)
+            .map(({ user, role }) => ({ user, role })),
+        // People with a limited history cannot send invites with the complete one
+        canShareHistory: !getHistoryFrom(group, req.user._id),
         // Only visible for people who can lift the bans
         bans: hasRight(group, req.user._id, RIGHTS.BAN_MEMBERS) ? group.bans ?? [] : [],
         channels: channels.filter((c) => String(c.group) === String(group._id))

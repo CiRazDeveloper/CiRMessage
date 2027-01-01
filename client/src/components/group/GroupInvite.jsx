@@ -55,6 +55,13 @@ function GroupInvite({ code, run, onJoined }) {
                 {!invite.isMember &&
                     ` · valid until ${formatDay(invite.expiresAt)}, ${formatTime(invite.expiresAt)}`}
             </p>
+            {!invite.isMember && (
+                <p className="home_hint">
+                    {invite.showHistory
+                        ? "You can read all previous messages."
+                        : "You will only see messages sent after you join."}
+                </p>
+            )}
             <button type="button" className="home_btn" onClick={handleJoin}>
                 {invite.isMember ? "Open group" : "Join group"}
             </button>

@@ -4,7 +4,7 @@ import mod_invite from "../../model/mod_invite.js";
 import mod_message from "../../model/mod_message.js";
 
 import { getIO } from "../../lib/socket.js";
-import { resolveTarget } from "../../utility/message_target.js";
+import { isHidden, resolveTarget } from "../../utility/message_target.js";
 import { areFriends, createMessage } from "../../utility/messages.js";
 import { cleanText, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
@@ -22,18 +22,24 @@ const isValidContent = (content) => content.length > 0 && content.length <= MAX_
 
 /**
  * GET /api/messages/:type/:targetId?before=<messageId> - message history.
- * Answers { messages, hasMore }, oldest message first. Pass the id of the oldest
+ * Answers { messages, hasMore, isLimited }, oldest message first. isLimited is true
+ * if the user cannot read messages from before joining. Pass the id of the oldest
  * known message as "before" to load the page above it.
  */
 export const getMessages = handle("getMessages", async (req, res) => {
     const { type, targetId } = req.params;
     const { before } = req.query;
 
-    if (!await resolveTarget(type, targetId, req.user._id)) {
+    const target = await resolveTarget(type, targetId, req.user._id);
+    if (!target) {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Chat not found");
     }
 
     const filter = { targetType: type, targetId };
+
+    if (target.historyFrom) {
+        filter.createdAt = { $gte: target.historyFrom };
+    }
 
     if (before !== undefined) {
         if (!mongoose.isObjectIdOrHexString(before)) {
@@ -53,7 +59,8 @@ export const getMessages = handle("getMessages", async (req, res) => {
 
     return res.status(INFO.WEB_OK).json({
         messages: messages.slice(0, PAGE_SIZE).reverse(),
-        hasMore: messages.length > PAGE_SIZE
+        hasMore: messages.length > PAGE_SIZE,
+        isLimited: target.historyFrom !== null
     });
 });
 
@@ -99,7 +106,7 @@ export const editMessage = handle("editMessage", async (req, res) => {
     const target = message
         && await resolveTarget(message.targetType, message.targetId, req.user._id);
 
-    if (!target) {
+    if (!target || isHidden(target, message)) {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Message not found");
     }
 
@@ -112,7 +119,11 @@ export const editMessage = handle("editMessage", async (req, res) => {
     await message.save();
     await message.populate("author", PUBLIC_USER_FIELDS);
 
-    getIO().to(target.rooms).emit("message:update", message.toObject());
+    // Do not send the text to members who cannot see this message
+    getIO()
+        .to(target.rooms)
+        .except(target.getHiddenRooms(message.createdAt))
+        .emit("message:update", message.toObject());
 
     return res.status(INFO.WEB_OK).json(message);
 });
@@ -123,7 +134,7 @@ export const deleteMessage = handle("deleteMessage", async (req, res) => {
     const target = message
         && await resolveTarget(message.targetType, message.targetId, req.user._id);
 
-    if (!target) {
+    if (!target || isHidden(target, message)) {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Message not found");
     }
 

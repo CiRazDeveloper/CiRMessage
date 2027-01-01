@@ -71,7 +71,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `GET /auth/check` | Logged in user | user |
 | `GET /groups` | Own groups with channels and members | user |
 | `POST /groups` `{ name }` | Create a group | user |
-| `POST /groups/:groupId/invites` `{ userId, hours }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720 | right `sendInvites` |
+| `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
 | `GET /groups/invites/:code` | Group behind an invite | recipient |
 | `POST /groups/invites/:code/join` | Use an invite, works once | recipient |
 | `PATCH /groups/:groupId` `{ name, icon }` | Change name and icon. `icon` is a small image as data URL or empty | right `editGroup` |
@@ -92,7 +92,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `DELETE /friends/:friendshipId` | Decline, cancel or unfriend | both users |
 | `GET /messages/conversations` | Own direct chats | user |
 | `POST /messages/conversations` `{ userId }` | Open a direct chat | friends |
-| `GET /messages/:type/:targetId?before=` | 50 messages, older than `before` | participants |
+| `GET /messages/:type/:targetId?before=` | 50 messages, older than `before`. Limited to the time since joining if the invite said so | participants |
 | `POST /messages/:type/:targetId` `{ content }` | Send a message | participants |
 | `PATCH /messages/:messageId` `{ content }` | Edit a message | author |
 | `DELETE /messages/:messageId` | Delete a message | author, or right `deleteMessages` in channels |

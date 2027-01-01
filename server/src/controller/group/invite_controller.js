@@ -8,7 +8,7 @@ import mod_invite from "../../model/mod_invite.js";
 import { getIO, joinGroupRoom } from "../../lib/socket.js";
 import { groupRoom, userRoom } from "../../utility/message_target.js";
 import { areFriends, createMessage, findOrCreateConversation } from "../../utility/messages.js";
-import { DEFAULT_ROLE, getRole, hasRight, RIGHTS } from "../../utility/permissions.js";
+import { DEFAULT_ROLE, getHistoryFrom, getRole, hasRight, RIGHTS } from "../../utility/permissions.js";
 import { handle, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
@@ -20,14 +20,19 @@ const DURATIONS = [1, 24, 168, 720];
 const INVALID_INVITE = "This invite is not valid anymore";
 
 /**
- * POST /api/groups/:groupId/invites { userId, hours } - invite a friend.
+ * POST /api/groups/:groupId/invites { userId, hours, showHistory } - invite a friend.
+ * showHistory decides whether they can read messages from before joining.
  * Requires the right sendInvites. The link is sent as a direct message.
  */
 export const sendInvite = handle("sendInvite", async (req, res) => {
-    const { userId, hours } = req.body ?? {};
+    const { userId, hours, showHistory } = req.body ?? {};
 
     if (!mongoose.isObjectIdOrHexString(userId) || !DURATIONS.includes(hours)) {
         return sendError(res, ERROR.WEB_BAD_REQUEST, "Choose a friend and a duration");
+    }
+
+    if (typeof showHistory !== "boolean") {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "Choose whether old messages are visible");
     }
 
     const group = await mod_group.findById(req.params.groupId);
@@ -37,6 +42,11 @@ export const sendInvite = handle("sendInvite", async (req, res) => {
 
     if (!hasRight(group, req.user._id, RIGHTS.SEND_INVITES)) {
         return sendError(res, ERROR.WEB_FORBIDDEN, "Your role is not allowed to send invites");
+    }
+
+    // Otherwise members could get around their own limit with a second account
+    if (showHistory && getHistoryFrom(group, req.user._id)) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "You cannot share messages you cannot see yourself");
     }
 
     if (group.bans.some((id) => id.equals(userId))) {
@@ -65,6 +75,7 @@ export const sendInvite = handle("sendInvite", async (req, res) => {
         group: group._id,
         sender: req.user._id,
         recipient: userId,
+        showHistory,
         expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000)
     });
 
@@ -83,7 +94,7 @@ export const sendInvite = handle("sendInvite", async (req, res) => {
 
 /**
  * GET /api/groups/invites/:code - what the invite page shows.
- * Answers { groupId, groupName, memberCount, expiresAt, isMember }.
+ * Answers { groupId, groupName, memberCount, expiresAt, showHistory, isMember }.
  */
 export const getInvite = handle("getInvite", async (req, res) => {
     const invite = await mod_invite.findOne({
@@ -103,6 +114,7 @@ export const getInvite = handle("getInvite", async (req, res) => {
         groupName: group.name,
         memberCount: group.members.length,
         expiresAt: invite.expiresAt,
+        showHistory: invite.showHistory,
         isMember
     });
 });
@@ -130,7 +142,15 @@ export const acceptInvite = handle("acceptInvite", async (req, res) => {
     // The conditions prevent double memberships and keep banned users out
     const result = await mod_group.updateOne(
         { _id: group._id, "members.user": { $ne: req.user._id }, bans: { $ne: req.user._id } },
-        { $push: { members: { user: req.user._id, role: DEFAULT_ROLE } } }
+        {
+            $push: {
+                members: {
+                    user: req.user._id,
+                    role: DEFAULT_ROLE,
+                    historyFrom: invite.showHistory ? null : now
+                }
+            }
+        }
     );
 
     if (result.matchedCount === 0 && !getRole(group, req.user._id)) {

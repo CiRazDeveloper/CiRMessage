@@ -153,6 +153,27 @@
     font: inherit;
 }
 
+/* Checkbox in its own line below the other fields of a row */
+.group-settings_option {
+    display: flex;
+    flex-basis: 100%;
+    align-items: flex-start;
+    gap: 8px;
+
+    font-size: 14px;
+}
+
+.group-settings_option input {
+    accent-color: var(--color-primary);
+    flex-shrink: 0;
+    margin: 1px 0 0;
+}
+
+.group-settings_option small {
+    display: block;
+    margin-top: 3px;
+}
+
 /* --- SMALL SCREENS: both panels become rows above the page --- */
 
 @media (max-width: 700px) {

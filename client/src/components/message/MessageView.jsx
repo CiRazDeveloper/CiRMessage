@@ -37,6 +37,8 @@ const addMessage = (list, message) =>
 function MessageView({ type, targetId, title, userId, canModerate, run }) {
     const [messages, setMessages] = useState([]);
     const [hasMore, setHasMore] = useState(false);
+    // True if messages from before joining the group are hidden
+    const [isLimited, setIsLimited] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
     const [draft, setDraft] = useState("");
@@ -67,6 +69,7 @@ function MessageView({ type, targetId, title, userId, canModerate, run }) {
                     ...list.filter((m) => m._id > newestId)
                 ]);
                 setHasMore(page.hasMore);
+                setIsLimited(page.isLimited);
                 setLoadError("");
             } catch (error) {
                 if (isActive) setLoadError(getErrorMessage(error));
@@ -249,6 +252,12 @@ function MessageView({ type, targetId, title, userId, canModerate, run }) {
                     {loadError && <p className="home_hint">{loadError}</p>}
                     {!isLoading && !loadError && messages.length === 0 && (
                         <p className="home_hint">No messages yet. Write the first one!</p>
+                    )}
+
+                    {isLimited && !hasMore && (
+                        <p className="home_hint">
+                            Messages from before you joined are not visible.
+                        </p>
                     )}
 
                     {hasMore && (

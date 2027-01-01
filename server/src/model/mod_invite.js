@@ -28,6 +28,11 @@ const inviteSchema = new mongoose.Schema(
         ref: "User",
         required: true
     },
+    // Whether the new member can read messages from before joining
+    showHistory:{
+        type: Boolean,
+        default: true
+    },
     usedAt:{
         type: Date,
         default: null
