@@ -5,7 +5,8 @@ import {
     createGroup,
     deleteGroup,
     getGroups,
-    leaveGroup
+    leaveGroup,
+    updateGroup
 } from "../controller/group/group_controller.js";
 import { acceptInvite, getInvite, sendInvite } from "../controller/group/invite_controller.js";
 import {
@@ -34,6 +35,7 @@ router.param("userId", validateObjectId);
 router.get("/", getGroups);
 router.post("/", createGroup);
 router.post("/:groupId/leave", leaveGroup);
+router.patch("/:groupId", updateGroup);
 router.delete("/:groupId", deleteGroup);
 
 // Invites

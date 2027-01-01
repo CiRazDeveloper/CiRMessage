@@ -1,4 +1,5 @@
-/* GroupSettings.jsx: window above the page with the settings of a group */
+/* GroupSettings.jsx: window with categories, pages and the open page next to each other.
+   The rows and selects are shared by all pages. */
 
 .group-settings_overlay {
     background-color: rgba(0, 0, 0, 0.6);
@@ -15,34 +16,112 @@
     z-index: 9000; /* Below the notifications, so errors stay visible */
 }
 
+/* Fixed size, so the window does not jump when the page changes */
 .group-settings_main {
     background-color: var(--color-background-panel);
 
-    width: min(560px, 100%);
-    max-height: 100%;
-    padding: 20px;
+    display: flex;
+    flex-direction: column;
+
+    width: min(900px, 100%);
+    height: min(600px, 100%);
 
     border: 1px solid var(--color-background-hover);
     border-radius: 10px;
     outline: none;
 
-    overflow-y: auto;
-}
-
-.group-settings_header,
-.group-settings_row {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    overflow: hidden;
 }
 
 .group-settings_header {
+    display: flex;
     justify-content: space-between;
+    align-items: center;
+
+    padding: 15px 20px;
+    gap: 10px;
+
+    border-bottom: 1px solid var(--color-background-hover);
+}
+
+.group-settings_body {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+/* --- SIDE PANELS --- */
+
+.group-settings_nav {
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+
+    padding: 10px;
+    gap: 3px;
+
+    border-right: 1px solid var(--color-background-hover);
+    overflow-y: auto;
+}
+
+.group-settings_categories {
+    background-color: var(--color-background);
+    width: 150px;
+}
+
+.group-settings_pages {
+    width: 180px;
+}
+
+.group-settings_nav button {
+    background-color: transparent;
+    color: var(--color-text);
+
+    padding: 9px;
+
+    border-width: 0;
+    border-left: 3px solid transparent;
+    border-radius: 5px;
+
+    font: inherit;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+
+.group-settings_nav button:hover,
+.group-settings_nav button[aria-current] {
+    background-color: var(--color-background-hover);
+}
+
+.group-settings_nav button[aria-current] {
+    border-left-color: var(--color-primary);
+}
+
+/* --- OPEN PAGE --- */
+
+.group-settings_content {
+    flex: 1;
+    min-width: 0;
+    padding: 20px;
+    overflow-y: auto;
+}
+
+.group-settings_content h3 {
+    color: var(--color-text);
+
+    margin: 0 0 10px;
+    font-size: 17px;
+    overflow-wrap: anywhere;
 }
 
 .group-settings_row {
+    display: flex;
     flex-wrap: wrap;
+    align-items: center;
+
     padding: 6px 0;
+    gap: 10px;
 }
 
 .group-settings_row small {
@@ -72,4 +151,27 @@
     border-radius: 5px;
 
     font: inherit;
+}
+
+/* --- SMALL SCREENS: both panels become rows above the page --- */
+
+@media (max-width: 700px) {
+    .group-settings_body {
+        flex-direction: column;
+    }
+
+    .group-settings_nav {
+        flex-direction: row;
+
+        width: auto;
+        padding: 6px 10px;
+
+        border-right-width: 0;
+        border-bottom: 1px solid var(--color-background-hover);
+        overflow-x: auto;
+    }
+
+    .group-settings_nav button {
+        flex-shrink: 0;
+    }
 }

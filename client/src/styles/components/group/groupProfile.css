@@ -1,0 +1,42 @@
+/* GroupProfile.jsx: form for the name and the icon of a group */
+
+.group-profile_main {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 15px;
+}
+
+.group-profile_main > .home_btn {
+    align-self: flex-start;
+}
+
+.group-profile_icon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+/* The label looks like a button, the real file input is invisible but focusable */
+.group-profile_file {
+    position: relative;
+
+    display: inline-flex;
+    align-items: center;
+
+    font-size: 14px;
+}
+
+.group-profile_file input {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.group-profile_file:focus-within {
+    outline: 2px solid var(--color-text);
+}

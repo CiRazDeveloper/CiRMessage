@@ -11,10 +11,24 @@ import { STATUS_CODES } from "../../utility/status_codes.js";
 
 const { ERROR, INFO } = STATUS_CODES;
 
+/**
+ * Largest icon in characters. The client sends about 10,000, this leaves enough room
+ * for browsers that send PNG and stays below the 100 kB limit of express.json().
+ */
+const MAX_ICON_LENGTH = 90000;
+
+/** Only real image formats. SVG is not allowed, because it can contain scripts. */
+const ICON_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
+
+/** Check the length of an already trimmed group name. */
+const isValidName = (name) => name.length > 0 && name.length <= 50;
+const NAME_ERROR = "Group name must be 1 to 50 characters long";
+
 /** GET /api/groups - all groups of the user, including channels and members. */
 export const getGroups = handle("getGroups", async (req, res) => {
     const groups = await mod_group
         .find({ "members.user": req.user._id })
+        .select("+icon")
         .sort({ _id: 1 })
         .populate("members.user bans", PUBLIC_USER_FIELDS)
         .lean();
@@ -38,8 +52,8 @@ export const getGroups = handle("getGroups", async (req, res) => {
 export const createGroup = handle("createGroup", async (req, res) => {
     const name = cleanText(req.body?.name);
 
-    if (!name || name.length > 50) {
-        return sendError(res, ERROR.WEB_BAD_REQUEST, "Group name must be 1 to 50 characters long");
+    if (!isValidName(name)) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, NAME_ERROR);
     }
 
     const group = await mod_group.create({
@@ -53,6 +67,34 @@ export const createGroup = handle("createGroup", async (req, res) => {
     getIO().to(groupRoom(group._id)).emit("groups:update");
 
     return res.status(INFO.WEB_CREATED).json({ _id: group._id });
+});
+
+/** PATCH /api/groups/:groupId { name, icon } - change name and icon. An empty icon removes it. */
+export const updateGroup = handle("updateGroup", async (req, res) => {
+    const name = cleanText(req.body?.name);
+    const icon = req.body?.icon;
+
+    const group = await mod_group.findById(req.params.groupId);
+    if (!group || !hasRight(group, req.user._id, RIGHTS.EDIT_GROUP)) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "You are not allowed to do this");
+    }
+
+    if (!isValidName(name)) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, NAME_ERROR);
+    }
+
+    const isValidIcon = typeof icon === "string"
+        && icon.length <= MAX_ICON_LENGTH
+        && (icon === "" || ICON_REGEX.test(icon));
+    if (!isValidIcon) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "The icon has to be a small PNG, JPEG or WebP image");
+    }
+
+    await mod_group.updateOne({ _id: group._id }, { $set: { name, icon } });
+
+    getIO().to(groupRoom(group._id)).emit("groups:update");
+
+    return res.status(INFO.WEB_OK).json({ name, icon });
 });
 
 /** POST /api/groups/:groupId/leave - leave a group. Owners have to delete it instead. */

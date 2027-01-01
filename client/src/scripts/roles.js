@@ -6,6 +6,12 @@
 /** Everything a role can allow, sorted into categories for the role settings. */
 export const RIGHT_CATEGORIES = [
     {
+        title: "Group",
+        rights: [
+            { key: "editGroup", label: "Change name and icon" }
+        ]
+    },
+    {
         title: "Members",
         rights: [
             { key: "sendInvites", label: "Send invites" },

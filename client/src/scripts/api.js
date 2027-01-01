@@ -26,6 +26,9 @@ export const logout = () => request("post", "/auth/logout");
 // --- GROUPS ---
 export const getGroups = () => request("get", "/groups");
 export const createGroup = (name) => request("post", "/groups", { name });
+// changes: { name, icon }, icon is a data URL or ""
+export const updateGroup = (groupId, changes) =>
+    request("patch", `/groups/${groupId}`, changes);
 export const leaveGroup = (groupId) => request("post", `/groups/${groupId}/leave`);
 export const deleteGroup = (groupId) => request("delete", `/groups/${groupId}`);
 

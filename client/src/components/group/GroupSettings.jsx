@@ -2,31 +2,38 @@ import "./../../styles/components/group/groupSettings.css";
 
 import { useEffect, useRef, useState } from "react";
 
-import Avatar from "../view/Avatar.jsx";
-import GroupRoles from "./GroupRoles.jsx";
-import {
-    banMember,
-    deleteGroup,
-    kickMember,
-    leaveGroup,
-    sendInvite,
-    unbanUser,
-    updateMemberRole
-} from "../../scripts/api.js";
-import { useNotification } from "../../scripts/notification_context.js";
-import { canRemove, getRoleName, hasRight } from "../../scripts/roles.js";
+import AssignRoles from "./AssignRoles.jsx";
+import BannedUsers from "./BannedUsers.jsx";
+import GroupProfile from "./GroupProfile.jsx";
+import LeaveGroup from "./LeaveGroup.jsx";
+import ManageMembers from "./ManageMembers.jsx";
+import RoleForm from "./RoleForm.jsx";
+import SendInvite from "./SendInvite.jsx";
+import { hasRight } from "../../scripts/roles.js";
 
-/** How long an invite can be valid. Same list as in the server's invite_controller.js. */
-const DURATIONS = [
-    { hours: 1, label: "1 hour" },
-    { hours: 24, label: "1 day" },
-    { hours: 168, label: "7 days" },
-    { hours: 720, label: "30 days" }
-];
+/** List of buttons in one of the side panels. */
+function SettingsNav({ label, className, items, activeKey, onSelect }) {
+    return (
+        <nav className={`group-settings_nav ${className}`} aria-label={label}>
+            {items.map((item) => (
+                <button
+                    key={item.key}
+                    type="button"
+                    aria-current={item.key === activeKey ? "page" : undefined}
+                    onClick={() => onSelect(item.key)}
+                >
+                    {item.label}
+                </button>
+            ))}
+        </nav>
+    );
+}
 
 /**
- * Window with the settings of a group: invites, members, bans, roles and leave/delete.
- * Every member can open it, but only sees the actions their role allows.
+ * Window with the settings of a group. The first panel contains the categories, the
+ * second one the pages of the open category. Only shows what the role allows.
+ *
+ * To add a page, extend the categories below: key, label and render() of the content.
  *
  * @param {object} group - The open group.
  * @param {string} role - Role key of the logged in user in this group.
@@ -36,15 +43,78 @@ const DURATIONS = [
  */
 function GroupSettings({ group, role, friends, run, onClose }) {
     const windowRef = useRef(null);
-    const { showNotification } = useNotification();
-    const [friendId, setFriendId] = useState("");
-    const [hours, setHours] = useState(24);
+    const [categoryKey, setCategoryKey] = useState("general");
+    const [pageKey, setPageKey] = useState(null);
 
     const isOwner = role === "owner";
-    const canInvite = hasRight(group, role, "sendInvites");
-    const invitable = friends.filter(({ user }) =>
-        !group.members.some((m) => m.user._id === user._id)
-    );
+
+    const categories = [
+        {
+            key: "general",
+            label: "General",
+            pages: [
+                hasRight(group, role, "editGroup") && {
+                    key: "profile",
+                    label: "Name and icon",
+                    render: () => <GroupProfile group={group} run={run} />
+                },
+                {
+                    key: "leave",
+                    label: isOwner ? "Delete group" : "Leave group",
+                    render: () => <LeaveGroup group={group} isOwner={isOwner} run={run} />
+                }
+            ]
+        },
+        {
+            key: "members",
+            label: "Members",
+            pages: [
+                {
+                    key: "list",
+                    label: "Member list",
+                    render: () => <ManageMembers group={group} role={role} run={run} />
+                },
+                hasRight(group, role, "sendInvites") && {
+                    key: "invite",
+                    label: "Invite a friend",
+                    render: () => <SendInvite group={group} friends={friends} run={run} />
+                },
+                hasRight(group, role, "banMembers") && {
+                    key: "bans",
+                    label: `Banned (${group.bans.length})`,
+                    render: () => <BannedUsers group={group} run={run} />
+                }
+            ]
+        },
+        isOwner && {
+            key: "roles",
+            label: "Roles",
+            pages: [
+                {
+                    key: "assign",
+                    label: "Assign roles",
+                    render: () => <AssignRoles group={group} run={run} />
+                },
+                ...group.roles.map((r) => ({
+                    key: `role-${r.key}`,
+                    label: r.name,
+                    render: () => (
+                        <RoleForm key={r.key} group={group} role={r} run={run} onOpenRole={openRole} />
+                    )
+                })),
+                {
+                    key: "new",
+                    label: "+ New role",
+                    render: () => <RoleForm key="new" group={group} run={run} onOpenRole={openRole} />
+                }
+            ]
+        }
+    ].filter(Boolean);
+
+    // Fall back to the first entry if the open one disappeared, e.g. a deleted role
+    const category = categories.find((c) => c.key === categoryKey) ?? categories[0];
+    const pages = category.pages.filter(Boolean);
+    const page = pages.find((p) => p.key === pageKey) ?? pages[0];
 
     // Move the keyboard focus into the window and back to the old element afterwards
     useEffect(() => {
@@ -64,40 +134,15 @@ function GroupSettings({ group, role, friends, run, onClose }) {
         return () => window.removeEventListener("keydown", onKeyDown);
     }, [onClose]);
 
-    /** Send the chosen friend a direct message with an invite link. */
-    async function handleInvite(event) {
-        event.preventDefault();
-
-        const result = await run(() => sendInvite(group._id, friendId, hours));
-        if (result) {
-            showNotification(result.message, "success", { dismiss: "automatic" });
-            setFriendId("");
-        }
+    /** Open a category with its first page. */
+    function openCategory(key) {
+        setCategoryKey(key);
+        setPageKey(null);
     }
 
-    /** Kick a member after asking. They can come back with a new invite. */
-    function handleKick(user) {
-        if (window.confirm(`Kick ${user.displayName} out of ${group.name}?`)) {
-            run(() => kickMember(group._id, user._id));
-        }
-    }
-
-    /** Ban a member after asking. They cannot come back until the ban is lifted. */
-    function handleBan(user) {
-        if (window.confirm(`Ban ${user.displayName} from ${group.name}?`)) {
-            run(() => banMember(group._id, user._id));
-        }
-    }
-
-    /** Owners delete the group, everyone else leaves it. */
-    function handleExit() {
-        const question = isOwner
-            ? `Delete ${group.name} with all channels and messages?`
-            : `Leave ${group.name}?`;
-
-        if (window.confirm(question)) {
-            run(() => (isOwner ? deleteGroup(group._id) : leaveGroup(group._id)));
-        }
+    /** Show a role, e.g. after it was created. */
+    function openRole(roleKey) {
+        setPageKey(`role-${roleKey}`);
     }
 
     return (
@@ -129,129 +174,27 @@ function GroupSettings({ group, role, friends, run, onClose }) {
                     </button>
                 </div>
 
-                {canInvite && <h3>Invite a friend</h3>}
-                {canInvite && (invitable.length > 0 ? (
-                    <form className="group-settings_row" onSubmit={handleInvite}>
-                        <select
-                            className="group-settings_select group-settings_friend"
-                            aria-label="Friend to invite"
-                            required
-                            value={friendId}
-                            onChange={(e) => setFriendId(e.target.value)}
-                        >
-                            <option value="" disabled>Choose a friend</option>
-                            {invitable.map(({ user }) => (
-                                <option key={user._id} value={user._id}>
-                                    {user.displayName} (@{user.username})
-                                </option>
-                            ))}
-                        </select>
+                <div className="group-settings_body">
+                    <SettingsNav
+                        label="Categories"
+                        className="group-settings_categories"
+                        items={categories}
+                        activeKey={category.key}
+                        onSelect={openCategory}
+                    />
 
-                        <select
-                            className="group-settings_select"
-                            aria-label="How long the invite is valid"
-                            value={hours}
-                            onChange={(e) => setHours(Number(e.target.value))}
-                        >
-                            {DURATIONS.map((duration) => (
-                                <option key={duration.hours} value={duration.hours}>
-                                    {duration.label}
-                                </option>
-                            ))}
-                        </select>
+                    {/* A single page needs no second panel */}
+                    {pages.length > 1 && (
+                        <SettingsNav
+                            label={category.label}
+                            className="group-settings_pages"
+                            items={pages}
+                            activeKey={page.key}
+                            onSelect={setPageKey}
+                        />
+                    )}
 
-                        <button className="home_btn">Send invite</button>
-                    </form>
-                ) : (
-                    <p className="home_hint">
-                        You have no friends who are not in this group yet.
-                    </p>
-                ))}
-
-                <h3>Members ({group.members.length})</h3>
-                {group.members.map(({ user, role: memberRole }) => (
-                    <div className="group-settings_row" key={user._id}>
-                        <Avatar user={user} />
-                        <span className="group-settings_name">
-                            {user.displayName} <small>@{user.username}</small>
-                        </span>
-
-                        {/* The owner can change every role except their own */}
-                        {isOwner && memberRole !== "owner" ? (
-                            <select
-                                className="group-settings_select"
-                                aria-label={`Role of ${user.displayName}`}
-                                value={memberRole}
-                                onChange={(e) => {
-                                    const newRole = e.target.value;
-                                    run(() => updateMemberRole(group._id, user._id, newRole));
-                                }}
-                            >
-                                {group.roles.map(({ key, name }) => (
-                                    <option key={key} value={key}>{name}</option>
-                                ))}
-                            </select>
-                        ) : (
-                            <small>{getRoleName(group, memberRole)}</small>
-                        )}
-
-                        {canRemove(group, role, memberRole, "kickMembers") && (
-                            <button
-                                type="button"
-                                className="home_btn-text"
-                                onClick={() => handleKick(user)}
-                            >
-                                Kick
-                            </button>
-                        )}
-
-                        {canRemove(group, role, memberRole, "banMembers") && (
-                            <button
-                                type="button"
-                                className="home_btn-text"
-                                onClick={() => handleBan(user)}
-                            >
-                                Ban
-                            </button>
-                        )}
-                    </div>
-                ))}
-
-                {/* The server only sends bans to people who may lift them */}
-                {group.bans.length > 0 && <h3>Banned ({group.bans.length})</h3>}
-                {group.bans.map((user) => (
-                    <div className="group-settings_row" key={user._id}>
-                        <Avatar user={user} />
-                        <span className="group-settings_name">
-                            {user.displayName} <small>@{user.username}</small>
-                        </span>
-                        <button
-                            type="button"
-                            className="home_btn-text"
-                            onClick={() => run(() => unbanUser(group._id, user._id))}
-                        >
-                            Unban
-                        </button>
-                    </div>
-                ))}
-
-                {isOwner && (
-                    <>
-                        <h3>Roles and their rights</h3>
-                        <GroupRoles group={group} run={run} />
-                    </>
-                )}
-
-                <h3>{isOwner ? "Delete group" : "Leave group"}</h3>
-                <div className="group-settings_row">
-                    <span className="group-settings_name">
-                        {isOwner
-                            ? "Deletes all channels and messages. This cannot be undone."
-                            : "You need a new invite to come back."}
-                    </span>
-                    <button type="button" className="home_btn" onClick={handleExit}>
-                        {isOwner ? "Delete group" : "Leave group"}
-                    </button>
+                    <div className="group-settings_content">{page.render()}</div>
                 </div>
             </div>
         </div>

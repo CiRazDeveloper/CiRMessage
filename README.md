@@ -74,6 +74,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /groups/:groupId/invites` `{ userId, hours }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720 | right `sendInvites` |
 | `GET /groups/invites/:code` | Group behind an invite | recipient |
 | `POST /groups/invites/:code/join` | Use an invite, works once | recipient |
+| `PATCH /groups/:groupId` `{ name, icon }` | Change name and icon. `icon` is a small image as data URL or empty | right `editGroup` |
 | `POST /groups/:groupId/leave` | Leave a group | everyone except the owner |
 | `DELETE /groups/:groupId` | Delete a group | owner |
 | `POST /groups/:groupId/channels` `{ name }` | Create a channel | right `createChannels` |
@@ -104,6 +105,7 @@ Every member has one role. New groups start with `admin` (all rights) and `membe
 
 | Category | Rights |
 | --- | --- |
+| Group | `editGroup` |
 | Members | `sendInvites`, `kickMembers`, `banMembers` |
 | Channels | `createChannels`, `deleteChannels` |
 | Messages | `deleteMessages` |

@@ -56,6 +56,13 @@ const groupSchema = new mongoose.Schema(
         required: true,
         maxlength: 50
     },
+    // Small image as data URL, "" = no icon. Not loaded by default, because most
+    // queries only check members and rights. Add .select("+icon") to get it.
+    icon:{
+        type: String,
+        default: "",
+        select: false
+    },
     members:{
         type: [memberSchema],
         default: []

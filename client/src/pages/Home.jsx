@@ -191,6 +191,7 @@ function Home() {
                         <ShowGroup
                             key={g._id}
                             name={g.name}
+                            img={g.icon}
                             isActive={g._id === groupId && !isAddingGroup}
                             onToggle={() => open(`/group/${g._id}`)}
                         />
