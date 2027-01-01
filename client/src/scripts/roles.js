@@ -5,7 +5,8 @@
 
 /**
  * Everything a role can allow, sorted into categories for the role settings.
- * "General" stays on top, all other categories are in alphabetical order.
+ * "General" stays on top, all other categories are in alphabetical order, and so are the
+ * labels inside each category.
  */
 export const RIGHT_CATEGORIES = [
     {
@@ -24,16 +25,16 @@ export const RIGHT_CATEGORIES = [
     {
         title: "Members",
         rights: [
-            { key: "sendInvites", label: "Send invites" },
+            { key: "banMembers", label: "Ban and unban members" },
             { key: "kickMembers", label: "Kick members" },
-            { key: "banMembers", label: "Ban and unban members" }
+            { key: "sendInvites", label: "Send invites" }
         ]
     },
     {
         title: "Messages",
         rights: [
-            { key: "sendFiles", label: "Send pictures, videos and files" },
-            { key: "deleteMessages", label: "Delete messages of others" }
+            { key: "deleteMessages", label: "Delete messages of others" },
+            { key: "sendFiles", label: "Send pictures, videos and files" }
         ]
     }
 ];
