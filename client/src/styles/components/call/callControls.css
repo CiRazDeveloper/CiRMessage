@@ -1,4 +1,4 @@
-/* CallControls.jsx: buttons below a call */
+/* CallControls.jsx: buttons below a call, and the noise suppression below them */
 
 /* They stay visible at the bottom while the rest of the call scrolls behind them */
 .call-controls_main {
@@ -9,12 +9,18 @@
     z-index: 2;
 
     display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
+    flex-direction: column;
     align-items: center;
     flex-shrink: 0;
 
     padding: 8px 0 10px;
+    gap: 8px;
+}
+
+.call-controls_buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     gap: 8px;
 }
 
@@ -32,7 +38,7 @@
     border-color: var(--color-text-muted);
 }
 
-/* Turned on, or the chosen noise suppression */
+/* Turned on */
 .call-controls_active,
 .call-controls_active:hover {
     border-color: var(--color-online);
@@ -46,23 +52,37 @@
 
 .call-controls_leave,
 .call-controls_leave:hover {
-    background-color: var(--color-primary);
+    background-color: var(--color-hang-up);
 }
 
 .call-controls_noise {
+    color: var(--color-text-muted);
+
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 4px;
+
+    font-size: 13px;
 }
 
-.call-controls_noise small {
-    color: var(--color-text-muted);
-    margin-right: 4px;
+.call-controls_noise select {
+    width: 160px;
+    padding: 6px 8px;
+
+    font-size: 14px;
+    cursor: pointer;
 }
 
 @media (pointer: coarse) {
     .call-controls_button {
         width: 48px;
         height: 44px;
+    }
+
+    /* Phones zoom into the page if the text is smaller */
+    .call-controls_noise select {
+        min-height: 44px;
+        font-size: 16px;
     }
 }

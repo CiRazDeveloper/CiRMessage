@@ -118,7 +118,7 @@
 /* Starts a call with the friend whose chat is open */
 .home_call,
 .home_call:hover {
-    background-color: var(--color-primary);
+    background-color: var(--color-call);
     color: var(--color-text);
 
     width: 44px;

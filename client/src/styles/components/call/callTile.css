@@ -78,6 +78,23 @@
     color: var(--color-text-muted);
 }
 
+/* Stability of the connection */
+.call-tile_quality {
+    font-size: 18px;
+}
+
+.call-tile_quality-good {
+    color: var(--color-online);
+}
+
+.call-tile_quality-medium {
+    color: var(--color-away);
+}
+
+.call-tile_quality-poor {
+    color: var(--color-hang-up);
+}
+
 .call-tile_muted {
     color: var(--color-text-critical);
     margin-right: 6px;

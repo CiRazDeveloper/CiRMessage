@@ -76,6 +76,7 @@ function CallView({ call, session, user }) {
                         isMuted={p.isMuted}
                         camera={p.camera}
                         connection={p.connection}
+                        quality={p.quality}
                         volume={p.volume}
                         onVolume={(volume) => session.setVolume(p.user._id, volume)}
                     />

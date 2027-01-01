@@ -10,6 +10,14 @@ const SLOTS = {
 const MAX_BITRATE = { camera: 1_000_000, screen: 3_000_000 };
 
 /**
+ * From which value on a connection is not good anymore, and from which on it is poor. Delay is
+ * the time to the other person and back in seconds, loss the share of sound that never arrives.
+ */
+const QUALITY_LIMITS = { delay: [0.2, 0.4], loss: [0.02, 0.08] };
+/** The loss is the average of this many measurements, so the display does not jump. */
+const LOSS_MEASUREMENTS = 3;
+
+/**
  * Direct connection to one other participant.
  *
  * Every connection has fixed slots, one for each kind of sound or video. Turning something on
@@ -36,6 +44,8 @@ export class Peer {
         this.transceivers = null;
         // Signals have to be handled one after the other
         this.queue = Promise.resolve();
+        // Sound packets until each of the last measurements, see measureQuality()
+        this.packetCounts = [];
 
         this.connection = new RTCPeerConnection(getIceConfig());
         // Same id on both sides, so it exists without negotiating it
@@ -146,6 +156,53 @@ export class Peer {
             parameters.encodings[0].maxBitrate = MAX_BITRATE[slot];
             await sender.setParameters(parameters);
         }
+    }
+
+    /**
+     * Measure how stable the connection is. Meant to be called every few seconds.
+     *
+     * @returns {Promise<{ level: string, delay: number }|null>} level is "good", "medium" or
+     *   "poor", delay is in milliseconds or 0 if it is unknown. Null before any sound arrived.
+     */
+    async measureQuality() {
+        const reports = [...(await this.connection.getStats()).values()];
+        const delays = [];
+        let received = 0;
+        let lost = 0;
+        // Share of the own sound that did not arrive, reported by the other side
+        let sentLoss = 0;
+
+        for (const report of reports) {
+            if (report.type === "candidate-pair" && report.nominated && report.state === "succeeded") {
+                delays.push(report.currentRoundTripTime);
+            } else if (report.type === "remote-inbound-rtp" && report.kind === "audio") {
+                delays.push(report.roundTripTime);
+                sentLoss = Math.max(sentLoss, report.fractionLost ?? 0);
+            } else if (report.type === "inbound-rtp" && report.kind === "audio") {
+                received += report.packetsReceived ?? 0;
+                lost += report.packetsLost ?? 0;
+            }
+        }
+
+        this.packetCounts.push({ received, lost });
+        if (this.packetCounts.length > LOSS_MEASUREMENTS + 1) this.packetCounts.shift();
+        const first = this.packetCounts[0];
+        const newLost = Math.max(0, lost - first.lost);
+        const all = received - first.received + newLost;
+        if (received === 0) return null;
+        // Sound is always sent, even by a muted microphone. So if nothing arrives, all is lost
+        const isFirst = this.packetCounts.length === 1;
+        const loss = Math.max(sentLoss, all > 0 ? newLost / all : Number(!isFirst));
+
+        // Browsers leave out or report 0 for what they do not know
+        const known = delays.filter((delay) => delay > 0);
+        const delay = known.length > 0 ? Math.min(...known) : 0;
+
+        const isAbove = (i) => delay > QUALITY_LIMITS.delay[i] || loss > QUALITY_LIMITS.loss[i];
+        return {
+            level: isAbove(1) ? "poor" : isAbove(0) ? "medium" : "good",
+            delay: Math.round(delay * 1000)
+        };
     }
 
     /** Send an object to the other side. Does nothing if the connection is not open. */

@@ -14,6 +14,8 @@
     --color-away: #e8b134;
     --color-selected: #1c6b3b;
     --color-text-critical: #f87e7aff;
+    --color-call: #1f9d4d;
+    --color-hang-up: #ff0000;
 
     /* FONT */
     --font-primary: Helvetica, Arial, sans-serif;

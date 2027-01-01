@@ -31,7 +31,7 @@ function CallBar({ title, path, call, session }) {
             <IconButton
                 icon="hangUp"
                 label="Leave"
-                className="call-bar_critical"
+                className="call-bar_leave"
                 onClick={() => session.leave()}
             />
         </div>

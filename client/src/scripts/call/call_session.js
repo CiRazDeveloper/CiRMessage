@@ -8,6 +8,9 @@ import { UserAudio } from "./user_audio.js";
 /** How long to wait for the answer of the server, in milliseconds. */
 const JOIN_TIMEOUT = 10_000;
 
+/** How often the stability of the connections is measured, in milliseconds. */
+const QUALITY_INTERVAL = 2000;
+
 /** Most pointer positions per second. */
 const POINTER_RATE = 30;
 
@@ -46,7 +49,7 @@ function getDeviceError(error, device) {
  *   isMuted, isSpeaking, noiseLevel
  *   camera, screen: own videos as MediaStream or null
  *   participants: everyone else as { user, isMuted, isSpeaking, hasCamera, hasScreen,
- *     camera, screen, connection, volume }
+ *     camera, screen, connection, quality, volume }. quality: see Peer.measureQuality()
  *   pointing: null or { userId, isAllowed }, whose screen the user points at or wants to
  *   pointerRequests, pointerGuests: ids of those who want to or may point at the own screen
  */
@@ -71,8 +74,8 @@ export class CallSession {
         this.camera = null;
         this.screen = null;
         this.isWatching = false;
-        // userId -> { user, isMuted, hasCamera, hasScreen, isSpeaking, connection, peer,
-        //   audio, camera, screen }
+        // userId -> { user, isMuted, hasCamera, hasScreen, isSpeaking, connection, quality,
+        //   peer, audio, camera, screen }
         this.participants = new Map();
 
         this.pointing = null;
@@ -153,6 +156,7 @@ export class CallSession {
         }
 
         Object.entries(this.listeners).forEach(([event, fn]) => socket.on(event, fn));
+        this.qualityTimer = setInterval(() => this.updateQuality(), QUALITY_INTERVAL);
         await this.join();
     }
 
@@ -206,6 +210,7 @@ export class CallSession {
 
         // Nothing to say if the server already knows it
         if (!ending) socket.emit("call:leave");
+        clearInterval(this.qualityTimer);
         Object.entries(this.listeners).forEach(([event, fn]) => socket.off(event, fn));
 
         this.participants.forEach(({ peer, audio }) => {
@@ -254,6 +259,7 @@ export class CallSession {
                 camera: p.hasCamera ? this.getVideo(p, "camera") : null,
                 screen: p.hasScreen ? this.getVideo(p, "screen") : null,
                 connection: p.connection,
+                quality: p.connection === "connected" ? p.quality : null,
                 volume: volumes.get(p.user._id) ?? 1
             })),
             pointing: this.pointing,
@@ -285,6 +291,7 @@ export class CallSession {
             ...data,
             isSpeaking: false,
             connection: "connecting",
+            quality: null,
             audio: new UserAudio(this.context, volumes.get(id) ?? 1)
         };
 
@@ -324,6 +331,18 @@ export class CallSession {
         this.participants.delete(id);
         this.forgetPointer(id);
         this.update();
+    }
+
+    /** Measure the connections to everyone and show what has changed. */
+    async updateQuality() {
+        const changes = await Promise.all([...this.participants.values()].map(async (p) => {
+            const before = p.quality;
+            // Fails if the connection was closed in the meantime
+            p.quality = await p.peer.measureQuality().catch(() => null);
+            return p.quality?.level !== before?.level || p.quality?.delay !== before?.delay;
+        }));
+
+        if (changes.includes(true)) this.update();
     }
 
     updateMedia({ userId: id, isMuted, hasCamera, hasScreen }) {

@@ -22,3 +22,7 @@
 .call-bar_main .call-bar_critical {
     color: var(--color-text-critical);
 }
+
+.call-bar_main .call-bar_leave {
+    color: var(--color-hang-up);
+}
