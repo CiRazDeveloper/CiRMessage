@@ -3,6 +3,7 @@ import "./../../styles/components/call/screenTile.css";
 import { useEffect, useRef, useState } from "react";
 
 import VideoStream from "./VideoStream.jsx";
+import IconButton from "../view/IconButton.jsx";
 
 /** A pointer disappears after this many milliseconds without moving. */
 const POINTER_TIMEOUT = 3000;
@@ -120,34 +121,31 @@ function ScreenTile({ ownerId, title, stream, session, pointing = null, isOwn, h
         if (x >= 0 && x <= 1 && y >= 0 && y <= 1) session.movePointer(x, y);
     }
 
-    /** Text of the button for pointing. */
-    function getPointLabel() {
-        if (canPoint) return "Stop pointing";
-        return isPointing ? "Waiting for permission…" : "Point at something";
-    }
-
     return (
         <div className="screen-tile_main" ref={mainRef}>
             <div className="screen-tile_header">
                 <span>{title}</span>
 
                 {isOwn && hasGuests && (
-                    <button type="button" className="home_btn-text" onClick={() => session.stopPointerGuests()}>
-                        Stop pointers
-                    </button>
+                    <IconButton
+                        icon="pointerOff"
+                        label="Stop pointers"
+                        onClick={() => session.stopPointerGuests()}
+                    />
                 )}
+                {isPointing && !canPoint && <small>Waiting for permission…</small>}
                 {!isOwn && stream && (
-                    <button
-                        type="button"
-                        className="home_btn-text"
+                    <IconButton
+                        icon={isPointing ? "pointerOff" : "pointer"}
+                        label={isPointing ? "Stop pointing" : "Point at something"}
                         onClick={() => (isPointing ? session.stopPointing() : session.askToPoint(ownerId))}
-                    >
-                        {getPointLabel()}
-                    </button>
+                    />
                 )}
-                <button type="button" className="home_btn-text" onClick={toggleFullscreen}>
-                    {isFullscreen ? "Exit full screen" : "Full screen"}
-                </button>
+                <IconButton
+                    icon={isFullscreen ? "fullscreenExit" : "fullscreen"}
+                    label={isFullscreen ? "Exit full screen" : "Full screen"}
+                    onClick={toggleFullscreen}
+                />
             </div>
 
             <div

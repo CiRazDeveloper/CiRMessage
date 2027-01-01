@@ -3,6 +3,7 @@ import "./../../styles/components/group/sendInvite.css";
 import { useState } from "react";
 
 import Avatar from "../view/Avatar.jsx";
+import Icon from "../view/Icon.jsx";
 import { getErrorMessage, sendInvite } from "../../scripts/api.js";
 import { useNotification } from "../../scripts/notification_context.js";
 
@@ -155,7 +156,7 @@ function SendInvite({ group, friends, run }) {
                             onClick={() => toggleFriend(user._id)}
                         >
                             <span className="send-invite_check" aria-hidden="true">
-                                {isSelected && "✓"}
+                                {isSelected && <Icon name="check" />}
                             </span>
                             <Avatar user={user} />
                             <span className="group-settings_name">

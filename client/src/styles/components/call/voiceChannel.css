@@ -7,11 +7,6 @@
     height: 100%;
 }
 
-.voice-channel_main > h2 {
-    padding: 15px;
-    border-bottom: 1px solid var(--color-background-hover);
-}
-
 .voice-channel_lobby {
     display: flex;
     flex-direction: column;

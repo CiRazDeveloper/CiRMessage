@@ -3,9 +3,10 @@ import "./../../styles/components/view/menuButton.css";
 import { useCallback, useRef, useState } from "react";
 
 import DropdownMenu from "./DropdownMenu.jsx";
+import Icon from "./Icon.jsx";
 
 /**
- * A "⋯" button that opens a menu below it.
+ * A button with three dots that opens a menu below it.
  *
  * @param {string} label - Name for screen readers, e.g. "Options of general".
  * @param {object[]} items - Entries of the menu, see DropdownMenu.jsx.
@@ -34,7 +35,7 @@ function MenuButton({ label, items }) {
                 title="Options"
                 onClick={handleClick}
             >
-                ⋯
+                <Icon name="more" />
             </button>
 
             {position && (

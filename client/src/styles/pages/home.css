@@ -37,7 +37,7 @@
     display: contents;
 }
 
-.home_topbar,
+.home_topbar-btn,
 .home_backdrop {
     display: none;
 }
@@ -95,6 +95,34 @@
 
 .home_members-scroll {
     flex: 0 0 220px;
+}
+
+/* Name of the open page, with its buttons */
+.home_topbar {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+
+    min-height: 54px;
+    padding: 8px 15px;
+    gap: 10px;
+
+    border-bottom: 1px solid var(--color-background-hover);
+}
+
+.home_topbar h2 {
+    flex: 1;
+    min-width: 0;
+}
+
+/* Starts a call with the friend whose chat is open */
+.home_call,
+.home_call:hover {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+
+    width: 44px;
+    height: 36px;
 }
 
 /* Logged in user at the bottom of the sidebar */
@@ -320,21 +348,13 @@ a.home_btn {
     }
 
     .home_topbar {
-        display: flex;
-        align-items: center;
-        flex-shrink: 0;
-
         height: 52px;
+        min-height: 0;
         padding: 0 4px;
         gap: 4px;
-
-        border-bottom: 1px solid var(--color-background-hover);
     }
 
     .home_topbar h2 {
-        flex: 1;
-        min-width: 0;
-
         font-size: 18px;
         overflow: hidden;
         text-overflow: ellipsis;
@@ -342,6 +362,8 @@ a.home_btn {
     }
 
     .home_topbar-btn {
+        display: block;
+
         background-color: transparent;
         color: var(--color-text);
 
@@ -359,14 +381,6 @@ a.home_btn {
     .home_topbar-btn:first-child {
         font-size: 22px;
     }
-
-    /* The top bar already shows these titles */
-    .message-view_header,
-    .voice-channel_main > h2,
-    .friend-panel_main > h2,
-    .add-group_main h2 {
-        display: none;
-    }
 }
 
 @media (max-width: 900px) and (prefers-reduced-motion: reduce) {
@@ -380,6 +394,10 @@ a.home_btn {
 @media (pointer: coarse) {
     .home_btn {
         min-height: 44px;
+    }
+
+    .home_call {
+        height: 44px;
     }
 
     .home_btn-text {

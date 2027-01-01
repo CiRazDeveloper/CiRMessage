@@ -17,6 +17,8 @@ import Loading from "../components/Loading.jsx";
 import ConversationList from "../components/message/ConversationList.jsx";
 import MessageView from "../components/message/MessageView.jsx";
 import UserSettings from "../components/user/UserSettings.jsx";
+import Icon from "../components/view/Icon.jsx";
+import IconButton from "../components/view/IconButton.jsx";
 import Scrollbar from "../components/view/Scrollbar.jsx";
 import StatusMenu from "../components/view/StatusMenu.jsx";
 
@@ -177,23 +179,23 @@ function Home() {
         if (!conversation || !isFriend || openCall || isAddingGroup) return null;
 
         return (
-            <button
-                type="button"
-                className="home_btn"
+            <IconButton
+                icon="phone"
+                label="Call"
+                className="home_call"
                 onClick={() => startCall("conversation", conversation._id)}
-            >
-                Call
-            </button>
+            />
         );
     }
 
-    /** Title of the top bar on small screens. */
+    /** Title of the top bar. */
     function getTitle() {
         if (isAddingGroup) return "Create a group";
         if (inviteCode) return "Invite";
         if (groupId) {
-            const symbol = channel?.type === "voice" ? "🔊" : "#";
-            return channel ? `${symbol} ${channel.name}` : group?.name ?? "";
+            if (!channel) return group?.name ?? "";
+
+            return <><Icon name={channel.type === "voice" ? "volume" : "hash"} /> {channel.name}</>;
         }
         if (conversationId) return conversation?.user.displayName ?? "";
 
@@ -237,7 +239,6 @@ function Home() {
                 return (
                     <VoiceChannel
                         key={channel._id}
-                        channel={channel}
                         users={voiceUsers[channel._id] ?? []}
                         call={openCall}
                         session={session}
@@ -252,7 +253,6 @@ function Home() {
                     key={channel._id}
                     type="channel"
                     targetId={channel._id}
-                    title={`# ${channel.name}`}
                     userId={user._id}
                     getStatus={getStatus}
                     canModerate={hasRight(group, role, "deleteMessages")}
@@ -270,8 +270,6 @@ function Home() {
                     key={conversation._id}
                     type="conversation"
                     targetId={conversation._id}
-                    title={conversation.user.displayName}
-                    action={renderCallButton()}
                     userId={user._id}
                     getStatus={getStatus}
                     canModerate={false}
@@ -317,7 +315,7 @@ function Home() {
 
                         <ShowGroup
                             name="Create group"
-                            symbol="+"
+                            symbol={<Icon name="plus" />}
                             isActive={isAddingGroup}
                             onToggle={() => {
                                 setIsAddingGroup(true);
@@ -364,7 +362,7 @@ function Home() {
             </div>
 
             <div className="home_view">
-                {/* Only visible on small screens */}
+                {/* The only headline of all pages. Its buttons for the panels are for small screens */}
                 <header className="home_topbar">
                     <button
                         type="button"
@@ -373,7 +371,7 @@ function Home() {
                         aria-expanded={openPanel === "nav"}
                         aria-label="Open groups and chats"
                     >
-                        ☰
+                        <Icon name="menu" />
                     </button>
                     <h2>{getTitle()}</h2>
                     {renderCallButton()}

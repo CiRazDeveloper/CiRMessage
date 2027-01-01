@@ -29,9 +29,7 @@ const addMessage = (list, message) =>
  *
  * @param {string} type - "channel" or "conversation".
  * @param {string} targetId - Id of the channel/conversation.
- * @param {string} title - Shown above the messages.
- * @param {*} [action] - Button next to the title.
- * @param {*} [children] - Shown between title and messages, e.g. a running call.
+ * @param {*} [children] - Shown above the messages, e.g. a running call.
  * @param {string} userId - Id of the logged in user.
  * @param {Function} getStatus - Receives a user id, returns the status (see use_presence.js).
  * @param {boolean} canModerate - Whether the user may delete messages of others.
@@ -39,7 +37,7 @@ const addMessage = (list, message) =>
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
 function MessageView({
-    type, targetId, title, action, children, userId, getStatus, canModerate, canSendFiles, run
+    type, targetId, children, userId, getStatus, canModerate, canSendFiles, run
 }) {
     const [messages, setMessages] = useState([]);
     const [hasMore, setHasMore] = useState(false);
@@ -234,10 +232,6 @@ function MessageView({
 
     return (
         <div className="message-view_main">
-            <div className="message-view_header">
-                <h2>{title}</h2>
-                {action}
-            </div>
             {children && <div className="message-view_extra">{children}</div>}
 
             <Scrollbar className="message-view_scroll">

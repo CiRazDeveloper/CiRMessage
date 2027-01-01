@@ -2,6 +2,7 @@ import "./../../styles/components/group/channelForm.css";
 
 import { useId, useState } from "react";
 
+import Icon from "../view/Icon.jsx";
 import SettingsWindow from "../view/SettingsWindow.jsx";
 import {
     createCategory,
@@ -11,7 +12,7 @@ import {
 } from "../../scripts/api.js";
 import { getRoleName } from "../../scripts/roles.js";
 
-/** A choice between a few options that exclude each other: { value, label, hint }. */
+/** A choice between a few options that exclude each other: { value, label, hint, icon }. */
 function Choice({ legend, options, value, onChange }) {
     const name = useId();
 
@@ -27,6 +28,7 @@ function Choice({ legend, options, value, onChange }) {
                         onChange={() => onChange(option.value)}
                     />
                     <span>
+                        {option.icon && <><Icon name={option.icon} /> </>}
                         {option.label}
                         {option.hint && <small>{option.hint}</small>}
                     </span>
@@ -134,8 +136,8 @@ function ChannelForm({ group, role, channel, category, run, onClose }) {
                             value={type}
                             onChange={setType}
                             options={[
-                                { value: "text", label: "# Text channel" },
-                                { value: "voice", label: "🔊 Voice channel" }
+                                { value: "text", label: "Text channel", icon: "hash" },
+                                { value: "voice", label: "Voice channel", icon: "volume" }
                             ]}
                         />
                         {channel && channel.type !== "voice" && type === "voice" && (
@@ -168,7 +170,8 @@ function ChannelForm({ group, role, channel, category, run, onClose }) {
                                 { value: false, label: "Public", hint: "Everyone in the group" },
                                 {
                                     value: true,
-                                    label: "🔒 Private",
+                                    label: "Private",
+                                    icon: "lock",
                                     hint: "Only the owner and the roles you choose"
                                 }
                             ]}

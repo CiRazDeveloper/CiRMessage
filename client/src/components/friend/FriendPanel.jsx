@@ -62,8 +62,6 @@ function FriendPanel({ friends, getStatus, run, onOpenChat }) {
 
     return (
         <div className="friend-panel_main">
-            <h2>Friends</h2>
-
             <form className="friend-panel_form" onSubmit={handleAdd}>
                 <InputField
                     label="Add a friend by username"

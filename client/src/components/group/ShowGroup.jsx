@@ -5,7 +5,7 @@ import "./../../styles/components/group/showGroup.css";
  *
  * @param {string} name - Shown as tooltip and, without an image, as initials.
  * @param {string} [img] - Image of the button.
- * @param {string} [symbol] - Text to show instead of the initials, e.g. "+".
+ * @param {*} [symbol] - Text or icon to show instead of the initials.
  * @param {boolean} isActive - Highlights the button.
  * @param {Function} onToggle - Called on click.
  */

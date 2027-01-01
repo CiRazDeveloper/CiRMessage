@@ -1,0 +1,38 @@
+/* IconButton.jsx: button with an icon and no text.
+   ":where" makes these styles weaker than those of the class that a component adds, no matter
+   which file is loaded first. */
+
+:where(.icon-button_main) {
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    border: 2px solid transparent;
+    border-radius: 5px;
+
+    font-size: 18px;
+    cursor: pointer;
+}
+
+:where(.icon-button_main:hover, .icon-button_main[aria-expanded="true"]) {
+    background-color: var(--color-background-hover);
+    color: var(--color-text);
+}
+
+/* Large enough for a finger */
+@media (pointer: coarse) {
+    :where(.icon-button_main) {
+        width: 44px;
+        height: 44px;
+
+        font-size: 20px;
+    }
+}

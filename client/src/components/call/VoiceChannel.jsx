@@ -7,18 +7,15 @@ import CallView from "./CallView.jsx";
  * Page of a voice chat in a group. Shows who is inside and a button to join, or the running
  * call if the user is in it.
  *
- * @param {object} channel - The open channel.
  * @param {object[]} users - Everyone who is in the voice chat.
  * @param {object|null} call - State of the call, if the user is in this voice chat.
  * @param {object|null} session - The running CallSession.
  * @param {object} user - The logged in user.
  * @param {Function} onJoin - Called to join the voice chat.
  */
-function VoiceChannel({ channel, users, call, session, user, onJoin }) {
+function VoiceChannel({ users, call, session, user, onJoin }) {
     return (
         <div className="voice-channel_main">
-            <h2>🔊 {channel.name}</h2>
-
             {call ? (
                 <CallView call={call} session={session} user={user} />
             ) : (

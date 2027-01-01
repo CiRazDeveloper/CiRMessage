@@ -28,7 +28,6 @@ function AddGroup({ run, onAdded }) {
     return (
         <div className="add-group_main">
             <form onSubmit={handleSubmit}>
-                <h2>Create a group</h2>
                 <IconPicker name={name} icon={icon} onChange={setIcon} />
                 <InputField
                     label="Group name"

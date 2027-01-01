@@ -18,24 +18,35 @@
     gap: 8px;
 }
 
-.call-controls_button,
-.call-controls_noise button {
+.call-controls_button {
     background-color: var(--color-background-hover);
     color: var(--color-text);
 
-    min-height: 36px;
-    padding: 0 15px;
+    width: 44px;
+    height: 40px;
 
-    border: 2px solid transparent;
-    border-radius: 5px;
+    font-size: 20px;
+}
 
-    cursor: pointer;
+.call-controls_button:hover {
+    border-color: var(--color-text-muted);
 }
 
 /* Turned on, or the chosen noise suppression */
-.call-controls_button[aria-pressed="true"],
-.call-controls_noise button[aria-pressed="true"] {
+.call-controls_active,
+.call-controls_active:hover {
+    border-color: var(--color-online);
+}
+
+.call-controls_muted,
+.call-controls_muted:hover {
+    color: var(--color-text-critical);
     border-color: var(--color-primary);
+}
+
+.call-controls_leave,
+.call-controls_leave:hover {
+    background-color: var(--color-primary);
 }
 
 .call-controls_noise {
@@ -44,18 +55,14 @@
     gap: 4px;
 }
 
-.call-controls_noise button {
-    padding: 0 10px;
-}
-
 .call-controls_noise small {
     color: var(--color-text-muted);
     margin-right: 4px;
 }
 
 @media (pointer: coarse) {
-    .call-controls_button,
-    .call-controls_noise button {
-        min-height: 44px;
+    .call-controls_button {
+        width: 48px;
+        height: 44px;
     }
 }

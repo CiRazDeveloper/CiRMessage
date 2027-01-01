@@ -74,14 +74,19 @@
     align-items: center;
 }
 
-.group-sidebar_channel .home_link span:first-child {
+.group-sidebar_channel .home_link {
+    gap: 8px;
+}
+
+.group-sidebar_channel .home_link span {
     min-width: 0;
 }
 
 .group-sidebar_lock {
     flex-shrink: 0;
+    color: var(--color-text-muted);
     margin-left: auto;
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* --- MOVING: see scripts/use_sort_drag.js --- */

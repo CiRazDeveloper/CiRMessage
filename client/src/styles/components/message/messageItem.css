@@ -65,7 +65,7 @@
     font-size: 12px;
 }
 
-/* "⋯" button. With a mouse only visible on hover, keyboard focus or while the menu is open */
+/* Button with three dots. With a mouse only visible on hover, keyboard focus or while the menu is open */
 .message-item_menu {
     background-color: transparent;
     color: var(--color-text-muted);
@@ -112,5 +112,9 @@
 
 /* "Missed call" or the duration of a call */
 .message-item_call {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
     color: var(--color-text-muted);
 }

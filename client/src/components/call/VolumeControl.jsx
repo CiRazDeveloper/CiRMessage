@@ -2,6 +2,8 @@ import "./../../styles/components/call/volumeControl.css";
 
 import { useState } from "react";
 
+import IconButton from "../view/IconButton.jsx";
+
 /**
  * Button that opens a slider for the volume of one participant. Only changes what the user
  * hears, nobody else notices it.
@@ -16,16 +18,14 @@ function VolumeControl({ name, volume, onChange }) {
 
     return (
         <div className="volume-control_main">
-            <button
-                type="button"
+            <IconButton
+                icon={volume === 0 ? "volumeOff" : "volume"}
+                label={`Volume of ${name}: ${percent}%`}
+                title="Volume"
                 className="volume-control_button"
                 aria-expanded={isOpen}
-                aria-label={`Volume of ${name}: ${percent}%`}
-                title="Volume"
                 onClick={() => setIsOpen(!isOpen)}
-            >
-                {volume === 0 ? "🔇" : "🔊"}
-            </button>
+            />
 
             {isOpen && (
                 <div className="volume-control_panel">
@@ -39,13 +39,11 @@ function VolumeControl({ name, volume, onChange }) {
                         onChange={(e) => onChange(Number(e.target.value) / 100)}
                     />
                     <span>{percent}%</span>
-                    <button
-                        type="button"
-                        className="home_btn-text"
+                    <IconButton
+                        icon={volume === 0 ? "volume" : "volumeOff"}
+                        label={`${volume === 0 ? "Unmute" : "Mute"} ${name}`}
                         onClick={() => onChange(volume === 0 ? 1 : 0)}
-                    >
-                        {volume === 0 ? "Unmute" : "Mute"}
-                    </button>
+                    />
                 </div>
             )}
         </div>

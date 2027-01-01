@@ -1,12 +1,17 @@
 import "./../../styles/components/call/callControls.css";
 
+import IconButton from "../view/IconButton.jsx";
 import { canShareScreen } from "../../scripts/call/call_session.js";
 
 /** Noise suppression, see scripts/call/noise_worklet.js. */
-const NOISE_LEVELS = { low: "Low", medium: "Medium", high: "High" };
+const NOISE_LEVELS = [
+    { key: "low", label: "Low", icon: "barsLow" },
+    { key: "medium", label: "Medium", icon: "barsMedium" },
+    { key: "high", label: "High", icon: "barsHigh" }
+];
 
 /**
- * Buttons of a running call.
+ * Buttons of a running call. The icons show the current state, the tooltips what a click does.
  *
  * @param {object} call - State of the call, see CallSession.
  * @param {object} session - The running CallSession.
@@ -14,50 +19,49 @@ const NOISE_LEVELS = { low: "Low", medium: "Medium", high: "High" };
 function CallControls({ call, session }) {
     return (
         <div className="call-controls_main">
-            <button
-                type="button"
-                className="call-controls_button"
-                aria-pressed={call.isMuted}
+            <IconButton
+                icon={call.isMuted ? "microphoneOff" : "microphone"}
+                label={call.isMuted ? "Unmute" : "Mute"}
+                className={`call-controls_button ${call.isMuted ? "call-controls_muted" : ""}`}
                 onClick={() => session.setMuted(!call.isMuted)}
-            >
-                {call.isMuted ? "Unmute" : "Mute"}
-            </button>
+            />
 
-            <button
-                type="button"
-                className="call-controls_button"
-                aria-pressed={Boolean(call.camera)}
+            <IconButton
+                icon={call.camera ? "camera" : "cameraOff"}
+                label={call.camera ? "Stop camera" : "Start camera"}
+                className={`call-controls_button ${call.camera ? "call-controls_active" : ""}`}
                 onClick={() => (call.camera ? session.stopCamera() : session.startCamera())}
-            >
-                {call.camera ? "Stop camera" : "Start camera"}
-            </button>
+            />
 
             {canShareScreen() && (
-                <button
-                    type="button"
-                    className="call-controls_button"
-                    aria-pressed={Boolean(call.screen)}
+                <IconButton
+                    icon={call.screen ? "screenOff" : "screen"}
+                    label={call.screen ? "Stop sharing" : "Share screen"}
+                    className={`call-controls_button ${call.screen ? "call-controls_active" : ""}`}
                     onClick={() => (call.screen ? session.stopScreen() : session.startScreen())}
-                >
-                    {call.screen ? "Stop sharing" : "Share screen"}
-                </button>
+                />
             )}
 
             <div className="call-controls_noise" role="group" aria-label="Noise suppression">
                 <small>Noise suppression</small>
-                {Object.entries(NOISE_LEVELS).map(([level, label]) => (
-                    <button
-                        type="button"
-                        key={level}
-                        aria-pressed={level === call.noiseLevel}
-                        onClick={() => session.setNoiseLevel(level)}
-                    >
-                        {label}
-                    </button>
+                {NOISE_LEVELS.map(({ key, label, icon }) => (
+                    <IconButton
+                        key={key}
+                        icon={icon}
+                        label={label}
+                        className={`call-controls_button ${key === call.noiseLevel ? "call-controls_active" : ""}`}
+                        aria-pressed={key === call.noiseLevel}
+                        onClick={() => session.setNoiseLevel(key)}
+                    />
                 ))}
             </div>
 
-            <button type="button" className="home_btn" onClick={() => session.leave()}>Leave</button>
+            <IconButton
+                icon="hangUp"
+                label="Leave"
+                className="call-controls_button call-controls_leave"
+                onClick={() => session.leave()}
+            />
         </div>
     );
 }

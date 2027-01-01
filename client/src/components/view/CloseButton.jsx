@@ -1,7 +1,9 @@
 import "./../../styles/components/view/closeButton.css";
 
+import Icon from "./Icon.jsx";
+
 /**
- * The "✕" button of the whole client, to close or remove something. Larger on small
+ * The "x" button of the whole client, to close or remove something. Larger on small
  * and touch screens.
  *
  * @param {string} label - What it does, for screen readers. Also name the thing if there are
@@ -18,7 +20,7 @@ function CloseButton({ label, title = label, onClick }) {
             aria-label={label}
             title={title}
         >
-            ✕
+            <Icon name="close" />
         </button>
     );
 }

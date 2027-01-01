@@ -3,6 +3,7 @@ import "./../../styles/components/message/messageForm.css";
 import { useRef, useState } from "react";
 
 import CloseButton from "../view/CloseButton.jsx";
+import Icon from "../view/Icon.jsx";
 import { sendMessage, uploadMedia } from "../../scripts/api.js";
 import { formatSize, inspectFile, MAX_FILES } from "../../scripts/files.js";
 import { socket } from "../../scripts/lib/socket.js";
@@ -173,7 +174,7 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                         className="message-form_file"
                         title="Pictures up to 50 MB, videos up to 10 minutes and 1 GB, other files up to 100 MB"
                     >
-                        +
+                        <Icon name="plus" />
                         <input
                             type="file"
                             multiple

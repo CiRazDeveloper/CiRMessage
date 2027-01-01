@@ -1,7 +1,6 @@
 import "./../../styles/components/input/showInput.css";
 
-import eyeOpen from "./../../assets/eyeOpen.svg";
-import eyeShut from "./../../assets/eyeShut.svg";
+import Icon from "./../view/Icon.jsx";
 
 /**
  * Eye button that shows or hides the content of a password field.
@@ -18,7 +17,7 @@ function ShowInput({ isVisible, onToggle }) {
             aria-label={isVisible ? "Hide password" : "Show password"}
             title={isVisible ? "Hide password" : "Show password"}
         >
-            {isVisible ? <img src={eyeShut}/> : <img src={eyeOpen}/>}
+            <Icon name={isVisible ? "eyeShut" : "eyeOpen"} />
         </button>
     );
 }

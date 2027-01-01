@@ -4,23 +4,9 @@
     position: relative;
 }
 
+/* On top of the camera, so it has to be brighter than the others */
 .volume-control_button {
-    background-color: transparent;
-
-    width: 32px;
-    height: 32px;
-    padding: 0;
-
-    border-width: 0;
-    border-radius: 5px;
-
-    font-size: 16px;
-    cursor: pointer;
-}
-
-.volume-control_button:hover,
-.volume-control_button[aria-expanded="true"] {
-    background-color: var(--color-background-hover);
+    color: var(--color-text);
 }
 
 .volume-control_panel {
@@ -55,11 +41,6 @@
 }
 
 @media (pointer: coarse) {
-    .volume-control_button {
-        width: 44px;
-        height: 44px;
-    }
-
     .volume-control_panel input {
         height: 44px;
     }

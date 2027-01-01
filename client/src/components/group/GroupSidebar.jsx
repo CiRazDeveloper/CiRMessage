@@ -7,6 +7,7 @@ import ChannelForm from "./ChannelForm.jsx";
 import GroupBanner from "./GroupBanner.jsx";
 import GroupSettings from "./GroupSettings.jsx";
 import Avatar from "../view/Avatar.jsx";
+import Icon from "../view/Icon.jsx";
 import MenuButton from "../view/MenuButton.jsx";
 import { deleteCategory, deleteChannel, moveCategory, moveChannel } from "../../scripts/api.js";
 import { hasRight } from "../../scripts/roles.js";
@@ -139,16 +140,14 @@ function GroupSidebar({ group, role, friends, voiceUsers, run }) {
                         // The browser would drag the address instead
                         draggable={false}
                     >
-                        <span>{channel.type === "voice" ? "🔊" : "#"} {channel.name}</span>
+                        <Icon name={channel.type === "voice" ? "volume" : "hash"} />
+                        <span>{channel.name}</span>
                         {channel.isPrivate && (
-                            <span
+                            <Icon
+                                name="lock"
+                                label="Private channel"
                                 className="group-sidebar_lock"
-                                role="img"
-                                aria-label="Private"
-                                title="Private channel"
-                            >
-                                🔒
-                            </span>
+                            />
                         )}
                     </NavLink>
 
@@ -216,7 +215,7 @@ function GroupSidebar({ group, role, friends, voiceUsers, run }) {
                     title="Group settings"
                 >
                     <span>{group.name}</span>
-                    <span aria-hidden="true">⚙</span>
+                    <Icon name="settings" />
                 </button>
             </h2>
 

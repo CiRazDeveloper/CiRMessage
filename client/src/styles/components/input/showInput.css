@@ -1,22 +1,22 @@
 /* ShowInput.jsx: eye button next to password fields */
 
-:root {
-    --img-width: calc(var(--element-height) - 25px);
-}
-
 #show-input_btn {
     background-color: var(--color-primary);
     border-color: var(--color-border);
-    
+    color: var(--color-text);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+
     height: inherit;
-    width: var(--button-width);
- 
+    width: var(--element-height);
+    padding: 0;
+
     border-width: 1px;
     border-radius: 5px;
+
+    font-size: 24px;
 }
-    
-#show-input_btn img {
-    width: calc(var(--img-width) + 10px);
-    height: var(--img-width);
-    object-fit: scale-down;
-}
+

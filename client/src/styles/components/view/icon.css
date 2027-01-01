@@ -1,0 +1,17 @@
+/* Icon.jsx: size and color come from the text around it */
+
+.icon_main {
+    flex-shrink: 0;
+
+    width: 1em;
+    height: 1em;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    /* On the same line as the text */
+    vertical-align: -0.125em;
+}

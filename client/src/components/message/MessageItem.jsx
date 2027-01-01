@@ -6,6 +6,7 @@ import { Link } from "react-router-dom";
 import Attachment from "./Attachment.jsx";
 import Avatar from "../view/Avatar.jsx";
 import DropdownMenu from "../view/DropdownMenu.jsx";
+import Icon from "../view/Icon.jsx";
 import { deleteMessage, editMessage } from "../../scripts/api.js";
 import { formatDay, formatDuration, formatTime, isOlderThan, isPast, isSameDay } from "../../scripts/date.js";
 
@@ -61,7 +62,7 @@ function InviteLink({ invite, isOwn }) {
 }
 
 /**
- * A single message. "Edit" and "Delete" are in a menu, which opens with the "⋯" button or,
+ * A single message. "Edit" and "Delete" are in a menu, which opens with the button with three dots or,
  * with a mouse, by a right click on the message.
  *
  * @param {object} message - Message from the API, with populated author.
@@ -106,7 +107,7 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
         }
     }
 
-    /** Open the menu below the "⋯" button, or close it. */
+    /** Open the menu below its button, or close it. */
     function handleMenuButton(event) {
         const { right, top, bottom } = event.currentTarget.getBoundingClientRect();
         setMenuPosition(menuPosition ? null : { x: right, y: bottom, flipY: top, alignRight: true });
@@ -160,7 +161,12 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                 {message.removedMedia && (
                     <p className="message-item_removed">{getRemovedText(message.removedMedia)}</p>
                 )}
-                {message.call && <p className="message-item_call">📞 {getCallText(message.call)}</p>}
+                {message.call && (
+                    <p className="message-item_call">
+                        <Icon name="phone" />
+                        {getCallText(message.call)}
+                    </p>
+                )}
                 {message.attachment && <Attachment attachment={message.attachment} />}
                 {message.invite && <InviteLink invite={message.invite} isOwn={isOwn} />}
 
@@ -179,7 +185,7 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                     aria-expanded={menuPosition !== null}
                     aria-label="Message actions"
                 >
-                    ⋯
+                    <Icon name="more" />
                 </button>
             )}
 

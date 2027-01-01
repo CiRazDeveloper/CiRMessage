@@ -1,6 +1,7 @@
 import "./../../styles/components/call/callTile.css";
 
 import Avatar from "../view/Avatar.jsx";
+import Icon from "../view/Icon.jsx";
 import VideoStream from "./VideoStream.jsx";
 import VolumeControl from "./VolumeControl.jsx";
 
@@ -37,7 +38,7 @@ function CallTile({ user, isOwn, isSpeaking, isMuted, camera, connection, volume
 
             <div className="call-tile_footer">
                 <span className="call-tile_name">
-                    {isMuted && <span role="img" aria-label="Microphone off" title="Microphone off">🔇 </span>}
+                    {isMuted && <Icon name="microphoneOff" label="Microphone off" className="call-tile_muted" />}
                     {name}
                 </span>
                 {CONNECTION_LABELS[connection] && <small>{CONNECTION_LABELS[connection]}</small>}

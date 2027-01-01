@@ -9,7 +9,6 @@
     display: flex;
     align-items: flex-end;
 
-    margin-top: 15px;
     gap: 10px;
 }
 
@@ -42,9 +41,5 @@
 @media (max-width: 900px) {
     .friend-panel_main {
         padding: 15px;
-    }
-
-    .friend-panel_form {
-        margin-top: 0;
     }
 }

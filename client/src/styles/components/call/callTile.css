@@ -77,3 +77,8 @@
 .call-tile_footer small {
     color: var(--color-text-muted);
 }
+
+.call-tile_muted {
+    color: var(--color-text-critical);
+    margin-right: 6px;
+}
