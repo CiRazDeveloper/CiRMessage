@@ -7,36 +7,45 @@ import ProfileEffect from "../view/ProfileEffect.jsx";
 import ShowGroup from "../group/ShowGroup.jsx";
 
 /**
- * Card of an item with a live preview, which plays again when the mouse moves onto the card.
- * The button is passed as children.
+ * Card of an item with a preview, which only plays while the mouse is above the card. On touch
+ * screens a tap does the same. The button is passed as children.
  *
  * @param {object} item - Item from the API.
  * @param {object} user - Own user, for the preview.
  * @param {object} [group] - Shows the effect around the icon of this group instead.
  */
 function ShopItem({ item, user, group, children }) {
-    // A new key creates the preview again, so it starts from the beginning
-    const [playCount, setPlayCount] = useState(0);
+    const [isPlaying, setIsPlaying] = useState(false);
     const isProfile = item.type === "profile";
 
     /** Avatar or group icon with the effect. */
     function renderPicture() {
         if (isProfile) return <Avatar user={{ ...user, avatarEffect: "" }} />;
-        if (!group) return <Avatar user={{ ...user, avatarEffect: item.key }} isAnimated />;
+        if (!group) return <Avatar user={{ ...user, avatarEffect: item.key }} isAnimated={isPlaying} />;
 
         // Only a preview, cannot be clicked
         return (
             <div inert>
-                <ShowGroup name={group.name} img={group.icon} effect={item.key} isAnimated />
+                <ShowGroup
+                    name={group.name}
+                    img={group.icon}
+                    effect={item.key}
+                    isAnimated={isPlaying}
+                />
             </div>
         );
     }
 
     return (
-        <article className="shop-item_main" onPointerEnter={() => setPlayCount(playCount + 1)}>
-            <div className="shop-item_preview" key={playCount}>
+        // Mouse events, because browsers also send them for a tap, until another card is tapped
+        <article
+            className="shop-item_main"
+            onMouseEnter={() => setIsPlaying(true)}
+            onMouseLeave={() => setIsPlaying(false)}
+        >
+            <div className="shop-item_preview">
                 {renderPicture()}
-                {isProfile && <ProfileEffect effect={item.key} />}
+                {isProfile && isPlaying && <ProfileEffect effect={item.key} />}
             </div>
 
             <h4>{item.name}</h4>

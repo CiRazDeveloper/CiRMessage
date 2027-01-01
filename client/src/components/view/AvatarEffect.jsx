@@ -25,16 +25,24 @@ function AvatarEffect({ effect, isAnimated = false }) {
     useEffect(() => {
         if (!isAnimated || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
+        const main = mainRef.current;
+        const { style } = main;
+
         const handleMove = ({ clientX, clientY }) => {
-            const { left, top, width, height } = mainRef.current.getBoundingClientRect();
-            const { style } = mainRef.current;
+            const { left, top, width, height } = main.getBoundingClientRect();
 
             style.setProperty("--effect-x", limit((clientX - left - width / 2) / REACH));
             style.setProperty("--effect-y", limit((clientY - top - height / 2) / REACH));
         };
 
         window.addEventListener("pointermove", handleMove);
-        return () => window.removeEventListener("pointermove", handleMove);
+
+        return () => {
+            window.removeEventListener("pointermove", handleMove);
+            // Turn back to the middle
+            style.removeProperty("--effect-x");
+            style.removeProperty("--effect-y");
+        };
     }, [isAnimated]);
 
     return (
