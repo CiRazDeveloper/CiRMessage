@@ -12,6 +12,7 @@ A group and direct messaging app with its own look. React client, Express + Sock
 - Online, away and offline status, chosen by the user or automatic
 - Pictures, videos and other files in direct messages and groups. In groups they are deleted after 7 days
 - Icon and banner (picture or video) for groups
+- Works on phones and tablets
 - Sent, delivered and read status with the read time in direct messages
 
 ## Setup
@@ -56,7 +57,7 @@ client/src/
   pages/         One component per page
   components/    group, friend, message, input, view (general elements)
   scripts/       API calls, data loading, storage, lib (axios, socket), security
-  styles/        Same structure as pages and components
+  styles/        Same structure as pages and components. Up to 900px the sidebars become panels
 server/src/
   route/         URLs, connected to controllers
   controller/    Request handling: auth, group, friend, message, media

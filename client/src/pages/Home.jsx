@@ -1,6 +1,6 @@
 import "../styles/pages/home.css";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import AddGroup from "../components/group/AddGroup.jsx";
@@ -31,6 +31,9 @@ import cirazImg from "./../assets/CiRaz-Image.PNG";
  *   /chat/:conversationId        direct messages
  *   /group/:groupId/:channelId   channel of a group
  *   /invite/:inviteCode          invite into a group
+ *
+ * On small screens only the view is visible. The group bar with the sidebar ("nav") and
+ * the member list ("members") are panels that open above it.
  */
 function Home() {
     const navigate = useNavigate();
@@ -40,6 +43,8 @@ function Home() {
     // null if the page was opened through the login bypass
     const [user] = useState(getUser);
     const [isAddingGroup, setIsAddingGroup] = useState(false);
+    // Small screens: open panel, "nav", "members" or null
+    const [openPanel, setOpenPanel] = useState(null);
 
     const showError = useCallback(
         (message) => showNotification(message, "error"),
@@ -60,6 +65,17 @@ function Home() {
     const role = group?.members.find((m) => m.user._id === user?._id)?.role;
     const channel = group?.channels.find((c) => c._id === channelId);
     const conversation = conversations.find((c) => c._id === conversationId);
+    const hasMembers = Boolean(group) && !isAddingGroup;
+
+    // Escape closes the panel
+    useEffect(() => {
+        if (!openPanel) return;
+
+        const handleKey = (event) => event.key === "Escape" && setOpenPanel(null);
+
+        window.addEventListener("keydown", handleKey);
+        return () => window.removeEventListener("keydown", handleKey);
+    }, [openPanel]);
 
     /**
      * Run an API call for a component and show the error message if it fails.
@@ -105,6 +121,22 @@ function Home() {
 
         removeUser();
         navigate("/login");
+    }
+
+    /** Close the "create group" view and, if a chat was chosen, the panel above it. */
+    function handleSidebarClick(event) {
+        setIsAddingGroup(false);
+        if (event.target.closest("a.home_link")) setOpenPanel(null);
+    }
+
+    /** Title of the top bar on small screens. */
+    function getTitle() {
+        if (isAddingGroup) return "Create a group";
+        if (inviteCode) return "Invite";
+        if (groupId) return channel ? `# ${channel.name}` : group?.name ?? "";
+        if (conversationId) return conversation?.user.displayName ?? "";
+
+        return "Friends";
     }
 
     /** Choose the content of the large area on the right. */
@@ -183,67 +215,96 @@ function Home() {
     }
 
     return (
-        <div className="home_main">
-            <Scrollbar className="home_group-scroll">
-                <div className="home_group">
-                    <ShowGroup
-                        name="Direct messages"
-                        img={cirazImg}
-                        isActive={!groupId && !isAddingGroup}
-                        onToggle={() => open("/home")}
-                    />
-
-                    {groups.map((g) => (
+        <div className={`home_main ${openPanel ? `home_open-${openPanel}` : ""}`}>
+            <div className="home_nav">
+                <Scrollbar className="home_group-scroll">
+                    <div className="home_group">
                         <ShowGroup
-                            key={g._id}
-                            name={g.name}
-                            img={g.icon}
-                            isActive={g._id === groupId && !isAddingGroup}
-                            onToggle={() => open(`/group/${g._id}`)}
+                            name="Direct messages"
+                            img={cirazImg}
+                            isActive={!groupId && !isAddingGroup}
+                            onToggle={() => open("/home")}
                         />
-                    ))}
 
-                    <ShowGroup
-                        name="Create group"
-                        symbol="+"
-                        isActive={isAddingGroup}
-                        onToggle={() => setIsAddingGroup(true)}
-                    />
-                </div>
-            </Scrollbar>
+                        {groups.map((g) => (
+                            <ShowGroup
+                                key={g._id}
+                                name={g.name}
+                                img={g.icon}
+                                isActive={g._id === groupId && !isAddingGroup}
+                                onToggle={() => open(`/group/${g._id}`)}
+                            />
+                        ))}
 
-            {/* Choosing something in the sidebar also closes the "create group" view */}
-            <div className="home_sidebar" onClick={() => setIsAddingGroup(false)}>
-                <Scrollbar className="home_sidebar-scroll">
-                    {group
-                        ? <GroupSidebar
-                            key={group._id}
-                            group={group}
-                            role={role}
-                            friends={friends.friends}
-                            run={run}
+                        <ShowGroup
+                            name="Create group"
+                            symbol="+"
+                            isActive={isAddingGroup}
+                            onToggle={() => {
+                                setIsAddingGroup(true);
+                                setOpenPanel(null);
+                            }}
                         />
-                        : <ConversationList conversations={conversations} getStatus={getStatus} />}
+                    </div>
                 </Scrollbar>
 
-                <div className="home_user">
-                    {user ? (
-                        <StatusMenu
-                            name={user.displayName}
-                            status={ownStatus}
-                            chosenStatus={chosenStatus}
-                            onChoose={(status) => run(() => updateStatus(status))}
-                        />
-                    ) : (
-                        <span>Not logged in</span>
-                    )}
-                    <button type="button" className="home_btn-text" onClick={handleLogout}>
-                        {user ? "Logout" : "Login"}
-                    </button>
+                {/* Choosing something in the sidebar also closes the "create group" view */}
+                <div className="home_sidebar" onClick={handleSidebarClick}>
+                    <Scrollbar className="home_sidebar-scroll">
+                        {group
+                            ? <GroupSidebar
+                                key={group._id}
+                                group={group}
+                                role={role}
+                                friends={friends.friends}
+                                run={run}
+                            />
+                            : <ConversationList conversations={conversations} getStatus={getStatus} />}
+                    </Scrollbar>
+
+                    <div className="home_user">
+                        {user ? (
+                            <StatusMenu
+                                name={user.displayName}
+                                status={ownStatus}
+                                chosenStatus={chosenStatus}
+                                onChoose={(status) => run(() => updateStatus(status))}
+                            />
+                        ) : (
+                            <span>Not logged in</span>
+                        )}
+                        <button type="button" className="home_btn-text" onClick={handleLogout}>
+                            {user ? "Logout" : "Login"}
+                        </button>
+                    </div>
                 </div>
             </div>
 
             <div className="home_view">
+                {/* Only visible on small screens */}
+                <header className="home_topbar">
+                    <button
+                        type="button"
+                        className="home_topbar-btn"
+                        onClick={() => setOpenPanel("nav")}
+                        aria-expanded={openPanel === "nav"}
+                        aria-label="Open groups and chats"
+                    >
+                        ☰
+                    </button>
+                    <h2>{getTitle()}</h2>
+                    {hasMembers && (
+                        <button
+                            type="button"
+                            className="home_topbar-btn"
+                            onClick={() => setOpenPanel("members")}
+                            aria-expanded={openPanel === "members"}
+                        >
+                            Members
+                        </button>
+                    )}
+                </header>
+
                 {!user && (
                     <p className="home_notice">
                         Preview without login: the login bypass is active, so no data is loaded.
@@ -253,10 +314,20 @@ function Home() {
                 <div className="home_content">{renderView()}</div>
             </div>
 
-            {group && !isAddingGroup && (
+            {hasMembers && (
                 <Scrollbar className="home_members-scroll">
                     <MemberList group={group} getStatus={getStatus} />
                 </Scrollbar>
+            )}
+
+            {/* Dark area next to an open panel */}
+            {openPanel && (
+                <button
+                    type="button"
+                    className="home_backdrop"
+                    onClick={() => setOpenPanel(null)}
+                    aria-label="Close panel"
+                />
             )}
         </div>
     );

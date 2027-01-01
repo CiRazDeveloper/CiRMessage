@@ -33,4 +33,11 @@
     border-color: var(--color-border);
 
     font-size: auto;
-}
+}
+
+/* iPhones zoom into the page if the text of an input is smaller */
+@media (pointer: coarse) {
+    .input-field_wrapper input {
+        font-size: 16px;
+    }
+}

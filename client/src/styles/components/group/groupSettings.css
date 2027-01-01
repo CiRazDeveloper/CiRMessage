@@ -174,9 +174,27 @@
     margin-top: 3px;
 }
 
-/* --- SMALL SCREENS: both panels become rows above the page --- */
+/* --- SMALL SCREENS: the window fills the screen, both panels become rows above the page --- */
 
 @media (max-width: 700px) {
+    .group-settings_overlay {
+        padding: 0;
+    }
+
+    .group-settings_main {
+        height: 100%;
+        border-width: 0;
+        border-radius: 0;
+    }
+
+    .group-settings_header {
+        padding: 8px 8px 8px 15px;
+    }
+
+    .group-settings_content {
+        padding: 15px;
+    }
+
     .group-settings_body {
         flex-direction: column;
     }

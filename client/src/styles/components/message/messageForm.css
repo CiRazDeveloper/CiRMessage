@@ -101,3 +101,18 @@
     width: 100%;
     height: 6px;
 }
+
+@media (max-width: 900px) {
+    .message-form_main {
+        padding: 0 10px 10px;
+    }
+
+    .message-form_row {
+        gap: 6px;
+    }
+
+    /* One file per line */
+    .message-form_files li {
+        width: 100%;
+    }
+}

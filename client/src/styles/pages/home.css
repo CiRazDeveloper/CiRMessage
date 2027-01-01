@@ -9,7 +9,8 @@
     flex-direction: row;
 
     width: 100%;
-    height: 100vh;
+    height: 100vh; /* old browsers */
+    height: 100dvh; /* without the address bar of phones */
 
     gap: 3px;
 
@@ -30,6 +31,16 @@
 }
 
 /* --- COLUMNS --- */
+
+/* Group bar and sidebar. Only a real element on small screens */
+.home_nav {
+    display: contents;
+}
+
+.home_topbar,
+.home_backdrop {
+    display: none;
+}
 
 .home_group-scroll,
 .home_sidebar,
@@ -235,12 +246,147 @@ a.home_btn {
 
 /* --- SMALL SCREENS --- */
 
+/* The view uses the whole screen, the other columns are panels that slide in above it */
 @media (max-width: 900px) {
-    .home_sidebar {
-        flex-basis: 180px;
+    .home_main {
+        position: relative;
+        overflow: hidden;
     }
 
+    .home_view,
+    .home_group-scroll,
+    .home_sidebar,
     .home_members-scroll {
+        border-radius: 0;
+    }
+
+    /* .home_main is needed to be stronger than the position in scrollbar.css */
+    .home_main .home_nav,
+    .home_main .home_members-scroll {
+        background-color: var(--color-background);
+
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 20;
+
+        /* Hidden panels cannot be reached with the keyboard */
+        visibility: hidden;
+        transition: transform 0.2s, visibility 0.2s;
+    }
+
+    .home_nav {
+        left: 0;
+
+        display: flex;
+        gap: 3px;
+
+        width: min(340px, calc(100% - 50px));
+        transform: translateX(-100%);
+    }
+
+    .home_sidebar {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .home_main .home_members-scroll {
+        background-color: var(--color-background-panel);
+
+        right: 0;
+
+        width: min(280px, calc(100% - 50px));
+        transform: translateX(100%);
+    }
+
+    /* No transform while open, otherwise the group settings would be stuck inside the panel */
+    .home_main.home_open-nav .home_nav,
+    .home_main.home_open-members .home_members-scroll {
+        visibility: visible;
+        transform: none;
+    }
+
+    .home_backdrop {
+        background-color: rgba(0, 0, 0, 0.6);
+
+        position: absolute;
+        inset: 0;
+        z-index: 15;
+
+        display: block;
+        width: 100%;
+        padding: 0;
+        border-width: 0;
+    }
+
+    .home_topbar {
+        display: flex;
+        align-items: center;
+        flex-shrink: 0;
+
+        height: 52px;
+        padding: 0 4px;
+        gap: 4px;
+
+        border-bottom: 1px solid var(--color-background-hover);
+    }
+
+    .home_topbar h2 {
+        flex: 1;
+        min-width: 0;
+
+        font-size: 18px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .home_topbar-btn {
+        background-color: transparent;
+        color: var(--color-text);
+
+        min-width: 44px;
+        height: 44px;
+        padding: 0 10px;
+
+        border-width: 0;
+        border-radius: 5px;
+
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .home_topbar-btn:first-child {
+        font-size: 22px;
+    }
+
+    /* The top bar already shows these titles */
+    .message-view_main > h2,
+    .friend-panel_main > h2,
+    .add-group_main h2 {
         display: none;
+    }
+}
+
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    .home_main .home_nav,
+    .home_main .home_members-scroll {
+        transition: none;
+    }
+}
+
+/* Touch screens: large enough for a finger */
+@media (pointer: coarse) {
+    .home_btn {
+        min-height: 44px;
+    }
+
+    .home_btn-text {
+        min-width: 44px;
+        min-height: 44px;
+    }
+
+    .home_link {
+        min-height: 44px;
     }
 }

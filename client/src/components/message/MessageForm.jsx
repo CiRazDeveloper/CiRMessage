@@ -116,8 +116,13 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
         setIsSending(false);
     }
 
-    /** Enter sends, Shift+Enter adds a line. Ignores Enter of input methods (e.g. Japanese). */
+    /**
+     * Enter sends, Shift+Enter adds a line. Ignores Enter of input methods (e.g. Japanese).
+     * Keyboards of phones have no Shift+Enter, so there Enter adds a line.
+     */
     function handleKeyDown(event) {
+        if (window.matchMedia("(pointer: coarse)").matches) return;
+
         if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
             handleSend(event);
         }

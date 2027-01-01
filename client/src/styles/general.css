@@ -31,4 +31,7 @@ html, body, #root {
     margin: 0;
     height: 100%;
     overflow: hidden;
+
+    /* Phones would reload the page when pulling down at the top of a chat */
+    overscroll-behavior: none;
 }

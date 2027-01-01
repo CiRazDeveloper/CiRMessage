@@ -60,7 +60,10 @@ function InviteLink({ invite, isOwn }) {
 function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
     // null = not editing, otherwise the text in the edit field
     const [draft, setDraft] = useState(null);
+    // Touch screens: whether the actions are visible. With a mouse they appear on hover
+    const [isMenuOpen, setIsMenuOpen] = useState(false);
     const author = message.author ?? DELETED_USER;
+    const canEdit = isOwn && !message.invite && !message.attachment;
 
     /** Save the edited text. Stays in edit mode if the server rejects it. */
     async function handleSave(event) {
@@ -120,19 +123,38 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                 )}
             </div>
 
-            {draft === null && !message.removedMedia && (
-                <div className="message-item_actions">
-                    {isOwn && !message.invite && !message.attachment && (
-                        <button type="button" className="home_btn-text" onClick={() => setDraft(message.content)}>
-                            Edit
-                        </button>
-                    )}
-                    {canDelete && (
-                        <button type="button" className="home_btn-text" onClick={handleDelete}>
-                            Delete
-                        </button>
-                    )}
-                </div>
+            {draft === null && !message.removedMedia && (canEdit || canDelete) && (
+                <>
+                    <button
+                        type="button"
+                        className="home_btn-text message-item_menu"
+                        onClick={() => setIsMenuOpen(!isMenuOpen)}
+                        aria-expanded={isMenuOpen}
+                        aria-label="Message actions"
+                    >
+                        ⋯
+                    </button>
+
+                    <div className={`message-item_actions ${isMenuOpen ? "message-item_actions-open" : ""}`}>
+                        {canEdit && (
+                            <button
+                                type="button"
+                                className="home_btn-text"
+                                onClick={() => {
+                                    setDraft(message.content);
+                                    setIsMenuOpen(false);
+                                }}
+                            >
+                                Edit
+                            </button>
+                        )}
+                        {canDelete && (
+                            <button type="button" className="home_btn-text" onClick={handleDelete}>
+                                Delete
+                            </button>
+                        )}
+                    </div>
+                </>
             )}
         </div>
     );

@@ -65,6 +65,11 @@
     font-size: 12px;
 }
 
+/* Opens the actions, only needed on touch screens */
+.message-item_menu {
+    display: none;
+}
+
 /* Only visible on hover or keyboard focus */
 .message-item_actions {
     opacity: 0;
@@ -75,9 +80,32 @@
     opacity: 1;
 }
 
-/* Touch screens have no hover */
+/* Touch screens have no hover: a button opens the actions in a line below the message */
 @media (hover: none) {
+    .message-item_main {
+        flex-wrap: wrap;
+    }
+
+    .message-item_menu {
+        display: block;
+        flex-shrink: 0;
+        align-self: flex-start;
+        margin: -8px -4px -8px 0;
+        font-size: 20px;
+    }
+
     .message-item_actions {
+        display: none;
+    }
+
+    .message-item_actions-open {
         opacity: 1;
+
+        display: flex;
+        flex-basis: 100%;
+        gap: 15px;
+
+        /* Below the text, next to the avatar */
+        padding-left: 48px;
     }
 }

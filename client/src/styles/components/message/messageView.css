@@ -60,3 +60,9 @@
     font-size: 13px;
     overflow: hidden;
 }
+
+@media (max-width: 900px) {
+    .message-view_list {
+        padding: 5px 5px 0;
+    }
+}

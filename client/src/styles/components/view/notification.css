@@ -55,3 +55,10 @@
 .notification_error {
     border-left-color: var(--color-primary);
 }
+
+/* Below the top bar, so its buttons can still be used */
+@media (max-width: 900px) {
+    .notification_list {
+        top: 60px;
+    }
+}

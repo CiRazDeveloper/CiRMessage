@@ -38,3 +38,13 @@
 .friend-panel_name small {
     color: var(--color-text-muted);
 }
+
+@media (max-width: 900px) {
+    .friend-panel_main {
+        padding: 15px;
+    }
+
+    .friend-panel_form {
+        margin-top: 0;
+    }
+}

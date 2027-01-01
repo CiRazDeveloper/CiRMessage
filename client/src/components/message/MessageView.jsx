@@ -154,6 +154,18 @@ function MessageView({ type, targetId, title, userId, getStatus, canModerate, ca
         }
     }, [newestMessage, userId]);
 
+    // Stay at the end if the chat gets smaller, e.g. by the keyboard of a phone or rotating it.
+    // This runs before the observer above notices that the end moved away
+    useEffect(() => {
+        const observer = new ResizeObserver(() => {
+            // The element is already gone if the chat is being closed
+            if (isAtEnd.current) endRef.current?.scrollIntoView({ block: "end" });
+        });
+
+        observer.observe(listRef.current.closest(".scrollbar-viewport"));
+        return () => observer.disconnect();
+    }, []);
+
     // Report direct messages as read once they are on the screen of a focused window
     useEffect(() => {
         if (!messages.some((m) => isUnread(m, userId))) return;

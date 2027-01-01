@@ -81,9 +81,3 @@
 .status-menu_option[aria-pressed="true"] {
     border-left-color: var(--color-primary);
 }
-
-@media (max-width: 900px) {
-    .status-menu_list {
-        width: 150px;
-    }
-}

@@ -9,7 +9,8 @@
     flex-direction: column;
 
     width: 100%;
-    min-height: 100vh;
+    min-height: 100vh; /* old browsers */
+    min-height: 100dvh; /* without the address bar of phones */
 
     justify-content: center;
     align-items: center;
@@ -67,4 +68,11 @@
 
 #login_text-link #login_link-register {
     color: var(--color-primary);
+}
+
+@media (max-width: 900px) {
+    .login_form {
+        width: min(420px, 100% - 40px);
+        padding: 20px 0;
+    }
 }
