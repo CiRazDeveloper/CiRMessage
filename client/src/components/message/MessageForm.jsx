@@ -39,6 +39,7 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
     // The form covers the whole screen, for long texts
     const [isExpanded, setIsExpanded] = useState(false);
     const formRef = useRef(null);
+    const textRef = useRef(null);
     const closeGifPicker = useCallback(() => setIsGifPickerOpen(false), []);
 
     // Whether there is something to send
@@ -179,6 +180,15 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
         }
     }
 
+    /** Switch between the small and the large form. */
+    function toggleExpanded() {
+        // Without the focus, phones and tablets hide their keyboard. With a real keyboard the
+        // user can continue typing
+        if (isExpanded && window.matchMedia("(pointer: coarse)").matches) textRef.current.blur();
+
+        setIsExpanded(!isExpanded);
+    }
+
     /** Pasting a picture, e.g. a screenshot, adds it as file. */
     function handlePaste(event) {
         const pasted = [...event.clipboardData.files];
@@ -263,6 +273,7 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                 <div className="message-form_text">
                     <textarea
                         className="home_input"
+                        ref={textRef}
                         aria-label="Message"
                         placeholder="Write a message"
                         rows={2}
@@ -277,9 +288,9 @@ function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
                         label={isExpanded ? "Make the text field small" : "Make the text field large"}
                         className="message-form_expand"
                         aria-expanded={isExpanded}
-                        // The text field keeps the focus, so the keyboard stays as it is
+                        // The text field keeps the focus, toggleExpanded() decides about the keyboard
                         onMouseDown={(e) => e.preventDefault()}
-                        onClick={() => setIsExpanded(!isExpanded)}
+                        onClick={toggleExpanded}
                     />
                 </div>
                 <button
