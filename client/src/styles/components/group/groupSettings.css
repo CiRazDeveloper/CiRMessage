@@ -134,12 +134,6 @@
     overflow-wrap: anywhere;
 }
 
-/* Takes the remaining space next to the duration and the button */
-.group-settings_friend {
-    flex: 1;
-    min-width: 0;
-}
-
 .group-settings_select {
     background-color: var(--color-background-input);
     color: var(--color-text);

@@ -53,7 +53,9 @@ function GroupInvite({ code, run, onJoined }) {
             <p className="home_hint">
                 {invite.memberCount} {invite.memberCount === 1 ? "member" : "members"}
                 {!invite.isMember &&
-                    ` · valid until ${formatDay(invite.expiresAt)}, ${formatTime(invite.expiresAt)}`}
+                    (invite.expiresAt
+                        ? ` · valid until ${formatDay(invite.expiresAt)}, ${formatTime(invite.expiresAt)}`
+                        : " · valid until you use it")}
             </p>
             {!invite.isMember && (
                 <p className="home_hint">

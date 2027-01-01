@@ -2,7 +2,7 @@ import mongoose from "mongoose";
 
 /**
  * An invite into a group for one specific user. Sent as a direct message
- * (mod_message.invite) and can be used once, until it expires.
+ * (mod_message.invite). Works until it expires, or only once if it has no time limit.
  */
 const inviteSchema = new mongoose.Schema(
 {
@@ -37,16 +37,17 @@ const inviteSchema = new mongoose.Schema(
         type: Date,
         default: null
     },
+    // null = no time limit, valid until it is used
     expiresAt:{
         type: Date,
-        required: true
+        default: null
     }
 },
 {
     timestamps: true
 });
 
-// MongoDB deletes expired invites on its own. This can take a minute, so
+// MongoDB deletes expired invites on its own, but never those without a date. This can take a minute, so
 // expiresAt is still checked when an invite is used.
 inviteSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 inviteSchema.index({ group: 1, recipient: 1 });

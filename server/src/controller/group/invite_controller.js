@@ -14,8 +14,12 @@ import { STATUS_CODES } from "../../utility/status_codes.js";
 
 const { ERROR, INFO } = STATUS_CODES;
 
-/** Allowed durations in hours: 1 hour, 1 day, 7 days, 30 days. Same list as in GroupSettings.jsx. */
-const DURATIONS = [1, 24, 168, 720];
+/**
+ * Allowed durations in hours: no time limit, 1 hour, 1 day, 7 days, 30 days. Same list as in
+ * the client's SendInvite.jsx. Without a time limit an invite works only once, all others
+ * work until the time is up.
+ */
+const DURATIONS = [0, 1, 24, 168, 720];
 
 const INVALID_INVITE = "This invite is not valid anymore";
 
@@ -65,8 +69,7 @@ export const sendInvite = handle("sendInvite", async (req, res) => {
     await mod_invite.deleteMany({
         group: group._id,
         sender: req.user._id,
-        recipient: userId,
-        usedAt: null
+        recipient: userId
     });
 
     const invite = await mod_invite.create({
@@ -76,7 +79,7 @@ export const sendInvite = handle("sendInvite", async (req, res) => {
         sender: req.user._id,
         recipient: userId,
         showHistory,
-        expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000)
+        expiresAt: hours === 0 ? null : new Date(Date.now() + hours * 60 * 60 * 1000)
     });
 
     const conversation = await findOrCreateConversation(req.user._id, userId);
@@ -94,7 +97,8 @@ export const sendInvite = handle("sendInvite", async (req, res) => {
 
 /**
  * GET /api/groups/invites/:code - what the invite page shows.
- * Answers { groupId, groupName, memberCount, expiresAt, showHistory, isMember }.
+ * Answers { groupId, groupName, memberCount, expiresAt, showHistory, isMember }. expiresAt is
+ * null without a time limit.
  */
 export const getInvite = handle("getInvite", async (req, res) => {
     const invite = await mod_invite.findOne({
@@ -103,9 +107,13 @@ export const getInvite = handle("getInvite", async (req, res) => {
     });
     const group = invite && await mod_group.findById(invite.group);
     const isMember = Boolean(group && getRole(group, req.user._id));
+    // With a time limit only the time counts, otherwise the invite works once
+    const isOver = Boolean(
+        invite && (invite.expiresAt ? invite.expiresAt <= new Date() : invite.usedAt)
+    );
 
     // Members may still open their old link, it leads them to the group
-    if (!group || (!isMember && (invite.usedAt || invite.expiresAt <= new Date()))) {
+    if (!group || (!isMember && isOver)) {
         return sendError(res, ERROR.WEB_NOT_FOUND, INVALID_INVITE);
     }
 
@@ -123,13 +131,13 @@ export const getInvite = handle("getInvite", async (req, res) => {
 export const acceptInvite = handle("acceptInvite", async (req, res) => {
     const now = new Date();
 
-    // Check and mark as used in one step, so an invite can never be used twice
+    // Check and mark as used in one step, so an invite without a time limit can never be
+    // used twice. The others also work if they were used before.
     const invite = await mod_invite.findOneAndUpdate(
         {
             code: req.params.code,
             recipient: req.user._id,
-            usedAt: null,
-            expiresAt: { $gt: now }
+            $or: [{ expiresAt: null, usedAt: null }, { expiresAt: { $gt: now } }]
         },
         { $set: { usedAt: now } }
     );

@@ -32,18 +32,22 @@ const getRemovedText = ({ reason, username }) =>
 
 /** Link of an invite message and how long it is valid. Only the recipient can use it. */
 function InviteLink({ invite, isOwn }) {
-    const isExpired = isPast(invite.expiresAt);
+    // Invites without a time limit have no date
+    const isExpired = invite.expiresAt !== null && isPast(invite.expiresAt);
+
+    const getValidity = () => {
+        if (isExpired) return "Expired";
+        if (!invite.expiresAt) return "Valid until it is used";
+
+        return `Valid until ${formatDay(invite.expiresAt)}, ${formatTime(invite.expiresAt)}`;
+    };
 
     return (
         <div className="message-item_invite">
             {!isOwn && !isExpired && (
                 <Link className="home_btn" to={`/invite/${invite.code}`}>View invite</Link>
             )}
-            <small>
-                {isExpired
-                    ? "Expired"
-                    : `Valid until ${formatDay(invite.expiresAt)}, ${formatTime(invite.expiresAt)}`}
-            </small>
+            <small>{getValidity()}</small>
         </div>
     );
 }

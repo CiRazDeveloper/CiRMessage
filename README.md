@@ -81,9 +81,9 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `PATCH /auth/status` `{ status }` | Choose `online`, `away` or `offline` | user |
 | `GET /groups` | Own groups with channels and members | user |
 | `POST /groups` `{ name, icon }` | Create a group. `icon` is optional, the name has to be free | user |
-| `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
+| `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168, 720 or 0. With 0 the invite has no time limit but works once, all others work until the time is up. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
 | `GET /groups/invites/:code` | Group behind an invite | recipient |
-| `POST /groups/invites/:code/join` | Use an invite, works once | recipient |
+| `POST /groups/invites/:code/join` | Use an invite | recipient |
 | `PATCH /groups/:groupId` `{ name, icon }` | Change name and icon. `icon` is a small image as data URL or empty, without it the icon stays | right `editGroup` |
 | `PUT /groups/:groupId/banner?name=&type=&width=&height=` | Set the banner. The body is the file as `application/octet-stream` | right `editGroup` |
 | `DELETE /groups/:groupId/banner` | Remove the banner | right `editGroup` |

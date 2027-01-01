@@ -1,0 +1,59 @@
+/* SendInvite.jsx: options and the list of friends to choose from */
+
+.send-invite_list {
+    display: flex;
+    flex-direction: column;
+
+    margin-top: 12px;
+    gap: 6px;
+}
+
+/* The whole row is a button. The avatar and the name are inside */
+.send-invite_friend {
+    background-color: var(--color-background-input);
+    color: var(--color-text);
+
+    display: flex;
+    align-items: center;
+
+    width: 100%;
+    min-height: 52px;
+    padding: 8px 12px;
+    gap: 10px;
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 5px;
+
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.send-invite_friend:hover {
+    border-color: var(--color-text-muted);
+}
+
+/* Checked */
+.send-invite_friend[aria-pressed="true"] {
+    background-color: var(--color-selected);
+    border-color: var(--color-online);
+}
+
+.send-invite_friend:disabled {
+    opacity: 0.6;
+    cursor: default;
+}
+
+.send-invite_friend small {
+    color: var(--color-text-muted);
+}
+
+.send-invite_friend[aria-pressed="true"] small {
+    color: var(--color-text);
+}
+
+/* Reserved space, so the text does not move when the check mark appears */
+.send-invite_check {
+    width: 16px;
+    font-weight: bold;
+}

@@ -174,7 +174,7 @@ export const deleteMessage = handle("deleteMessage", async (req, res) => {
 
     // Deleting an invite message also withdraws the invite
     if (message.invite) {
-        await mod_invite.deleteOne({ code: message.invite.code, usedAt: null });
+        await mod_invite.deleteOne({ code: message.invite.code });
     }
 
     getIO().to(target.rooms).emit("message:delete", {

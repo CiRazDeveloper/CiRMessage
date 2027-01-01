@@ -45,10 +45,9 @@ export const updateMemberRole = handle("updateMemberRole", async (req, res) => {
 
 /** Clean up after someone was kicked or banned and tell everyone about it. */
 async function finishRemoval(groupId, userId) {
-    // Open invites from or to this user must not work anymore
+    // Invites from or to this user must not work anymore, even if they were used before
     await mod_invite.deleteMany({
         group: groupId,
-        usedAt: null,
         $or: [{ sender: userId }, { recipient: userId }]
     });
 
