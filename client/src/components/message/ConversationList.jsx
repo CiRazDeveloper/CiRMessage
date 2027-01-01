@@ -8,7 +8,7 @@ import Avatar from "../view/Avatar.jsx";
  * Sidebar outside of groups: link to the friends view and all direct chats.
  *
  * @param {object[]} conversations - List of { _id, user } from the API.
- * @param {Function} getStatus - Receives a user id, returns the status (see usePresence.js).
+ * @param {Function} getStatus - Receives a user id, returns the status (see use_presence.js).
  */
 function ConversationList({ conversations, getStatus }) {
     return (

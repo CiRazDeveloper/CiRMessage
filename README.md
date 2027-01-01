@@ -166,7 +166,7 @@ The owner cannot be kicked or banned. Roles that can kick or ban are protected f
 | Away | Away, offline if no tab is open |
 | Offline | Offline |
 
-The choice is saved with the account. The logic is in `server/src/lib/sockets/presence.js`, the time in `client/src/scripts/usePresence.js`.
+The choice is saved with the account. The logic is in `server/src/lib/sockets/presence.js`, the time in `client/src/scripts/use_presence.js`.
 
 ## Socket events
 

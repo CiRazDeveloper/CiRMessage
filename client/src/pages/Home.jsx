@@ -19,8 +19,8 @@ import { getErrorMessage, logout, openConversation, updateStatus } from "../scri
 import { useNotification } from "../scripts/notification_context.js";
 import { hasRight } from "../scripts/roles.js";
 import { getUser, removeUser } from "../scripts/storage.js";
-import { useHomeData } from "../scripts/useHomeData.js";
-import { usePresence } from "../scripts/usePresence.js";
+import { useHomeData } from "../scripts/use_home_data.js";
+import { usePresence } from "../scripts/use_presence.js";
 
 /**
  * Main page: group bar, sidebar and view, from left to right.

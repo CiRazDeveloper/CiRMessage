@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { axiosInstance } from "./../scripts/lib/axios.js";
 import { saveUser } from "./../scripts/storage.js";
-import { AUTH_BYPASS } from "./../scripts/security/authCheck.js";
+import { AUTH_BYPASS } from "./../scripts/security/auth_check.js";
 
 import { getErrorMessage } from "../scripts/api.js";
 import { useNotification } from "../scripts/notification_context.js";

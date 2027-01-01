@@ -8,7 +8,7 @@ import { getRoleName } from "../../scripts/roles.js";
  * Roles are changed in GroupSettings.jsx.
  *
  * @param {object} group - The open group.
- * @param {Function} getStatus - Receives a user id, returns the status (see usePresence.js).
+ * @param {Function} getStatus - Receives a user id, returns the status (see use_presence.js).
  */
 function MemberList({ group, getStatus }) {
     return (

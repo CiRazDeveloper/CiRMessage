@@ -24,7 +24,7 @@ function FriendRow({ user, status, children }) {
  * Start view: add friends, answer requests and open chats.
  *
  * @param {object} friends - { friends, incoming } from the API.
- * @param {Function} getStatus - Receives a user id, returns the status (see usePresence.js).
+ * @param {Function} getStatus - Receives a user id, returns the status (see use_presence.js).
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  * @param {Function} onOpenChat - Receives the user id of the friend to chat with.
  */

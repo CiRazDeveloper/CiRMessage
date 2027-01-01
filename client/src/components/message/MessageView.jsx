@@ -31,7 +31,7 @@ const addMessage = (list, message) =>
  * @param {string} targetId - Id of the channel/conversation.
  * @param {string} title - Shown above the messages.
  * @param {string} userId - Id of the logged in user.
- * @param {Function} getStatus - Receives a user id, returns the status (see usePresence.js).
+ * @param {Function} getStatus - Receives a user id, returns the status (see use_presence.js).
  * @param {boolean} canModerate - Whether the user may delete messages of others.
  * @param {boolean} canSendFiles - Whether the user may send pictures, videos and files.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
