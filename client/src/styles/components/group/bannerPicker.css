@@ -1,0 +1,26 @@
+/* BannerPicker.jsx: preview and buttons for the banner of a group */
+
+.banner-picker_main {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    margin-top: 30px;
+}
+
+.banner-picker_row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.banner-picker_row progress {
+    accent-color: var(--color-primary);
+    flex: 1;
+    max-width: 240px;
+}
+
+.banner-picker_main small {
+    color: var(--color-text-muted);
+}

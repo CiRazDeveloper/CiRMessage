@@ -1,6 +1,6 @@
 # CiRMessage
 
-A group and direct messaging app with its own look. React client, Express + Socket.IO server, MongoDB database.
+A group and direct messaging app with its own look. React client, Express + Socket.IO server, MongoDB database, MinIO for files.
 
 ## Features
 
@@ -9,11 +9,13 @@ A group and direct messaging app with its own look. React client, Express + Sock
 - Kick, ban and unban members
 - Direct messages between friends, friend requests
 - Live messages with edit, delete, online and typing status
+- Pictures, videos and other files in direct messages and groups. In groups they are deleted after 7 days
+- Icon and banner (picture or video) for groups
 - Sent, delivered and read status with the read time in direct messages
 
 ## Setup
 
-Requires Node.js and a MongoDB database with a user.
+Requires Node.js, a MongoDB database with a user and a MinIO server with an access key.
 
 1. `npm run install:all`
 2. Create `server/.env` and `client/.env` (see below). Git ignores both.
@@ -28,6 +30,10 @@ Requires Node.js and a MongoDB database with a user.
 | `VITE_URL` | Address of the client, e.g. `http://localhost:5173`. Other websites are blocked. |
 | `VITE_SERVER_URL` | Public address of the server, e.g. `http://localhost:2205`. |
 | `MONGO_USER`, `MONGO_PASSWORD`, `MONGO_HOST`, `MONGO_PORT`, `MONGO_DB` | Database connection. The user has to be created in `MONGO_DB`. |
+| `MINIO_ENDPOINT`, `MINIO_PORT_BACKUP` | Address of the S3 API of MinIO, e.g. `127.0.0.1` and `9000`. All files go through this port. HTTPS is used if the endpoint starts with `https://` or the port is 443. |
+| `MINIO_PORT` | Port of the MinIO web console, e.g. `9001`. Only for your browser, the server does not use it. |
+| `MINIO_ACCESS_KEY`, `MINIO_SECRET_KEY` | Access key of MinIO. |
+| `MINIO_BUCKET` | Bucket for all files. Created automatically if the access key is allowed to. |
 | `JWT_SECRET` | Long random text that signs the login tokens. |
 | `SEC_KEY` | 64 hex characters, encrypts the secrets. Existing secrets are lost if it changes. |
 | `PASS_SALT_LENGTH`, `PASS_KEY_LENGTH` | Sizes for the password hash in bytes, e.g. `16` and `64`. |
@@ -52,10 +58,10 @@ client/src/
   styles/        Same structure as pages and components
 server/src/
   route/         URLs, connected to controllers
-  controller/    Request handling: auth, group, friend, message
+  controller/    Request handling: auth, group, friend, message, media
   middleware/    Login and id checks
   model/         MongoDB models
-  lib/           Database, Socket.IO, JWT, CORS
+  lib/           Database, file storage, background jobs, Socket.IO, JWT, CORS
     sockets/     One file per socket topic, combined in lib/socket.js
   utility/       Permissions, hashing, encryption, responses
 ```
@@ -71,11 +77,14 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/resetPassword` | Account | everyone |
 | `GET /auth/check` | Logged in user | user |
 | `GET /groups` | Own groups with channels and members | user |
-| `POST /groups` `{ name, icon }` | Create a group. `icon` is optional | user |
+| `POST /groups` `{ name, icon }` | Create a group. `icon` is optional, the name has to be free | user |
 | `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
 | `GET /groups/invites/:code` | Group behind an invite | recipient |
 | `POST /groups/invites/:code/join` | Use an invite, works once | recipient |
-| `PATCH /groups/:groupId` `{ name, icon }` | Change name and icon. `icon` is a small image as data URL or empty | right `editGroup` |
+| `PATCH /groups/:groupId` `{ name, icon }` | Change name and icon. `icon` is a small image as data URL or empty, without it the icon stays | right `editGroup` |
+| `PUT /groups/:groupId/banner?name=&type=&width=&height=` | Set the banner. The body is the file as `application/octet-stream` | right `editGroup` |
+| `DELETE /groups/:groupId/banner` | Remove the banner | right `editGroup` |
+| `GET /groups/:groupId/media/:fileId` | Icon or banner | members |
 | `POST /groups/:groupId/leave` | Leave a group | everyone except the owner |
 | `DELETE /groups/:groupId` | Delete a group | owner |
 | `POST /groups/:groupId/channels` `{ name }` | Create a channel | right `createChannels` |
@@ -95,21 +104,54 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /messages/conversations` `{ userId }` | Open a direct chat | friends |
 | `GET /messages/:type/:targetId?before=` | 50 messages, older than `before`. Limited to the time since joining if the invite said so | participants |
 | `POST /messages/:type/:targetId` `{ content }` | Send a message | participants |
+| `POST /media/:type/:targetId?name=&type=&width=&height=` | Send a file. The body is the file as `application/octet-stream` | participants, right `sendFiles` in channels |
+| `GET /media/:fileId` | Open a file, supports ranges. `?download=1` saves it | participants |
 | `PATCH /messages/:messageId` `{ content }` | Edit a message | author |
-| `DELETE /messages/:messageId` | Delete a message | author, or right `deleteMessages` in channels |
+| `DELETE /messages/:messageId` | Delete a message. In channels, messages with a file stay and say who deleted it | author, or right `deleteMessages` in channels |
 
 `:type` is `channel` or `conversation`.
 
+## Files
+
+Files are stored in MinIO. MongoDB only knows their path, so a backup needs both. The bucket stays private: the server loads every file itself and checks who may open it, so MinIO does not have to be reachable from the internet. Without MinIO everything except files still works.
+
+| Path in the bucket | Content |
+| --- | --- |
+| `<username>/friends/<friend>/media/<kind>/` | Sent in a direct chat. Stays until the message is deleted |
+| `<username>/groups/<group>/media/<kind>/` | Sent in a group. Deleted after 7 days |
+| `<group>/media/<kind>/` | Icon and banner of a group |
+
+`<kind>` is `pics`, `vids` or `files`. File names start with a unique id. Characters like `/` become `-`. Because of the folders, a group name can only be used once, no matter if upper or lower case. After renaming a group, its icon and banner move to the new folder. Files that were already sent stay in the old one until they expire.
+
+If a file in a group is deleted, its message stays and shows `<media automatically deleted>` or `<media deleted by @username>`. The server looks for expired files every minute (`server/src/utility/media_expiry.js`).
+
+| Kind | Formats | Limit |
+| --- | --- | --- |
+| Picture | JPEG, PNG, WebP, GIF | 50 MB |
+| Video | MP4, WebM, MOV | 10 minutes and 1 GB |
+| Other files | all, download only | 100 MB |
+| Banner | like picture and video | 50 MB, videos 100 MB |
+
+The video duration is only checked by the client, the sizes also by the server. The limits are in `server/src/utility/media_types.js` and `client/src/scripts/files.js`.
+
+A reverse proxy needs to allow large uploads. For nginx:
+
+```
+client_max_body_size 1100m;
+proxy_request_buffering off;
+proxy_read_timeout 2h;
+```
+
 ## Roles
 
-Every member has one role. New groups start with `admin` (all rights) and `member` (`sendInvites`). `member` is given to everyone who joins and cannot be deleted. The owner always has all rights and is the only one who manages and assigns roles.
+Every member has one role. New groups start with `admin` (all rights) and `member` (`sendInvites`, `sendFiles`). `member` is given to everyone who joins and cannot be deleted. The owner always has all rights and is the only one who manages and assigns roles.
 
 | Category | Rights |
 | --- | --- |
 | General | `editGroup` |
 | Channels | `createChannels`, `deleteChannels` |
 | Members | `sendInvites`, `kickMembers`, `banMembers` |
-| Messages | `deleteMessages` |
+| Messages | `sendFiles`, `deleteMessages` |
 
 The owner cannot be kicked or banned. Roles that can kick or ban are protected from each other, only the owner can remove them. To add a right, extend `server/src/utility/permissions.js` and `client/src/scripts/roles.js`.
 

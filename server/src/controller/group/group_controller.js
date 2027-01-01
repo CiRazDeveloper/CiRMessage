@@ -1,37 +1,32 @@
 import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
 import mod_invite from "../../model/mod_invite.js";
-import mod_message from "../../model/mod_message.js";
 
 import { getIO, joinGroupRoom, leaveGroupRoom } from "../../lib/socket.js";
+import { deleteUnused, isValidIcon, moveToGroupFolder, saveIcon } from "../../utility/group_media.js";
+import { deleteMessagesOf } from "../../utility/media_expiry.js";
+import { getGroupNameKey } from "../../utility/media_path.js";
 import { groupRoom, userRoom } from "../../utility/message_target.js";
 import { getHistoryFrom, getRole, hasRight, OWNER, RIGHTS } from "../../utility/permissions.js";
-import { cleanText, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
+import { cleanText, DUPLICATE_KEY, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
 const { ERROR, INFO } = STATUS_CODES;
 
-/**
- * Largest icon in characters. The client sends about 10,000, this leaves enough room
- * for browsers that send PNG and stays below the 100 kB limit of express.json().
- */
-const MAX_ICON_LENGTH = 90000;
-
-/** Only real image formats. SVG is not allowed, because it can contain scripts. */
-const ICON_REGEX = /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/;
-
 /** Check the length of an already trimmed group name. */
 const isValidName = (name) => name.length > 0 && name.length <= 50;
 const NAME_ERROR = "Group name must be 1 to 50 characters long";
+const NAME_TAKEN = "A group with this name already exists";
 
-/** Check an icon received from a client. An empty text means no icon. */
-const isValidIcon = (icon) =>
-    typeof icon === "string"
-    && icon.length <= MAX_ICON_LENGTH
-    && (icon === "" || ICON_REGEX.test(icon));
 const ICON_ERROR = "The icon has to be a small PNG, JPEG or WebP image";
 
-/** GET /api/groups - all groups of the user, including channels and members. */
+/** Address of an icon or banner below /api. */
+const getMediaPath = (groupId, file) => `/groups/${groupId}/media/${file.fileId}`;
+
+/**
+ * GET /api/groups - all groups of the user, including channels and members. icon is an
+ * address below /api or "", banner is { url, kind, width, height } or null.
+ */
 export const getGroups = handle("getGroups", async (req, res) => {
     const groups = await mod_group
         .find({ "members.user": req.user._id })
@@ -45,8 +40,16 @@ export const getGroups = handle("getGroups", async (req, res) => {
         .sort({ _id: 1 })
         .lean();
 
-    return res.status(INFO.WEB_OK).json(groups.map((group) => ({
+    return res.status(INFO.WEB_OK).json(groups.map(({ iconFile, banner, nameKey, rightsVersion, ...group }) => ({
         ...group,
+        // Old icons are a data URL until they are moved
+        icon: iconFile ? getMediaPath(group._id, iconFile) : group.icon ?? "",
+        banner: banner && {
+            url: getMediaPath(group._id, banner),
+            kind: banner.kind,
+            width: banner.width,
+            height: banner.height
+        },
         // populate() yields null for users that no longer exist
         members: group.members
             .filter((m) => m.user)
@@ -75,11 +78,25 @@ export const createGroup = handle("createGroup", async (req, res) => {
         return sendError(res, ERROR.WEB_BAD_REQUEST, ICON_ERROR);
     }
 
-    const group = await mod_group.create({
-        name,
-        icon,
-        members: [{ user: req.user._id, role: OWNER }]
-    });
+    const iconFile = await saveIcon(icon, name);
+    let group;
+
+    try {
+        group = await mod_group.create({
+            name,
+            nameKey: getGroupNameKey(name),
+            iconFile,
+            members: [{ user: req.user._id, role: OWNER }]
+        });
+    } catch (error) {
+        await deleteUnused(iconFile);
+
+        if (error.code === DUPLICATE_KEY) {
+            return sendError(res, ERROR.WEB_CONFLICT, NAME_TAKEN);
+        }
+
+        throw error;
+    }
 
     await mod_channel.create({ group: group._id, name: "general" });
 
@@ -89,7 +106,10 @@ export const createGroup = handle("createGroup", async (req, res) => {
     return res.status(INFO.WEB_CREATED).json({ _id: group._id });
 });
 
-/** PATCH /api/groups/:groupId { name, icon } - change name and icon. An empty icon removes it. */
+/**
+ * PATCH /api/groups/:groupId { name, icon } - change name and icon. An empty icon removes
+ * it, without icon it stays.
+ */
 export const updateGroup = handle("updateGroup", async (req, res) => {
     const name = cleanText(req.body?.name);
     const icon = req.body?.icon;
@@ -103,15 +123,41 @@ export const updateGroup = handle("updateGroup", async (req, res) => {
         return sendError(res, ERROR.WEB_BAD_REQUEST, NAME_ERROR);
     }
 
-    if (!isValidIcon(icon)) {
+    if (icon !== undefined && !isValidIcon(icon)) {
         return sendError(res, ERROR.WEB_BAD_REQUEST, ICON_ERROR);
     }
 
-    await mod_group.updateOne({ _id: group._id }, { $set: { name, icon } });
+    const isRenamed = name !== group.name;
+    const changes = { name };
+
+    // Groups that share their name with another one can still change their icon
+    if (isRenamed) changes.nameKey = getGroupNameKey(name);
+
+    if (icon !== undefined) {
+        changes.iconFile = await saveIcon(icon, name);
+        changes.icon = "";
+    }
+
+    try {
+        // Answers the group as it was before the change
+        const previous = await mod_group.findOneAndUpdate({ _id: group._id }, { $set: changes });
+
+        if (icon !== undefined) await deleteUnused(previous?.iconFile);
+    } catch (error) {
+        await deleteUnused(changes.iconFile);
+
+        if (error.code === DUPLICATE_KEY) {
+            return sendError(res, ERROR.WEB_CONFLICT, NAME_TAKEN);
+        }
+
+        throw error;
+    }
+
+    if (isRenamed) await moveToGroupFolder(group._id);
 
     getIO().to(groupRoom(group._id)).emit("groups:update");
 
-    return res.status(INFO.WEB_OK).json({ name, icon });
+    return res.status(INFO.WEB_OK).json({ name });
 });
 
 /** POST /api/groups/:groupId/leave - leave a group. Owners have to delete it instead. */
@@ -152,7 +198,8 @@ export const deleteGroup = handle("deleteGroup", async (req, res) => {
     await mod_group.deleteOne({ _id: group._id });
     await mod_channel.deleteMany({ group: group._id });
     await mod_invite.deleteMany({ group: group._id });
-    await mod_message.deleteMany({ targetId: { $in: channels.map((c) => c._id) } });
+    await deleteMessagesOf(channels.map((c) => c._id));
+    await deleteUnused(group.iconFile, group.banner);
 
     getIO().to(groupRoom(group._id)).emit("groups:update");
     getIO().in(groupRoom(group._id)).socketsLeave(groupRoom(group._id));

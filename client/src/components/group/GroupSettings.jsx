@@ -55,7 +55,7 @@ function GroupSettings({ group, role, friends, run, onClose }) {
             pages: [
                 hasRight(group, role, "editGroup") && {
                     key: "profile",
-                    label: "Name and icon",
+                    label: "Name, icon, banner",
                     render: () => <GroupProfile group={group} run={run} />
                 },
                 {

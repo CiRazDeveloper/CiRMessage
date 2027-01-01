@@ -3,6 +3,7 @@ import "./../../styles/components/message/messageItem.css";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 
+import Attachment from "./Attachment.jsx";
 import Avatar from "../view/Avatar.jsx";
 import { deleteMessage, editMessage } from "../../scripts/api.js";
 import { formatDay, formatTime, isPast, isSameDay } from "../../scripts/date.js";
@@ -22,6 +23,12 @@ function getStatus({ createdAt, deliveredAt, readAt }) {
 
     return deliveredAt ? "Delivered" : "Sent";
 }
+
+/** Text for a message whose file was deleted. */
+const getRemovedText = ({ reason, username }) =>
+    reason === "expired"
+        ? "<media automatically deleted>"
+        : `<media deleted by @${username}>`;
 
 /** Link of an invite message and how long it is valid. Only the recipient can use it. */
 function InviteLink({ invite, isOwn }) {
@@ -64,7 +71,9 @@ function MessageItem({ message, isOwn, canDelete, run }) {
 
     /** Delete the message after asking. */
     function handleDelete() {
-        if (window.confirm("Delete this message?")) {
+        if (window.confirm(message.attachment
+            ? "Delete this file for everyone?"
+            : "Delete this message?")) {
             run(() => deleteMessage(message._id));
         }
     }
@@ -81,7 +90,7 @@ function MessageItem({ message, isOwn, canDelete, run }) {
                 </div>
 
                 {draft === null ? (
-                    <p>{message.content}</p>
+                    message.content && <p>{message.content}</p>
                 ) : (
                     <form onSubmit={handleSave}>
                         <textarea
@@ -99,6 +108,10 @@ function MessageItem({ message, isOwn, canDelete, run }) {
                     </form>
                 )}
 
+                {message.removedMedia && (
+                    <p className="message-item_removed">{getRemovedText(message.removedMedia)}</p>
+                )}
+                {message.attachment && <Attachment attachment={message.attachment} />}
                 {message.invite && <InviteLink invite={message.invite} isOwn={isOwn} />}
 
                 {isOwn && message.targetType === "conversation" && (
@@ -106,9 +119,9 @@ function MessageItem({ message, isOwn, canDelete, run }) {
                 )}
             </div>
 
-            {draft === null && (
+            {draft === null && !message.removedMedia && (
                 <div className="message-item_actions">
-                    {isOwn && !message.invite && (
+                    {isOwn && !message.invite && !message.attachment && (
                         <button type="button" className="home_btn-text" onClick={() => setDraft(message.content)}>
                             Edit
                         </button>

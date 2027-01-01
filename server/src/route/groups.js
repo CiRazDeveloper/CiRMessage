@@ -8,6 +8,11 @@ import {
     leaveGroup,
     updateGroup
 } from "../controller/group/group_controller.js";
+import {
+    getGroupMedia,
+    removeBanner,
+    setBanner
+} from "../controller/group/group_media_controller.js";
 import { acceptInvite, getInvite, sendInvite } from "../controller/group/invite_controller.js";
 import {
     banMember,
@@ -28,6 +33,7 @@ router.use(protectRoute);
 router.param("groupId", validateObjectId);
 router.param("channelId", validateObjectId);
 router.param("userId", validateObjectId);
+router.param("fileId", validateObjectId);
 
 // --- API METHODS ---
 
@@ -37,6 +43,11 @@ router.post("/", createGroup);
 router.post("/:groupId/leave", leaveGroup);
 router.patch("/:groupId", updateGroup);
 router.delete("/:groupId", deleteGroup);
+
+// Icon and banner
+router.get("/:groupId/media/:fileId", getGroupMedia);
+router.put("/:groupId/banner", setBanner);
+router.delete("/:groupId/banner", removeBanner);
 
 // Invites
 router.get("/invites/:code", getInvite);

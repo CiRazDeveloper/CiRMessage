@@ -145,6 +145,7 @@ function Home() {
                     title={`# ${channel.name}`}
                     userId={user._id}
                     canModerate={hasRight(group, role, "deleteMessages")}
+                    canSendFiles={hasRight(group, role, "sendFiles")}
                     run={run}
                 />
             );
@@ -161,6 +162,7 @@ function Home() {
                     title={conversation.user.displayName}
                     userId={user._id}
                     canModerate={false}
+                    canSendFiles
                     run={run}
                 />
             );

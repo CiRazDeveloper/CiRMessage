@@ -5,6 +5,12 @@
 
 import { axiosInstance } from "./lib/axios.js";
 
+/** Complete address of a path below /api, for <img>, <video> and links. */
+const getUrl = (path) => `${axiosInstance.defaults.baseURL}${path}`;
+
+/** Address of a file in a message. */
+export const getMediaUrl = (fileId) => getUrl(`/media/${fileId}`);
+
 /** Send a request and unwrap the response data. */
 async function request(method, url, data, params) {
     const response = await axiosInstance.request({ method, url, data, params });
@@ -24,14 +30,29 @@ export function getErrorMessage(error) {
 export const logout = () => request("post", "/auth/logout");
 
 // --- GROUPS ---
-export const getGroups = () => request("get", "/groups");
+/** All groups of the user. icon and banner.url are complete addresses. */
+export async function getGroups() {
+    const groups = await request("get", "/groups");
+
+    return groups.map((group) => ({
+        ...group,
+        // Can also be "" or an old data URL
+        icon: group.icon.startsWith("/") ? getUrl(group.icon) : group.icon,
+        banner: group.banner && { ...group.banner, url: getUrl(group.banner.url) }
+    }));
+}
+
 // icon is a data URL or ""
 export const createGroup = (name, icon) => request("post", "/groups", { name, icon });
-// changes: { name, icon }, icon is a data URL or ""
+// changes: { name, icon }, icon is a data URL or "". Without icon it does not change
 export const updateGroup = (groupId, changes) =>
     request("patch", `/groups/${groupId}`, changes);
 export const leaveGroup = (groupId) => request("post", `/groups/${groupId}/leave`);
 export const deleteGroup = (groupId) => request("delete", `/groups/${groupId}`);
+/** Set the banner. Same parameters as uploadMedia() below. */
+export const uploadBanner = (groupId, item, onProgress, signal) =>
+    uploadFile("put", `/groups/${groupId}/banner`, item, onProgress, signal);
+export const removeBanner = (groupId) => request("delete", `/groups/${groupId}/banner`);
 
 // --- INVITES ---
 export const sendInvite = (groupId, userId, hours, showHistory) =>
@@ -85,3 +106,41 @@ export const sendMessage = (type, targetId, content) =>
 export const editMessage = (messageId, content) =>
     request("patch", `/messages/${messageId}`, { content });
 export const deleteMessage = (messageId) => request("delete", `/messages/${messageId}`);
+
+// --- MEDIA ---
+
+/**
+ * Send a file as the body of a request.
+ *
+ * @param {object} item - { file, width, height } from inspectFile().
+ * @param {Function} onProgress - Receives the progress in percent.
+ * @param {AbortSignal} signal - Cancels the upload.
+ * @returns {Promise<object|null>} The answer, or null if the upload was cancelled.
+ */
+async function uploadFile(method, url, { file, width, height }, onProgress, signal) {
+    try {
+        const response = await axiosInstance.request({
+            method,
+            url,
+            data: file,
+            params: { name: file.name, type: file.type, width, height },
+            headers: { "Content-Type": "application/octet-stream" },
+            onUploadProgress: ({ loaded }) => onProgress(Math.round((loaded / file.size) * 100)),
+            signal
+        });
+
+        return response.data;
+    } catch (error) {
+        if (signal.aborted) return null;
+        throw error;
+    }
+}
+
+/**
+ * Send a file in a chat. The server creates the message and answers it.
+ *
+ * @param {string} type - "channel" or "conversation".
+ * @param {string} targetId - Id of the channel/conversation.
+ */
+export const uploadMedia = (type, targetId, item, onProgress, signal) =>
+    uploadFile("post", `/media/${type}/${targetId}`, item, onProgress, signal);

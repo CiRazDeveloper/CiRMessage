@@ -1,0 +1,206 @@
+import "./../../styles/components/message/messageForm.css";
+
+import { useRef, useState } from "react";
+
+import { sendMessage, uploadMedia } from "../../scripts/api.js";
+import { formatSize, inspectFile, MAX_FILES } from "../../scripts/files.js";
+import { socket } from "../../scripts/lib/socket.js";
+import { useNotification } from "../../scripts/notification_context.js";
+
+// "typing" is sent at most every 2 seconds
+const TYPING_SEND_INTERVAL = 2000;
+
+/**
+ * Input below a chat: text and files. Every file becomes its own
+ * message, the text is sent after them.
+ *
+ * @param {string} type - "channel" or "conversation".
+ * @param {string} targetId - Id of the channel/conversation.
+ * @param {boolean} canSendFiles - Whether the role of the user allows files.
+ * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
+ * @param {Function} onSent - Receives every sent message.
+ */
+function MessageForm({ type, targetId, canSendFiles, run, onSent }) {
+    const { showNotification } = useNotification();
+    const [draft, setDraft] = useState("");
+    // Files waiting to be sent, see inspectFile()
+    const [files, setFiles] = useState([]);
+    const [isSending, setIsSending] = useState(false);
+    // Running upload: { id, percent }
+    const [progress, setProgress] = useState(null);
+
+    const lastTypingSent = useRef(0);
+    // Cancels the running upload
+    const abortRef = useRef(null);
+
+    /** Update the input and tell the others that the user is typing. */
+    function handleDraftChange(event) {
+        setDraft(event.target.value);
+
+        const now = Date.now();
+        if (socket.connected && now - lastTypingSent.current > TYPING_SEND_INTERVAL) {
+            lastTypingSent.current = now;
+            socket.emit("typing", { type, targetId });
+        }
+    }
+
+    /** Check new files and add the valid ones to the list. */
+    async function addFiles(newFiles) {
+        if (files.length + newFiles.length > MAX_FILES) {
+            showNotification(`You can send up to ${MAX_FILES} files at once`, "error");
+            return;
+        }
+
+        for (const file of newFiles) {
+            try {
+                const item = await inspectFile(file);
+                setFiles((list) => [...list, item]);
+            } catch (error) {
+                showNotification(error.message, "error");
+            }
+        }
+    }
+
+    /** Take a file out of the list. Cancels its upload if it is running. */
+    function removeFile(item) {
+        if (progress?.id === item.id) abortRef.current.abort();
+
+        if (item.previewUrl) URL.revokeObjectURL(item.previewUrl);
+        setFiles((list) => list.filter((f) => f.id !== item.id));
+    }
+
+    /** Upload one file. Returns false if it failed or was cancelled. */
+    async function sendFile(item) {
+        abortRef.current = new AbortController();
+        setProgress({ id: item.id, percent: 0 });
+
+        const message = await run(() => uploadMedia(
+            type,
+            targetId,
+            item,
+            (percent) => setProgress({ id: item.id, percent }),
+            abortRef.current.signal
+        ));
+        setProgress(null);
+
+        if (!message) return false;
+
+        removeFile(item);
+        onSent(message);
+        return true;
+    }
+
+    /** Send all files and the text. Whatever fails stays in the form. */
+    async function handleSend(event) {
+        event.preventDefault();
+        if (isSending || (!draft.trim() && files.length === 0)) return;
+
+        setIsSending(true);
+
+        let isComplete = true;
+        for (const item of files) {
+            isComplete = await sendFile(item);
+            if (!isComplete) break;
+        }
+
+        if (isComplete && draft.trim()) {
+            const message = await run(() => sendMessage(type, targetId, draft));
+
+            if (message) {
+                setDraft("");
+                lastTypingSent.current = 0;
+                onSent(message);
+            }
+        }
+
+        setIsSending(false);
+    }
+
+    /** Enter sends, Shift+Enter adds a line. Ignores Enter of input methods (e.g. Japanese). */
+    function handleKeyDown(event) {
+        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
+            handleSend(event);
+        }
+    }
+
+    /** Pasting a picture, e.g. a screenshot, adds it as file. */
+    function handlePaste(event) {
+        const pasted = [...event.clipboardData.files];
+        if (!canSendFiles || isSending || pasted.length === 0) return;
+
+        event.preventDefault();
+        addFiles(pasted);
+    }
+
+    return (
+        <form className="message-form_main" onSubmit={handleSend}>
+            {files.length > 0 && (
+                <ul className="message-form_files">
+                    {files.map((item) => (
+                        <li key={item.id}>
+                            {item.previewUrl && <img src={item.previewUrl} alt="" />}
+
+                            <span className="message-form_name">
+                                {item.file.name}
+                                <small>
+                                    {formatSize(item.file.size)}
+                                    {progress?.id === item.id && ` · ${progress.percent}% sent`}
+                                </small>
+                                {progress?.id === item.id && (
+                                    <progress max={100} value={progress.percent} />
+                                )}
+                            </span>
+
+                            <button
+                                type="button"
+                                className="home_btn-text"
+                                onClick={() => removeFile(item)}
+                                aria-label={`Remove ${item.file.name}`}
+                                title={progress?.id === item.id ? "Cancel" : "Remove"}
+                            >
+                                ✕
+                            </button>
+                        </li>
+                    ))}
+                </ul>
+            )}
+
+            <div className="message-form_row">
+                {canSendFiles && (
+                    <label
+                        className="message-form_file"
+                        title="Pictures up to 50 MB, videos up to 10 minutes and 1 GB, other files up to 100 MB"
+                    >
+                        +
+                        <input
+                            type="file"
+                            multiple
+                            aria-label="Add files"
+                            disabled={isSending}
+                            onChange={(e) => {
+                                addFiles([...e.target.files]);
+                                // Allows choosing the same file again
+                                e.target.value = "";
+                            }}
+                        />
+                    </label>
+                )}
+
+                <textarea
+                    className="home_input"
+                    aria-label="Message"
+                    placeholder="Write a message"
+                    rows={2}
+                    maxLength={2000}
+                    value={draft}
+                    onChange={handleDraftChange}
+                    onKeyDown={handleKeyDown}
+                    onPaste={handlePaste}
+                />
+                <button className="home_btn" disabled={isSending}>Send</button>
+            </div>
+        </form>
+    );
+}
+
+export default MessageForm;

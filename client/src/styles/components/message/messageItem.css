@@ -37,6 +37,12 @@
     overflow-wrap: anywhere;
 }
 
+/* Shown instead of a deleted file */
+.message-item_body .message-item_removed {
+    color: var(--color-text-muted);
+    font-style: italic;
+}
+
 /* Button and duration of a group invite */
 .message-item_invite {
     color: var(--color-text-muted);

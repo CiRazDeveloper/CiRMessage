@@ -1,8 +1,8 @@
 import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
-import mod_message from "../../model/mod_message.js";
 
 import { getIO } from "../../lib/socket.js";
+import { deleteMessagesOf } from "../../utility/media_expiry.js";
 import { groupRoom } from "../../utility/message_target.js";
 import { hasRight, RIGHTS } from "../../utility/permissions.js";
 import { cleanText, DUPLICATE_KEY, handle, sendError } from "../../utility/respond.js";
@@ -62,7 +62,7 @@ export const deleteChannel = handle("deleteChannel", async (req, res) => {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Channel not found");
     }
 
-    await mod_message.deleteMany({ targetId: channel._id });
+    await deleteMessagesOf([channel._id]);
 
     getIO().to(groupRoom(group._id)).emit("groups:update");
 

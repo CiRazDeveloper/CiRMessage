@@ -50,6 +50,36 @@ const roleSchema = new mongoose.Schema(
     _id: false
 });
 
+/** Icon or banner of a group. The file itself is stored by lib/media_storage.js. */
+const groupMediaSchema = new mongoose.Schema(
+{
+    // Part of the address, changes with every new file
+    fileId:{
+        type: mongoose.Schema.Types.ObjectId,
+        required: true
+    },
+    // Path in MinIO
+    key:{
+        type: String,
+        required: true
+    },
+    kind:{
+        type: String,
+        enum: ["image", "video"],
+        required: true
+    },
+    name: String,
+    type: String,
+    // In bytes
+    size: Number,
+    // In pixels, null if unknown
+    width: Number,
+    height: Number
+},
+{
+    _id: false
+});
+
 /**
  * A group: a named community with members and text channels.
  * Channels are stored separately in mod_channel, invites in mod_invite.
@@ -61,8 +91,21 @@ const groupSchema = new mongoose.Schema(
         required: true,
         maxlength: 50
     },
-    // Small image as data URL, "" = no icon. Not loaded by default, because most
-    // queries only check members and rights. Add .select("+icon") to get it.
+    // Makes names unique, see getGroupNameKey(). Missing if the name was already used twice
+    // before this existed.
+    nameKey:{
+        type: String
+    },
+    iconFile:{
+        type: groupMediaSchema,
+        default: null
+    },
+    // Large picture or video at the top of the group
+    banner:{
+        type: groupMediaSchema,
+        default: null
+    },
+    // Old icons as data URL. They are moved to iconFile when the server starts.
     icon:{
         type: String,
         default: "",
@@ -76,6 +119,11 @@ const groupSchema = new mongoose.Schema(
         type: [roleSchema],
         default: createDefaultRoles
     },
+    // Missing in groups from before the right sendFiles, see lib/db.js
+    rightsVersion:{
+        type: Number,
+        default: 1
+    },
     // Users who cannot be invited or join anymore
     bans:{
         type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
@@ -88,6 +136,9 @@ const groupSchema = new mongoose.Schema(
 
 // Speeds up "all groups of this user"
 groupSchema.index({ "members.user": 1 });
+
+// Every group needs its own folder in MinIO. Ignores groups without the key
+groupSchema.index({ nameKey: 1 }, { unique: true, sparse: true });
 
 const mod_group = mongoose.model("Group", groupSchema);
 

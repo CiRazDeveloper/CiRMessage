@@ -22,13 +22,14 @@ export const RIGHTS = {
     BAN_MEMBERS: "banMembers",
 
     // Messages
+    SEND_FILES: "sendFiles",
     DELETE_MESSAGES: "deleteMessages"
 };
 
 /** Roles of a new group. The owner can change them and add more. */
 export const createDefaultRoles = () => [
     { key: "admin", name: "Admin", rights: Object.values(RIGHTS) },
-    { key: DEFAULT_ROLE, name: "Member", rights: [RIGHTS.SEND_INVITES] }
+    { key: DEFAULT_ROLE, name: "Member", rights: [RIGHTS.SEND_INVITES, RIGHTS.SEND_FILES] }
 ];
 
 /**

@@ -12,12 +12,13 @@ import { fileURLToPath } from "node:url";
 
 import { createServer } from "node:http";
 import { connectDB } from "./lib/db.js";
+import { startMediaJobs } from "./lib/media_jobs.js";
 import { initializeSocket } from "./lib/socket.js";
 import { getAllowedOrigins } from "./lib/cors.js";
 
 import routeAuth from "./route/auth.js";
 // import profileRoutes from "./route/profile.js";
-// import mediaRoutes from "./route/media.js";
+import mediaRoutes from "./route/media.js";
 import routesMessages from "./route/messages.js";
 import routesGroups from "./route/groups.js";
 import routesFriends from "./route/friends.js";
@@ -27,6 +28,10 @@ dotenv.config();
 
 const app = express();
 const server = createServer(app);
+
+// Node stops requests after 5 minutes by default. Large videos need longer on slow
+// connections, so uploads may take up to 2 hours.
+server.requestTimeout = 2 * 60 * 60 * 1000;
 
 // __dirname does not exist in ES modules, so it is rebuilt here
 const __filename = fileURLToPath(import.meta.url);
@@ -64,7 +69,7 @@ const HOST = process.env.HOST || "0.0.0.0";
 // --- ROUTES ---
 app.use("/api/auth", routeAuth);
 // app.use("/api/profile", profileRoutes);
-// app.use("/api/media", mediaRoutes);
+app.use("/api/media", mediaRoutes);
 app.use("/api/messages", routesMessages);
 app.use("/api/groups", routesGroups);
 app.use("/api/friends", routesFriends);
@@ -101,6 +106,8 @@ async function startServer() {
         server.listen(PORT, HOST, () => {
             console.log(`Server listening on http://${HOST}:${PORT}`);
         });
+
+        startMediaJobs();
     } catch (error) {
         console.error("Server startup failed:", error);
         process.exit(1);

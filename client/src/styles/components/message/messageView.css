@@ -60,11 +60,3 @@
     font-size: 13px;
     overflow: hidden;
 }
-
-.message-view_form {
-    display: flex;
-    align-items: stretch;
-
-    padding: 5px 15px 15px;
-    gap: 10px;
-}

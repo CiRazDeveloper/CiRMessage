@@ -3,9 +3,15 @@ import mongoose from "mongoose";
 import mod_invite from "../../model/mod_invite.js";
 import mod_message from "../../model/mod_message.js";
 
+import { deleteFile } from "../../lib/media_storage.js";
 import { getIO } from "../../lib/socket.js";
 import { isHidden, resolveTarget } from "../../utility/message_target.js";
-import { areFriends, createMessage } from "../../utility/messages.js";
+import {
+    areFriends,
+    createMessage,
+    removeAttachment,
+    sendMessageUpdate
+} from "../../utility/messages.js";
 import { cleanText, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
@@ -114,21 +120,24 @@ export const editMessage = handle("editMessage", async (req, res) => {
         return sendError(res, ERROR.WEB_FORBIDDEN, "You can only edit your own messages");
     }
 
+    if (message.attachment || message.removedMedia) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "Messages with files cannot be edited");
+    }
+
     message.content = content;
     message.editedAt = new Date();
     await message.save();
     await message.populate("author", PUBLIC_USER_FIELDS);
 
-    // Do not send the text to members who cannot see this message
-    getIO()
-        .to(target.rooms)
-        .except(target.getHiddenRooms(message.createdAt))
-        .emit("message:update", message.toObject());
+    sendMessageUpdate(message, target);
 
     return res.status(INFO.WEB_OK).json(message);
 });
 
-/** DELETE /api/messages/:messageId - delete an own message, or any with the right deleteMessages. */
+/**
+ * DELETE /api/messages/:messageId - delete an own message, or any with the right
+ * deleteMessages. Messages with a file in a group stay and say who deleted the file.
+ */
 export const deleteMessage = handle("deleteMessage", async (req, res) => {
     const message = await mod_message.findById(req.params.messageId);
     const target = message
@@ -140,6 +149,25 @@ export const deleteMessage = handle("deleteMessage", async (req, res) => {
 
     if (!message.author.equals(req.user._id) && !target.canModerate) {
         return sendError(res, ERROR.WEB_FORBIDDEN, "You can only delete your own messages");
+    }
+
+    if (message.removedMedia) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "The file is already deleted");
+    }
+
+    if (message.attachment && message.targetType === "channel") {
+        await removeAttachment(
+            message,
+            { reason: "deleted", username: req.user.username },
+            target
+        );
+
+        return res.status(INFO.WEB_NO_CONTENT).end();
+    }
+
+    // Files from before MinIO have no key
+    if (message.attachment?.key) {
+        await deleteFile(message.attachment.key);
     }
 
     await message.deleteOne();

@@ -4,7 +4,8 @@ import mongoose from "mongoose";
 
 import mod_group from "../model/mod_group.js";
 
-import { createDefaultRoles } from "../utility/permissions.js";
+import { getGroupNameKey } from "../utility/media_path.js";
+import { createDefaultRoles, RIGHTS } from "../utility/permissions.js";
 
 // MongoDB error codes for "collection/index does not exist"
 const NAMESPACE_NOT_FOUND = 26;
@@ -37,6 +38,38 @@ async function addMissingRoles() {
 }
 
 /**
+ * Everyone could send files before the right sendFiles existed for groups, so all existing
+ * roles get it once. Owners can remove it afterwards.
+ */
+async function addSendFilesRight() {
+    await mod_group.updateMany(
+        { rightsVersion: { $exists: false } },
+        {
+            $addToSet: { "roles.$[].rights": RIGHTS.SEND_FILES },
+            $set: { rightsVersion: 1 }
+        }
+    );
+}
+
+/**
+ * Group names did not have to be unique. The oldest group keeps its name for itself, the
+ * others with the same name still work, but can only be renamed to a free name.
+ */
+async function addGroupNameKeys() {
+    const groups = await mod_group.find({ nameKey: { $exists: false } }).sort({ _id: 1 });
+
+    for (const group of groups) {
+        const nameKey = getGroupNameKey(group.name);
+
+        if (await mod_group.exists({ nameKey })) {
+            console.warn(`The group name "${group.name}" is used more than once. Please rename one`);
+        } else {
+            await mod_group.updateOne({ _id: group._id }, { $set: { nameKey } });
+        }
+    }
+}
+
+/**
  * Connect to MongoDB using the MONGO_* environment variables.
  * Throws if the connection fails, so that the server does not start without a database.
  */
@@ -56,6 +89,8 @@ export const connectDB = async () => {
 
         await removeOldInviteIndex();
         await addMissingRoles();
+        await addSendFilesRight();
+        await addGroupNameKeys();
 
         console.log(`Connected to MongoDB: ${db.connection.host}`);
     } catch (error) {

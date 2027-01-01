@@ -11,7 +11,7 @@ export const RIGHT_CATEGORIES = [
     {
         title: "General",
         rights: [
-            { key: "editGroup", label: "Change name and icon" }
+            { key: "editGroup", label: "Change name, icon and banner" }
         ]
     },
     {
@@ -32,6 +32,7 @@ export const RIGHT_CATEGORIES = [
     {
         title: "Messages",
         rights: [
+            { key: "sendFiles", label: "Send pictures, videos and files" },
             { key: "deleteMessages", label: "Delete messages of others" }
         ]
     }

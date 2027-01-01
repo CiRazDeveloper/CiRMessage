@@ -3,12 +3,13 @@ import "./../../styles/components/group/groupSidebar.css";
 import { useCallback, useState } from "react";
 import { NavLink } from "react-router-dom";
 
+import GroupBanner from "./GroupBanner.jsx";
 import GroupSettings from "./GroupSettings.jsx";
 import { createChannel, deleteChannel } from "../../scripts/api.js";
 import { hasRight } from "../../scripts/roles.js";
 
 /**
- * Sidebar of an open group: its channels. The group name opens the settings.
+ * Sidebar of an open group: its banner and channels. The group name opens the settings.
  *
  * @param {object} group - The open group.
  * @param {string} role - Role key of the logged in user in this group.
@@ -37,6 +38,8 @@ function GroupSidebar({ group, role, friends, run }) {
 
     return (
         <div className="group-sidebar_main">
+            {group.banner && <GroupBanner banner={group.banner} />}
+
             <h2>
                 <button
                     type="button"

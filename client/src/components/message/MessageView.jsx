@@ -5,13 +5,13 @@ import { flushSync } from "react-dom";
 
 import Loading from "../Loading.jsx";
 import Scrollbar from "../view/Scrollbar.jsx";
+import MessageForm from "./MessageForm.jsx";
 import MessageItem from "./MessageItem.jsx";
-import { getErrorMessage, getMessages, sendMessage } from "../../scripts/api.js";
+import { getErrorMessage, getMessages } from "../../scripts/api.js";
 import { formatDay, isSameDay } from "../../scripts/date.js";
 import { socket } from "../../scripts/lib/socket.js";
 
-// "typing" is sent at most every 2 seconds and disappears 4 seconds after the last one
-const TYPING_SEND_INTERVAL = 2000;
+// The typing status disappears 4 seconds after the last event
 const TYPING_TIMEOUT = 4000;
 
 /** True for direct messages from the other user that are not marked as read yet. */
@@ -32,21 +32,19 @@ const addMessage = (list, message) =>
  * @param {string} title - Shown above the messages.
  * @param {string} userId - Id of the logged in user.
  * @param {boolean} canModerate - Whether the user may delete messages of others.
+ * @param {boolean} canSendFiles - Whether the user may send pictures, videos and files.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
-function MessageView({ type, targetId, title, userId, canModerate, run }) {
+function MessageView({ type, targetId, title, userId, canModerate, canSendFiles, run }) {
     const [messages, setMessages] = useState([]);
     const [hasMore, setHasMore] = useState(false);
     // True if messages from before joining the group are hidden
     const [isLimited, setIsLimited] = useState(false);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState("");
-    const [draft, setDraft] = useState("");
-    const [isSending, setIsSending] = useState(false);
     // Who is typing: userId -> displayName
     const [typing, setTyping] = useState({});
 
-    const lastTypingSent = useRef(0);
     // Invisible element below the last message
     const endRef = useRef(null);
     const isAtEnd = useRef(true);
@@ -205,41 +203,6 @@ function MessageView({ type, targetId, title, userId, canModerate, run }) {
         viewport.scrollTop = viewport.scrollHeight - distanceToEnd;
     }
 
-    /** Update the input and tell the others that the user is typing. */
-    function handleDraftChange(event) {
-        setDraft(event.target.value);
-
-        const now = Date.now();
-        if (socket.connected && now - lastTypingSent.current > TYPING_SEND_INTERVAL) {
-            lastTypingSent.current = now;
-            socket.emit("typing", { type, targetId });
-        }
-    }
-
-    /** Send the message. The text stays in the input if it fails. */
-    async function handleSend(event) {
-        event.preventDefault();
-        if (!draft.trim() || isSending) return;
-
-        setIsSending(true);
-        const message = await run(() => sendMessage(type, targetId, draft));
-        setIsSending(false);
-
-        if (message) {
-            setDraft("");
-            lastTypingSent.current = 0;
-            // Usually the socket was faster, then this does nothing
-            setMessages((list) => addMessage(list, message));
-        }
-    }
-
-    /** Enter sends, Shift+Enter adds a line. Ignores Enter of input methods (e.g. Japanese). */
-    function handleKeyDown(event) {
-        if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) {
-            handleSend(event);
-        }
-    }
-
     const typingNames = Object.values(typing);
 
     return (
@@ -299,19 +262,14 @@ function MessageView({ type, targetId, title, userId, canModerate, run }) {
                     `${typingNames.join(", ")} ${typingNames.length === 1 ? "is" : "are"} typing…`}
             </div>
 
-            <form className="message-view_form" onSubmit={handleSend}>
-                <textarea
-                    className="home_input"
-                    aria-label="Message"
-                    placeholder="Write a message"
-                    rows={2}
-                    maxLength={2000}
-                    value={draft}
-                    onChange={handleDraftChange}
-                    onKeyDown={handleKeyDown}
-                />
-                <button className="home_btn" disabled={isSending}>Send</button>
-            </form>
+            <MessageForm
+                type={type}
+                targetId={targetId}
+                canSendFiles={canSendFiles}
+                run={run}
+                // Usually the socket was faster, then this does nothing
+                onSent={(message) => setMessages((list) => addMessage(list, message))}
+            />
         </div>
     );
 }

@@ -13,34 +13,53 @@ export const isHidden = (target, message) =>
     target.historyFrom !== null && message.createdAt < target.historyFrom;
 
 /**
+ * Find a channel with its group, without checking any access.
+ *
+ * @returns {Promise<null|{group: object, rooms: string[], getHiddenRooms: Function}>}
+ *   null if it does not exist. See resolveTarget() for the fields.
+ */
+export const findChannelTarget = async (channelId) => {
+    const channel = await mod_channel.findById(channelId);
+    const group = channel && await mod_group.findById(channel.group);
+    if (!group) return null;
+
+    return {
+        group,
+        rooms: [groupRoom(group._id)],
+        getHiddenRooms: (date) => group.members
+            .filter((m) => m.historyFrom && date < m.historyFrom)
+            .map((m) => userRoom(m.user))
+    };
+};
+
+/**
  * Find a channel or conversation and check that the user may access it.
  * This is the single access check for reading, writing and typing.
  *
  * @param {string} type - "channel" or "conversation".
  * @param {string} id - Id of the channel/conversation.
  * @param {*} userId - The user who wants access.
- * @returns {Promise<null|{rooms: string[], canModerate: boolean, otherUserId: string|null,
- *   historyFrom: Date|null, getHiddenRooms: Function}>}
+ * @returns {Promise<null|{rooms: string[], group?: object, canModerate: boolean,
+ *   canSendFiles: boolean, otherUserId: string|null, historyFrom: Date|null,
+ *   getHiddenRooms: Function}>}
  *   null if it does not exist or the user has no access. Otherwise the socket
- *   rooms to notify, whether the user may delete messages of others (channels) and the
- *   chat partner (conversations). historyFrom limits which messages the user may read,
+ *   rooms to notify, whether the user may delete messages of others and the group (channels)
+ *   and the chat partner (conversations). historyFrom limits which messages the user may read,
  *   getHiddenRooms(date) returns the rooms of members who may not read a message of that date.
  */
 export const resolveTarget = async (type, id, userId) => {
     if (type === "channel") {
-        const channel = await mod_channel.findById(id);
-        const group = channel && await mod_group.findById(channel.group);
+        const channel = await findChannelTarget(id);
+        if (!channel || !getRole(channel.group, userId)) return null;
 
-        if (!group || !getRole(group, userId)) return null;
+        const { group } = channel;
 
         return {
-            rooms: [groupRoom(group._id)],
+            ...channel,
             canModerate: hasRight(group, userId, RIGHTS.DELETE_MESSAGES),
+            canSendFiles: hasRight(group, userId, RIGHTS.SEND_FILES),
             otherUserId: null,
-            historyFrom: getHistoryFrom(group, userId),
-            getHiddenRooms: (date) => group.members
-                .filter((m) => m.historyFrom && date < m.historyFrom)
-                .map((m) => userRoom(m.user))
+            historyFrom: getHistoryFrom(group, userId)
         };
     }
 
@@ -53,6 +72,7 @@ export const resolveTarget = async (type, id, userId) => {
         return {
             rooms: participants.map(userRoom),
             canModerate: false,
+            canSendFiles: true,
             otherUserId: participants.find((p) => p !== String(userId)),
             historyFrom: null,
             getHiddenRooms: () => []
