@@ -44,7 +44,8 @@ class Sender {
             if (this.waiting <= 1) this.setBitrate(this.bitrate * 1.15);
         }, 3000);
 
-        this.stopReading = readFrames(track, this.settings.framesPerSecond, (frame) => {
+        const isCamera = source === "camera";
+        this.stopReading = readFrames(track, isCamera, this.settings.framesPerSecond, (frame) => {
             this.lastFrame?.close();
             this.lastFrame = frame;
             this.encode();

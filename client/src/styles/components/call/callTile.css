@@ -38,7 +38,8 @@
     height: 100%;
 
     border-radius: 8px;
-    object-fit: cover;
+    /* Show upright phone cameras completely instead of cutting off most of them */
+    object-fit: contain;
 }
 
 .call-tile_mirrored {

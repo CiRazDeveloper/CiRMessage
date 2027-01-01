@@ -174,7 +174,8 @@ Calls start with the microphone only. Camera and screen are turned on with a but
 - Direct connections use WebRTC. If two networks do not allow it, a TURN server is needed.
 - The relay uses the normal connection of the server, so it needs no additional port. A reverse proxy has to allow WebSockets for `/socket.io/`. Every camera needs about 0.5 Mbit/s and every screen up to 2.5 Mbit/s, for each person who is watching. The quality gets lower if the connection of the sender is too slow.
 - Videos in voice chats are only sent to people who have the call open.
-- The noise suppression is in `client/src/scripts/call/noise_worklet.js`. It removes frequencies outside of the human voice and turns down everything that is as loud as the constant background noise. `LEVELS` contains the values for Low, Medium and High.
+- The noise suppression is in `client/src/scripts/call/noise_worklet.js` and works without AI. It removes constant noise like a fan, clicks, and everything that is not a voice while nobody speaks. Medium and High also remove voices that are much quieter than the user. It adjusts the volume of the voice too, and delays the sound by about 0.09 seconds. `LEVELS` contains the values for Low, Medium and High.
+- Phones and tablets cannot share their screen, because their browsers do not support it properly. The button is hidden there. They can still watch.
 - Someone who watches a shared screen can ask to point at it. The owner has to agree. It is only a marker, the device cannot be controlled.
 - Calls are kept in memory, so this only works with a single server process. After a restart of the server, the browsers join again by themselves.
 

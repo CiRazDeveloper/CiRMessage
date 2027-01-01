@@ -4,7 +4,10 @@ import workletUrl from "./noise_worklet.js?url";
 /**
  * The own microphone with noise suppression (see noise_worklet.js).
  *
- * The suppression of the browser is turned off, because two of them would damage the voice.
+ * The suppression of the browser is turned off, because two of them would damage the voice. Its
+ * automatic volume is off too: it makes the noise louder while nobody speaks. The worklet adjusts
+ * the volume itself.
+ *
  * Its echo cancellation stays on, otherwise everyone would hear themselves again through the
  * speakers of the others.
  */
@@ -19,7 +22,7 @@ export class Microphone {
      */
     static async open({ context, level, onSpeaking, onLost }) {
         const stream = await navigator.mediaDevices.getUserMedia({
-            audio: { noiseSuppression: false, echoCancellation: true, autoGainControl: true }
+            audio: { noiseSuppression: false, echoCancellation: true, autoGainControl: false }
         });
 
         try {

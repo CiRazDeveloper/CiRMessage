@@ -5,21 +5,50 @@
  * clock. The clock runs in a worker, because browsers slow down all others while the page is
  * in the background, which is normal when sharing another window.
  *
+ * Phone cameras deliver sideways pictures with a note how to rotate them, and it changes when
+ * the phone is turned. Compressing loses this note, so such pictures are drawn upright first.
+ *
  * @param {MediaStreamTrack} track - Camera or screen.
+ * @param {boolean} isCamera - True for a camera, its pictures may have to be rotated.
  * @param {number} framesPerSecond - Most pictures per second.
  * @param {Function} onFrame - Receives a VideoFrame and has to close it.
  * @returns {Function} Stops reading.
  */
-export function readFrames(track, framesPerSecond, onFrame) {
-    return "MediaStreamTrackProcessor" in window
+export function readFrames(track, isCamera, framesPerSecond, onFrame) {
+    // Browsers that do not tell the rotation of a picture still show it correctly in a video
+    const knowsRotation = "rotation" in VideoFrame.prototype;
+
+    return "MediaStreamTrackProcessor" in window && (knowsRotation || !isCamera)
         ? readDirectly(track, framesPerSecond, onFrame)
-        : readFromElement(track, framesPerSecond, onFrame);
+        : readFromElement(track, isCamera, framesPerSecond, onFrame);
+}
+
+/**
+ * Create a function that draws pictures upright. The browser applies the rotation when drawing.
+ *
+ * @returns {Function} (source, width, height, timestamp) => VideoFrame. width and height are the
+ *   size of the upright picture.
+ */
+function createUprightDrawer() {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d", { alpha: false });
+
+    return (source, width, height, timestamp) => {
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        context.drawImage(source, 0, 0, width, height);
+        return new VideoFrame(canvas, { timestamp });
+    };
 }
 
 function readDirectly(track, framesPerSecond, onFrame) {
     const reader = new window.MediaStreamTrackProcessor({ track }).readable.getReader();
     // A bit less, otherwise normal variations would skip every second picture
     const distance = (1_000_000 / framesPerSecond) * 0.8;
+    const drawUpright = createUprightDrawer();
     let last = -Infinity;
     let isActive = true;
 
@@ -32,7 +61,16 @@ function readDirectly(track, framesPerSecond, onFrame) {
                 frame.close();
             } else {
                 last = frame.timestamp;
-                onFrame(frame);
+
+                if (frame.rotation || frame.flip) {
+                    // displayWidth and displayHeight are already the size after rotating
+                    const { displayWidth, displayHeight, timestamp } = frame;
+                    const upright = drawUpright(frame, displayWidth, displayHeight, timestamp);
+                    frame.close();
+                    onFrame(upright);
+                } else {
+                    onFrame(frame);
+                }
             }
         }
     })().catch((error) => console.error("Reading the video failed:", error));
@@ -43,7 +81,8 @@ function readDirectly(track, framesPerSecond, onFrame) {
     };
 }
 
-function readFromElement(track, framesPerSecond, onFrame) {
+function readFromElement(track, isCamera, framesPerSecond, onFrame) {
+    const drawUpright = createUprightDrawer();
     const video = document.createElement("video");
     video.muted = true;
     video.playsInline = true;
@@ -57,7 +96,11 @@ function readFromElement(track, framesPerSecond, onFrame) {
     clock.onmessage = () => {
         // No picture yet
         if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA || !video.videoWidth) return;
-        onFrame(new VideoFrame(video, { timestamp: Math.round(performance.now() * 1000) }));
+
+        const timestamp = Math.round(performance.now() * 1000);
+        onFrame(isCamera
+            ? drawUpright(video, video.videoWidth, video.videoHeight, timestamp)
+            : new VideoFrame(video, { timestamp }));
     };
 
     return () => {

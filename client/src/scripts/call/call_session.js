@@ -14,8 +14,13 @@ const POINTER_RATE = 30;
 /** Volume per user id. Kept until the page is closed, also for the next call. */
 const volumes = new Map();
 
-/** True if this browser can share its screen. Phones cannot. */
-export const canShareScreen = () => Boolean(navigator.mediaDevices?.getDisplayMedia);
+/**
+ * True if the screen can be shared. Not on phones and tablets: most of their browsers cannot do
+ * it at all, and the others do not share the whole screen.
+ */
+export const canShareScreen = () =>
+    Boolean(navigator.mediaDevices?.getDisplayMedia)
+    && !window.matchMedia("(hover: none) and (pointer: coarse)").matches;
 
 /** Explain why microphone or camera cannot be used. */
 function getDeviceError(error, device) {
