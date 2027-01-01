@@ -3,12 +3,52 @@
  * checks every action again (server/src/utility/permissions.js).
  */
 
-/** Higher number = more power. */
-const ROLE_RANK = { member: 0, admin: 1, owner: 2 };
+/** Everything a role can allow, sorted into categories for the role settings. */
+export const RIGHT_CATEGORIES = [
+    {
+        title: "Members",
+        rights: [
+            { key: "sendInvites", label: "Send invites" },
+            { key: "kickMembers", label: "Kick members" },
+            { key: "banMembers", label: "Ban and unban members" }
+        ]
+    },
+    {
+        title: "Channels",
+        rights: [
+            { key: "createChannels", label: "Create channels" },
+            { key: "deleteChannels", label: "Delete channels" }
+        ]
+    },
+    {
+        title: "Messages",
+        rights: [
+            { key: "deleteMessages", label: "Delete messages of others" }
+        ]
+    }
+];
 
-/** Owners and admins may manage channels, invites and messages of others. */
-export const canManage = (role) => role === "owner" || role === "admin";
+/** Key of the role that everyone gets when joining. It cannot be deleted. */
+export const DEFAULT_ROLE = "member";
 
-/** True if the user may remove someone with the given role. */
-export const outranks = (role, otherRole) =>
-    canManage(role) && ROLE_RANK[role] > ROLE_RANK[otherRole];
+/** Name of a role for display. */
+export const getRoleName = (group, roleKey) =>
+    roleKey === "owner"
+        ? "Owner"
+        : group.roles.find((role) => role.key === roleKey)?.name ?? "";
+
+/** True if the role contains the right. Always true for the owner. */
+export const hasRight = (group, roleKey, right) =>
+    roleKey === "owner"
+    || Boolean(group.roles.find((role) => role.key === roleKey)?.rights.includes(right));
+
+/**
+ * True if someone with roleKey may kick or ban someone with targetKey.
+ * People who can kick or ban are protected from each other.
+ */
+export const canRemove = (group, roleKey, targetKey, right) => {
+    if (targetKey === "owner" || !hasRight(group, roleKey, right)) return false;
+
+    return roleKey === "owner"
+        || (!hasRight(group, targetKey, "kickMembers") && !hasRight(group, targetKey, "banMembers"));
+};

@@ -1,0 +1,18 @@
+/* GroupInvite.jsx: page behind an invite link */
+
+.group-invite_main {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    height: 100%;
+    padding: 20px;
+    gap: 10px;
+
+    text-align: center;
+}
+
+.group-invite_error {
+    padding: 20px;
+}

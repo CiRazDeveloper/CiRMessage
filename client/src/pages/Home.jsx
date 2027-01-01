@@ -4,6 +4,7 @@ import { useCallback, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import AddGroup from "../components/group/AddGroup.jsx";
+import GroupInvite from "../components/group/GroupInvite.jsx";
 import GroupSidebar from "../components/group/GroupSidebar.jsx";
 import MemberList from "../components/group/MemberList.jsx";
 import ShowGroup from "../components/group/ShowGroup.jsx";
@@ -15,7 +16,7 @@ import Scrollbar from "../components/view/Scrollbar.jsx";
 
 import { getErrorMessage, logout, openConversation } from "../scripts/api.js";
 import { useNotification } from "../scripts/notification_context.js";
-import { canManage } from "../scripts/roles.js";
+import { hasRight } from "../scripts/roles.js";
 import { getUser, removeUser } from "../scripts/storage.js";
 import { useHomeData } from "../scripts/useHomeData.js";
 
@@ -27,11 +28,12 @@ import cirazImg from "./../assets/CiRaz-Image.PNG";
  *   /home                        friends
  *   /chat/:conversationId        direct messages
  *   /group/:groupId/:channelId   channel of a group
+ *   /invite/:inviteCode          invite into a group
  */
 function Home() {
     const navigate = useNavigate();
     const { showNotification, clearNotifications } = useNotification();
-    const { groupId, channelId, conversationId } = useParams();
+    const { groupId, channelId, conversationId, inviteCode } = useParams();
 
     // null if the page was opened through the login bypass
     const [user] = useState(getUser);
@@ -73,7 +75,7 @@ function Home() {
         }
     }
 
-    /** Open a page and close the "add group" view. */
+    /** Open a page and close the "create group" view. */
     function open(path) {
         setIsAddingGroup(false);
         navigate(path);
@@ -113,6 +115,17 @@ function Home() {
             return <Loading fullScreen={false} />;
         }
 
+        if (inviteCode && user) {
+            return (
+                <GroupInvite
+                    key={inviteCode}
+                    code={inviteCode}
+                    run={run}
+                    onJoined={handleGroupAdded}
+                />
+            );
+        }
+
         if (groupId) {
             // Unknown group: left, removed or deleted
             if (!group) return <Navigate to="/home" replace />;
@@ -131,7 +144,7 @@ function Home() {
                     targetId={channel._id}
                     title={`# ${channel.name}`}
                     userId={user._id}
-                    canModerate={canManage(role)}
+                    canModerate={hasRight(group, role, "deleteMessages")}
                     run={run}
                 />
             );
@@ -184,7 +197,7 @@ function Home() {
                     ))}
 
                     <ShowGroup
-                        name="Add group"
+                        name="Create group"
                         symbol="+"
                         isActive={isAddingGroup}
                         onToggle={() => setIsAddingGroup(true)}
@@ -192,11 +205,17 @@ function Home() {
                 </div>
             </Scrollbar>
 
-            {/* Choosing something in the sidebar also closes the "add group" view */}
+            {/* Choosing something in the sidebar also closes the "create group" view */}
             <div className="home_sidebar" onClick={() => setIsAddingGroup(false)}>
                 <Scrollbar className="home_sidebar-scroll">
                     {group
-                        ? <GroupSidebar key={group._id} group={group} role={role} run={run} />
+                        ? <GroupSidebar
+                            key={group._id}
+                            group={group}
+                            role={role}
+                            friends={friends.friends}
+                            run={run}
+                        />
                         : <ConversationList conversations={conversations} onlineIds={onlineIds} />}
                 </Scrollbar>
 

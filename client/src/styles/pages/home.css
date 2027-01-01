@@ -120,6 +120,15 @@
     cursor: pointer;
 }
 
+/* Links that look like a button */
+a.home_btn {
+    display: inline-flex;
+    align-items: center;
+
+    font-size: 14px;
+    text-decoration: none;
+}
+
 .home_btn:disabled {
     opacity: 0.5;
     cursor: default;

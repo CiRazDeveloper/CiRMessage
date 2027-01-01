@@ -1,10 +1,11 @@
 import "./../../styles/components/message/messageItem.css";
 
 import { useState } from "react";
+import { Link } from "react-router-dom";
 
 import Avatar from "../view/Avatar.jsx";
 import { deleteMessage, editMessage } from "../../scripts/api.js";
-import { formatDay, formatTime, isSameDay } from "../../scripts/date.js";
+import { formatDay, formatTime, isPast, isSameDay } from "../../scripts/date.js";
 
 /** Shown if the account of an author no longer exists. */
 const DELETED_USER = { displayName: "Deleted user" };
@@ -20,6 +21,24 @@ function getStatus({ createdAt, deliveredAt, readAt }) {
     }
 
     return deliveredAt ? "Delivered" : "Sent";
+}
+
+/** Link of an invite message and how long it is valid. Only the recipient can use it. */
+function InviteLink({ invite, isOwn }) {
+    const isExpired = isPast(invite.expiresAt);
+
+    return (
+        <div className="message-item_invite">
+            {!isOwn && !isExpired && (
+                <Link className="home_btn" to={`/invite/${invite.code}`}>View invite</Link>
+            )}
+            <small>
+                {isExpired
+                    ? "Expired"
+                    : `Valid until ${formatDay(invite.expiresAt)}, ${formatTime(invite.expiresAt)}`}
+            </small>
+        </div>
+    );
 }
 
 /**
@@ -80,6 +99,8 @@ function MessageItem({ message, isOwn, canDelete, run }) {
                     </form>
                 )}
 
+                {message.invite && <InviteLink invite={message.invite} isOwn={isOwn} />}
+
                 {isOwn && message.targetType === "conversation" && (
                     <small className="message-item_status">{getStatus(message)}</small>
                 )}
@@ -87,7 +108,7 @@ function MessageItem({ message, isOwn, canDelete, run }) {
 
             {draft === null && (
                 <div className="message-item_actions">
-                    {isOwn && (
+                    {isOwn && !message.invite && (
                         <button type="button" className="home_btn-text" onClick={() => setDraft(message.content)}>
                             Edit
                         </button>

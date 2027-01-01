@@ -4,22 +4,22 @@ import mod_message from "../../model/mod_message.js";
 
 import { getIO } from "../../lib/socket.js";
 import { groupRoom } from "../../utility/message_target.js";
-import { canManage, getRole } from "../../utility/permissions.js";
+import { hasRight, RIGHTS } from "../../utility/permissions.js";
 import { cleanText, DUPLICATE_KEY, handle, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
 const { ERROR, INFO } = STATUS_CODES;
 
-/** Load the group from the URL if the user is allowed to manage it, otherwise null. */
-async function findManagedGroup(req) {
+/** Load the group from the URL if the user has the right in it, otherwise null. */
+async function findGroupWithRight(req, right) {
     const group = await mod_group.findById(req.params.groupId);
 
-    return group && canManage(getRole(group, req.user._id)) ? group : null;
+    return group && hasRight(group, req.user._id, right) ? group : null;
 }
 
-/** POST /api/groups/:groupId/channels { name } - create a text channel. Owner/admin only. */
+/** POST /api/groups/:groupId/channels { name } - create a text channel. */
 export const createChannel = handle("createChannel", async (req, res) => {
-    const group = await findManagedGroup(req);
+    const group = await findGroupWithRight(req, RIGHTS.CREATE_CHANNELS);
     if (!group) {
         return sendError(res, ERROR.WEB_FORBIDDEN, "You are not allowed to do this");
     }
@@ -47,7 +47,7 @@ export const createChannel = handle("createChannel", async (req, res) => {
 
 /** DELETE /api/groups/:groupId/channels/:channelId - delete a channel and its messages. */
 export const deleteChannel = handle("deleteChannel", async (req, res) => {
-    const group = await findManagedGroup(req);
+    const group = await findGroupWithRight(req, RIGHTS.DELETE_CHANNELS);
     if (!group) {
         return sendError(res, ERROR.WEB_FORBIDDEN, "You are not allowed to do this");
     }

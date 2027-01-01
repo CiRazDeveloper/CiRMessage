@@ -1,17 +1,12 @@
-/* AddGroup.jsx: forms to create and join a group */
+/* AddGroup.jsx: form to create a group */
 
 .add-group_main {
-    display: flex;
-    flex-wrap: wrap;
-
     padding: 20px;
-    gap: 40px;
 }
 
 .add-group_main form {
     display: flex;
     flex-direction: column;
-    flex: 1 1 250px;
 
     max-width: 400px;
     gap: 15px;

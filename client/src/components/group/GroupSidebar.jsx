@@ -5,20 +5,20 @@ import { NavLink } from "react-router-dom";
 
 import GroupSettings from "./GroupSettings.jsx";
 import { createChannel, deleteChannel } from "../../scripts/api.js";
-import { canManage } from "../../scripts/roles.js";
+import { hasRight } from "../../scripts/roles.js";
 
 /**
  * Sidebar of an open group: its channels. The group name opens the settings.
  *
  * @param {object} group - The open group.
- * @param {string} role - Role of the logged in user in this group.
+ * @param {string} role - Role key of the logged in user in this group.
+ * @param {object[]} friends - Accepted friends, they can be invited in the settings.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
-function GroupSidebar({ group, role, run }) {
+function GroupSidebar({ group, role, friends, run }) {
     const [channelName, setChannelName] = useState("");
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     const closeSettings = useCallback(() => setIsSettingsOpen(false), []);
-    const isManager = canManage(role);
 
     /** Create a channel and clear the input if it worked. */
     async function handleCreateChannel(event) {
@@ -57,7 +57,7 @@ function GroupSidebar({ group, role, run }) {
                         # {channel.name}
                     </NavLink>
 
-                    {isManager && (
+                    {hasRight(group, role, "deleteChannels") && (
                         <button
                             type="button"
                             className="home_btn-text"
@@ -71,7 +71,7 @@ function GroupSidebar({ group, role, run }) {
                 </div>
             ))}
 
-            {isManager && (
+            {hasRight(group, role, "createChannels") && (
                 <form className="home_inline-form" onSubmit={handleCreateChannel}>
                     <input
                         className="home_input"
@@ -86,7 +86,13 @@ function GroupSidebar({ group, role, run }) {
             )}
 
             {isSettingsOpen && (
-                <GroupSettings group={group} role={role} run={run} onClose={closeSettings} />
+                <GroupSettings
+                    group={group}
+                    role={role}
+                    friends={friends}
+                    run={run}
+                    onClose={closeSettings}
+                />
             )}
         </div>
     );

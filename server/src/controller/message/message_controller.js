@@ -1,13 +1,11 @@
 import mongoose from "mongoose";
 
-import mod_conversation from "../../model/mod_conversation.js";
-import mod_friendship from "../../model/mod_friendship.js";
+import mod_invite from "../../model/mod_invite.js";
 import mod_message from "../../model/mod_message.js";
 
 import { getIO } from "../../lib/socket.js";
 import { resolveTarget } from "../../utility/message_target.js";
-import { pairKey } from "../../utility/pair_key.js";
-import { canManage } from "../../utility/permissions.js";
+import { areFriends, createMessage } from "../../utility/messages.js";
 import { cleanText, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
@@ -73,34 +71,17 @@ export const sendMessage = handle("sendMessage", async (req, res) => {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Chat not found");
     }
 
-    if (type === "conversation") {
-        // After unfriending, the history stays readable but the chat is closed
-        const areFriends = await mod_friendship.exists({
-            pairKey: pairKey(req.user._id, target.otherUserId),
-            status: "accepted"
-        });
-
-        if (!areFriends) {
-            return sendError(res, ERROR.WEB_FORBIDDEN, "You can only message your friends");
-        }
+    // After unfriending, the history stays readable but the chat is closed
+    if (type === "conversation" && !await areFriends(req.user._id, target.otherUserId)) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "You can only message your friends");
     }
 
-    const message = await mod_message.create({
+    const message = await createMessage({
         targetType: type,
         targetId,
         author: req.user._id,
         content
-    });
-    await message.populate("author", PUBLIC_USER_FIELDS);
-
-    if (type === "conversation") {
-        await mod_conversation.updateOne(
-            { _id: targetId },
-            { $set: { lastMessageAt: message.createdAt } }
-        );
-    }
-
-    getIO().to(target.rooms).emit("message:new", message.toObject());
+    }, target.rooms);
 
     return res.status(INFO.WEB_CREATED).json(message);
 });
@@ -136,7 +117,7 @@ export const editMessage = handle("editMessage", async (req, res) => {
     return res.status(INFO.WEB_OK).json(message);
 });
 
-/** DELETE /api/messages/:messageId - delete an own message, or any as group owner/admin. */
+/** DELETE /api/messages/:messageId - delete an own message, or any with the right deleteMessages. */
 export const deleteMessage = handle("deleteMessage", async (req, res) => {
     const message = await mod_message.findById(req.params.messageId);
     const target = message
@@ -146,11 +127,16 @@ export const deleteMessage = handle("deleteMessage", async (req, res) => {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Message not found");
     }
 
-    if (!message.author.equals(req.user._id) && !canManage(target.role)) {
+    if (!message.author.equals(req.user._id) && !target.canModerate) {
         return sendError(res, ERROR.WEB_FORBIDDEN, "You can only delete your own messages");
     }
 
     await message.deleteOne();
+
+    // Deleting an invite message also withdraws the invite
+    if (message.invite) {
+        await mod_invite.deleteOne({ code: message.invite.code, usedAt: null });
+    }
 
     getIO().to(target.rooms).emit("message:delete", {
         _id: message._id,

@@ -25,6 +25,11 @@ const messageSchema = new mongoose.Schema(
         required: true,
         maxlength: 2000
     },
+    // Only set if the message is an invite into a group (see mod_invite)
+    invite:{
+        type: new mongoose.Schema({ code: String, expiresAt: Date }, { _id: false }),
+        default: null
+    },
     // Set when the author edits the message, null otherwise
     editedAt:{
         type: Date,

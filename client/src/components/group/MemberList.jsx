@@ -1,6 +1,7 @@
 import "./../../styles/components/group/memberList.css";
 
 import Avatar from "../view/Avatar.jsx";
+import { getRoleName } from "../../scripts/roles.js";
 
 /**
  * All members of a group with role and online status.
@@ -20,7 +21,7 @@ function MemberList({ group, onlineIds }) {
 
                     <div className="member-list_info">
                         <span title={`@${user.username}`}>{user.displayName}</span>
-                        <small>{memberRole}</small>
+                        <small>{getRoleName(group, memberRole)}</small>
                     </div>
                 </div>
             ))}

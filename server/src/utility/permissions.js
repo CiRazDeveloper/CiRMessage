@@ -1,32 +1,75 @@
-/** The roles a group member can have. */
-export const ROLES = {
-    OWNER: "owner",
-    ADMIN: "admin",
-    MEMBER: "member"
+/** Role of the person who created the group. Has every right and cannot be changed. */
+export const OWNER = "owner";
+
+/** Role of everyone who joins. Cannot be deleted. */
+export const DEFAULT_ROLE = "member";
+
+/**
+ * Everything a role can allow. The client shows them sorted into categories,
+ * see client/src/scripts/roles.js. New rights have to be added in both files.
+ */
+export const RIGHTS = {
+    // Members
+    SEND_INVITES: "sendInvites",
+    KICK_MEMBERS: "kickMembers",
+    BAN_MEMBERS: "banMembers",
+
+    // Channels
+    CREATE_CHANNELS: "createChannels",
+    DELETE_CHANNELS: "deleteChannels",
+
+    // Messages
+    DELETE_MESSAGES: "deleteMessages"
 };
 
-/** Higher number = more power. Used to compare two roles. */
-const ROLE_RANK = {
-    [ROLES.MEMBER]: 0,
-    [ROLES.ADMIN]: 1,
-    [ROLES.OWNER]: 2
-};
+/** Roles of a new group. The owner can change them and add more. */
+export const createDefaultRoles = () => [
+    { key: "admin", name: "Admin", rights: Object.values(RIGHTS) },
+    { key: DEFAULT_ROLE, name: "Member", rights: [RIGHTS.SEND_INVITES] }
+];
 
 /**
  * Get the role of a user in a group.
  *
- * @param {object} group - Group document with unpopulated members.
+ * @param {object} group - Group document, members may be populated.
  * @param {*} userId - The user to look up.
- * @returns {string|null} The role, or null if the user is not a member.
+ * @returns {string|null} "owner" or the key of a role, null if the user is not a member.
  */
 export const getRole = (group, userId) => {
-    const member = group.members.find((m) => String(m.user) === String(userId));
+    const member = group.members.find((m) => String(m.user?._id) === String(userId));
     return member?.role ?? null;
 };
 
-/** Owners and admins may manage channels, invites, members and foreign messages. */
-export const canManage = (role) => role === ROLES.OWNER || role === ROLES.ADMIN;
+/** True if the role contains the right. Always true for the owner. */
+const roleHasRight = (group, roleKey, right) =>
+    roleKey === OWNER
+    || Boolean(group.roles.find((role) => role.key === roleKey)?.rights.includes(right));
 
-/** True if actorRole is strictly more powerful than targetRole. */
-export const outranks = (actorRole, targetRole) =>
-    ROLE_RANK[actorRole] > ROLE_RANK[targetRole];
+/**
+ * Check whether a user may do something in a group.
+ *
+ * @param {object} group - Group document.
+ * @param {*} userId - The user who wants to do it.
+ * @param {string} right - One of RIGHTS.
+ */
+export const hasRight = (group, userId, right) =>
+    roleHasRight(group, getRole(group, userId), right);
+
+/**
+ * Check whether a user may kick or ban a certain member. The owner is protected.
+ * People who can kick or ban are protected from each other, only the owner can
+ * remove them.
+ *
+ * @param {string} right - RIGHTS.KICK_MEMBERS or RIGHTS.BAN_MEMBERS.
+ */
+export const canRemove = (group, actorId, targetId, right) => {
+    const targetRole = getRole(group, targetId);
+
+    if (!targetRole || targetRole === OWNER || !hasRight(group, actorId, right)) {
+        return false;
+    }
+
+    return getRole(group, actorId) === OWNER
+        || (!roleHasRight(group, targetRole, RIGHTS.KICK_MEMBERS)
+            && !roleHasRight(group, targetRole, RIGHTS.BAN_MEMBERS));
+};

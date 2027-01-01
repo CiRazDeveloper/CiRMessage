@@ -37,6 +37,18 @@
     overflow-wrap: anywhere;
 }
 
+/* Button and duration of a group invite */
+.message-item_invite {
+    color: var(--color-text-muted);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    margin-top: 8px;
+    gap: 10px;
+}
+
 /* Sent, delivered or read */
 .message-item_status {
     color: var(--color-text-muted);

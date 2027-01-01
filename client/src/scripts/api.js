@@ -26,10 +26,14 @@ export const logout = () => request("post", "/auth/logout");
 // --- GROUPS ---
 export const getGroups = () => request("get", "/groups");
 export const createGroup = (name) => request("post", "/groups", { name });
-export const joinGroup = (code) => request("post", "/groups/join", { code });
-export const renewInvite = (groupId) => request("post", `/groups/${groupId}/invite`);
 export const leaveGroup = (groupId) => request("post", `/groups/${groupId}/leave`);
 export const deleteGroup = (groupId) => request("delete", `/groups/${groupId}`);
+
+// --- INVITES ---
+export const sendInvite = (groupId, userId, hours) =>
+    request("post", `/groups/${groupId}/invites`, { userId, hours });
+export const getInvite = (code) => request("get", `/groups/invites/${code}`);
+export const acceptInvite = (code) => request("post", `/groups/invites/${code}/join`);
 
 // --- CHANNELS ---
 export const createChannel = (groupId, name) =>
@@ -40,8 +44,21 @@ export const deleteChannel = (groupId, channelId) =>
 // --- MEMBERS ---
 export const updateMemberRole = (groupId, userId, role) =>
     request("patch", `/groups/${groupId}/members/${userId}`, { role });
-export const removeMember = (groupId, userId) =>
+export const kickMember = (groupId, userId) =>
     request("delete", `/groups/${groupId}/members/${userId}`);
+
+export const banMember = (groupId, userId) => request("post", `/groups/${groupId}/bans/${userId}`);
+export const unbanUser = (groupId, userId) =>
+    request("delete", `/groups/${groupId}/bans/${userId}`);
+
+// --- ROLES ---
+// rights is a list of keys from scripts/roles.js
+export const createRole = (groupId, name, rights) =>
+    request("post", `/groups/${groupId}/roles`, { name, rights });
+export const updateRole = (groupId, roleKey, name, rights) =>
+    request("patch", `/groups/${groupId}/roles/${roleKey}`, { name, rights });
+export const deleteRole = (groupId, roleKey) =>
+    request("delete", `/groups/${groupId}/roles/${roleKey}`);
 
 // --- FRIENDS ---
 export const getFriends = () => request("get", "/friends");

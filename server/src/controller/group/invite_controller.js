@@ -1,0 +1,144 @@
+import crypto from "node:crypto";
+
+import mongoose from "mongoose";
+
+import mod_group from "../../model/mod_group.js";
+import mod_invite from "../../model/mod_invite.js";
+
+import { getIO, joinGroupRoom } from "../../lib/socket.js";
+import { groupRoom, userRoom } from "../../utility/message_target.js";
+import { areFriends, createMessage, findOrCreateConversation } from "../../utility/messages.js";
+import { DEFAULT_ROLE, getRole, hasRight, RIGHTS } from "../../utility/permissions.js";
+import { handle, sendError } from "../../utility/respond.js";
+import { STATUS_CODES } from "../../utility/status_codes.js";
+
+const { ERROR, INFO } = STATUS_CODES;
+
+/** Allowed durations in hours: 1 hour, 1 day, 7 days, 30 days. Same list as in GroupSettings.jsx. */
+const DURATIONS = [1, 24, 168, 720];
+
+const INVALID_INVITE = "This invite is not valid anymore";
+
+/**
+ * POST /api/groups/:groupId/invites { userId, hours } - invite a friend.
+ * Requires the right sendInvites. The link is sent as a direct message.
+ */
+export const sendInvite = handle("sendInvite", async (req, res) => {
+    const { userId, hours } = req.body ?? {};
+
+    if (!mongoose.isObjectIdOrHexString(userId) || !DURATIONS.includes(hours)) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "Choose a friend and a duration");
+    }
+
+    const group = await mod_group.findById(req.params.groupId);
+    if (!group || !getRole(group, req.user._id)) {
+        return sendError(res, ERROR.WEB_NOT_FOUND, "Group not found");
+    }
+
+    if (!hasRight(group, req.user._id, RIGHTS.SEND_INVITES)) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "Your role is not allowed to send invites");
+    }
+
+    if (group.bans.some((id) => id.equals(userId))) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "This user is banned from the group");
+    }
+
+    if (getRole(group, userId)) {
+        return sendError(res, ERROR.WEB_CONFLICT, "This user is already a member");
+    }
+
+    if (!await areFriends(req.user._id, userId)) {
+        return sendError(res, ERROR.WEB_FORBIDDEN, "You can only invite your friends");
+    }
+
+    // A new invite replaces the last one, so the newest duration counts
+    await mod_invite.deleteMany({
+        group: group._id,
+        sender: req.user._id,
+        recipient: userId,
+        usedAt: null
+    });
+
+    const invite = await mod_invite.create({
+        // 144 random bits, cannot be guessed
+        code: crypto.randomBytes(18).toString("base64url"),
+        group: group._id,
+        sender: req.user._id,
+        recipient: userId,
+        expiresAt: new Date(Date.now() + hours * 60 * 60 * 1000)
+    });
+
+    const conversation = await findOrCreateConversation(req.user._id, userId);
+
+    await createMessage({
+        targetType: "conversation",
+        targetId: conversation._id,
+        author: req.user._id,
+        content: `Invite to the group "${group.name}"`,
+        invite: { code: invite.code, expiresAt: invite.expiresAt }
+    }, [userRoom(req.user._id), userRoom(userId)]);
+
+    return res.status(INFO.WEB_CREATED).json({ message: "Invite sent" });
+});
+
+/**
+ * GET /api/groups/invites/:code - what the invite page shows.
+ * Answers { groupId, groupName, memberCount, expiresAt, isMember }.
+ */
+export const getInvite = handle("getInvite", async (req, res) => {
+    const invite = await mod_invite.findOne({
+        code: req.params.code,
+        recipient: req.user._id
+    });
+    const group = invite && await mod_group.findById(invite.group);
+    const isMember = Boolean(group && getRole(group, req.user._id));
+
+    // Members may still open their old link, it leads them to the group
+    if (!group || (!isMember && (invite.usedAt || invite.expiresAt <= new Date()))) {
+        return sendError(res, ERROR.WEB_NOT_FOUND, INVALID_INVITE);
+    }
+
+    return res.status(INFO.WEB_OK).json({
+        groupId: group._id,
+        groupName: group.name,
+        memberCount: group.members.length,
+        expiresAt: invite.expiresAt,
+        isMember
+    });
+});
+
+/** POST /api/groups/invites/:code/join - use an invite. Answers the { _id } of the group. */
+export const acceptInvite = handle("acceptInvite", async (req, res) => {
+    const now = new Date();
+
+    // Check and mark as used in one step, so an invite can never be used twice
+    const invite = await mod_invite.findOneAndUpdate(
+        {
+            code: req.params.code,
+            recipient: req.user._id,
+            usedAt: null,
+            expiresAt: { $gt: now }
+        },
+        { $set: { usedAt: now } }
+    );
+
+    const group = invite && await mod_group.findById(invite.group);
+    if (!group) {
+        return sendError(res, ERROR.WEB_NOT_FOUND, INVALID_INVITE);
+    }
+
+    // The conditions prevent double memberships and keep banned users out
+    const result = await mod_group.updateOne(
+        { _id: group._id, "members.user": { $ne: req.user._id }, bans: { $ne: req.user._id } },
+        { $push: { members: { user: req.user._id, role: DEFAULT_ROLE } } }
+    );
+
+    if (result.matchedCount === 0 && !getRole(group, req.user._id)) {
+        return sendError(res, ERROR.WEB_NOT_FOUND, INVALID_INVITE);
+    }
+
+    joinGroupRoom(req.user._id, group._id);
+    getIO().to(groupRoom(group._id)).emit("groups:update");
+
+    return res.status(INFO.WEB_OK).json({ _id: group._id });
+});

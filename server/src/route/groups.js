@@ -5,11 +5,16 @@ import {
     createGroup,
     deleteGroup,
     getGroups,
-    joinGroup,
-    leaveGroup,
-    renewInvite
+    leaveGroup
 } from "../controller/group/group_controller.js";
-import { removeMember, updateMemberRole } from "../controller/group/member_controller.js";
+import { acceptInvite, getInvite, sendInvite } from "../controller/group/invite_controller.js";
+import {
+    banMember,
+    kickMember,
+    unbanUser,
+    updateMemberRole
+} from "../controller/group/member_controller.js";
+import { createRole, deleteRole, updateRole } from "../controller/group/role_controller.js";
 import { protectRoute } from "../middleware/mid_auth.js";
 import { validateObjectId } from "../middleware/mid_object_id.js";
 
@@ -28,10 +33,13 @@ router.param("userId", validateObjectId);
 // Groups
 router.get("/", getGroups);
 router.post("/", createGroup);
-router.post("/join", joinGroup);
-router.post("/:groupId/invite", renewInvite);
 router.post("/:groupId/leave", leaveGroup);
 router.delete("/:groupId", deleteGroup);
+
+// Invites
+router.get("/invites/:code", getInvite);
+router.post("/invites/:code/join", acceptInvite);
+router.post("/:groupId/invites", sendInvite);
 
 // Channels
 router.post("/:groupId/channels", createChannel);
@@ -39,6 +47,13 @@ router.delete("/:groupId/channels/:channelId", deleteChannel);
 
 // Members
 router.patch("/:groupId/members/:userId", updateMemberRole);
-router.delete("/:groupId/members/:userId", removeMember);
+router.delete("/:groupId/members/:userId", kickMember);
+router.post("/:groupId/bans/:userId", banMember);
+router.delete("/:groupId/bans/:userId", unbanUser);
+
+// Roles
+router.post("/:groupId/roles", createRole);
+router.patch("/:groupId/roles/:roleKey", updateRole);
+router.delete("/:groupId/roles/:roleKey", deleteRole);
 
 export default router;

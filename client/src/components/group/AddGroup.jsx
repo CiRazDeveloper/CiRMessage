@@ -3,29 +3,28 @@ import "./../../styles/components/group/addGroup.css";
 import { useState } from "react";
 
 import InputField from "../input/InputField.jsx";
-import { createGroup, joinGroup } from "../../scripts/api.js";
+import { createGroup } from "../../scripts/api.js";
 
 /**
- * View with two forms: create a new group or join one with an invite code.
+ * View to create a new group. Joining works through invite links (GroupInvite.jsx).
  *
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
- * @param {Function} onAdded - Receives the id of the created/joined group.
+ * @param {Function} onAdded - Receives the id of the created group.
  */
 function AddGroup({ run, onAdded }) {
     const [name, setName] = useState("");
-    const [code, setCode] = useState("");
 
-    /** Submit one of the forms: run the API call and open the group. */
-    async function handleSubmit(event, action) {
+    /** Create the group and open it. */
+    async function handleSubmit(event) {
         event.preventDefault();
 
-        const group = await run(action);
+        const group = await run(() => createGroup(name));
         if (group) onAdded(group._id);
     }
 
     return (
         <div className="add-group_main">
-            <form onSubmit={(e) => handleSubmit(e, () => createGroup(name))}>
+            <form onSubmit={handleSubmit}>
                 <h2>Create a group</h2>
                 <InputField
                     label="Group name"
@@ -36,18 +35,6 @@ function AddGroup({ run, onAdded }) {
                     onChange={(e) => setName(e.target.value)}
                 />
                 <button className="home_btn">Create</button>
-            </form>
-
-            <form onSubmit={(e) => handleSubmit(e, () => joinGroup(code))}>
-                <h2>Join a group</h2>
-                <InputField
-                    label="Invite code"
-                    name="add-group_code-input"
-                    isRequired
-                    value={code}
-                    onChange={(e) => setCode(e.target.value)}
-                />
-                <button className="home_btn">Join</button>
             </form>
         </div>
     );

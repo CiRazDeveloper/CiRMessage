@@ -1,26 +1,22 @@
-import crypto from "node:crypto";
-
 import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
+import mod_invite from "../../model/mod_invite.js";
 import mod_message from "../../model/mod_message.js";
 
 import { getIO, joinGroupRoom, leaveGroupRoom } from "../../lib/socket.js";
 import { groupRoom, userRoom } from "../../utility/message_target.js";
-import { canManage, getRole, ROLES } from "../../utility/permissions.js";
+import { getRole, hasRight, OWNER, RIGHTS } from "../../utility/permissions.js";
 import { cleanText, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 
 const { ERROR, INFO } = STATUS_CODES;
-
-/** Create a random invite code: 72 random bits, so it cannot be guessed. */
-const createInviteCode = () => crypto.randomBytes(9).toString("base64url");
 
 /** GET /api/groups - all groups of the user, including channels and members. */
 export const getGroups = handle("getGroups", async (req, res) => {
     const groups = await mod_group
         .find({ "members.user": req.user._id })
         .sort({ _id: 1 })
-        .populate("members.user", PUBLIC_USER_FIELDS)
+        .populate("members.user bans", PUBLIC_USER_FIELDS)
         .lean();
 
     const channels = await mod_channel
@@ -32,6 +28,8 @@ export const getGroups = handle("getGroups", async (req, res) => {
         ...group,
         // populate() yields null for users that no longer exist
         members: group.members.filter((m) => m.user),
+        // Only visible for people who can lift the bans
+        bans: hasRight(group, req.user._id, RIGHTS.BAN_MEMBERS) ? group.bans ?? [] : [],
         channels: channels.filter((c) => String(c.group) === String(group._id))
     })));
 });
@@ -46,8 +44,7 @@ export const createGroup = handle("createGroup", async (req, res) => {
 
     const group = await mod_group.create({
         name,
-        inviteCode: createInviteCode(),
-        members: [{ user: req.user._id, role: ROLES.OWNER }]
+        members: [{ user: req.user._id, role: OWNER }]
     });
 
     await mod_channel.create({ group: group._id, name: "general" });
@@ -56,43 +53,6 @@ export const createGroup = handle("createGroup", async (req, res) => {
     getIO().to(groupRoom(group._id)).emit("groups:update");
 
     return res.status(INFO.WEB_CREATED).json({ _id: group._id });
-});
-
-/** POST /api/groups/join { code } - join a group using its invite code. */
-export const joinGroup = handle("joinGroup", async (req, res) => {
-    const inviteCode = cleanText(req.body?.code);
-    const group = inviteCode && await mod_group.findOne({ inviteCode });
-
-    if (!group) {
-        return sendError(res, ERROR.WEB_NOT_FOUND, "This invite code is not valid");
-    }
-
-    // The condition on members makes double joins impossible, even for parallel requests
-    await mod_group.updateOne(
-        { _id: group._id, "members.user": { $ne: req.user._id } },
-        { $push: { members: { user: req.user._id, role: ROLES.MEMBER } } }
-    );
-
-    joinGroupRoom(req.user._id, group._id);
-    getIO().to(groupRoom(group._id)).emit("groups:update");
-
-    return res.status(INFO.WEB_OK).json({ _id: group._id });
-});
-
-/** POST /api/groups/:groupId/invite - replace the invite code. The old one stops working. */
-export const renewInvite = handle("renewInvite", async (req, res) => {
-    const group = await mod_group.findById(req.params.groupId);
-
-    if (!group || !canManage(getRole(group, req.user._id))) {
-        return sendError(res, ERROR.WEB_FORBIDDEN, "You are not allowed to do this");
-    }
-
-    const inviteCode = createInviteCode();
-    await mod_group.updateOne({ _id: group._id }, { $set: { inviteCode } });
-
-    getIO().to(groupRoom(group._id)).emit("groups:update");
-
-    return res.status(INFO.WEB_OK).json({ inviteCode });
 });
 
 /** POST /api/groups/:groupId/leave - leave a group. Owners have to delete it instead. */
@@ -104,7 +64,7 @@ export const leaveGroup = handle("leaveGroup", async (req, res) => {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Group not found");
     }
 
-    if (role === ROLES.OWNER) {
+    if (role === OWNER) {
         return sendError(res, ERROR.WEB_BAD_REQUEST, "The owner cannot leave, only delete the group");
     }
 
@@ -123,7 +83,7 @@ export const leaveGroup = handle("leaveGroup", async (req, res) => {
 export const deleteGroup = handle("deleteGroup", async (req, res) => {
     const group = await mod_group.findById(req.params.groupId);
 
-    if (!group || getRole(group, req.user._id) !== ROLES.OWNER) {
+    if (!group || getRole(group, req.user._id) !== OWNER) {
         return sendError(res, ERROR.WEB_FORBIDDEN, "Only the owner can delete the group");
     }
 
@@ -132,6 +92,7 @@ export const deleteGroup = handle("deleteGroup", async (req, res) => {
     // The group goes first: without it nobody can access or add content anymore
     await mod_group.deleteOne({ _id: group._id });
     await mod_channel.deleteMany({ group: group._id });
+    await mod_invite.deleteMany({ group: group._id });
     await mod_message.deleteMany({ targetId: { $in: channels.map((c) => c._id) } });
 
     getIO().to(groupRoom(group._id)).emit("groups:update");

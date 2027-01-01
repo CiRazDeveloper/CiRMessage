@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
 
-import { ROLES } from "../utility/permissions.js";
+import { createDefaultRoles, DEFAULT_ROLE, RIGHTS } from "../utility/permissions.js";
 
 /**
  * One membership entry inside a group. Embedded in the group document, because
@@ -13,10 +13,32 @@ const memberSchema = new mongoose.Schema(
         ref: "User",
         required: true
     },
+    // "owner" or the key of one of the group's roles
     role:{
         type: String,
-        enum: Object.values(ROLES),
-        default: ROLES.MEMBER
+        default: DEFAULT_ROLE
+    }
+},
+{
+    _id: false
+});
+
+/** A role that can be assigned to members. The owner has all rights without a role. */
+const roleSchema = new mongoose.Schema(
+{
+    // Never changes, so the role can be renamed
+    key:{
+        type: String,
+        required: true
+    },
+    name:{
+        type: String,
+        required: true,
+        maxlength: 30
+    },
+    rights:{
+        type: [{ type: String, enum: Object.values(RIGHTS) }],
+        default: []
     }
 },
 {
@@ -24,8 +46,8 @@ const memberSchema = new mongoose.Schema(
 });
 
 /**
- * A group: a named community with members, text channels and an invite code.
- * Channels are stored separately in mod_channel.
+ * A group: a named community with members and text channels.
+ * Channels are stored separately in mod_channel, invites in mod_invite.
  */
 const groupSchema = new mongoose.Schema(
 {
@@ -34,14 +56,17 @@ const groupSchema = new mongoose.Schema(
         required: true,
         maxlength: 50
     },
-    // Anyone who knows this code can join the group
-    inviteCode:{
-        type: String,
-        required: true,
-        unique: true
-    },
     members:{
         type: [memberSchema],
+        default: []
+    },
+    roles:{
+        type: [roleSchema],
+        default: createDefaultRoles
+    },
+    // Users who cannot be invited or join anymore
+    bans:{
+        type: [{ type: mongoose.Schema.Types.ObjectId, ref: "User" }],
         default: []
     }
 },

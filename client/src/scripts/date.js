@@ -13,6 +13,9 @@ export const formatDay = (date) =>
         year: "numeric"
     });
 
+/** True if the date is over. */
+export const isPast = (date) => new Date(date) <= new Date();
+
 /** True if both dates are on the same day in the time zone of the user. */
 export const isSameDay = (dateA, dateB) =>
     new Date(dateA).toDateString() === new Date(dateB).toDateString();

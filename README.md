@@ -5,7 +5,8 @@ A group and direct messaging app with its own look. React client, Express + Sock
 ## Features
 
 - Accounts with register, login, logout and password reset through a secret
-- Groups with text channels, invite codes and the roles owner, admin and member
+- Groups with text channels, invite links with a limited duration and custom roles with their own rights
+- Kick, ban and unban members
 - Direct messages between friends, friend requests
 - Live messages with edit, delete, online and typing status
 - Sent, delivered and read status with the read time in direct messages
@@ -70,14 +71,20 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `GET /auth/check` | Logged in user | user |
 | `GET /groups` | Own groups with channels and members | user |
 | `POST /groups` `{ name }` | Create a group | user |
-| `POST /groups/join` `{ code }` | Join a group | user |
-| `POST /groups/:groupId/leave` | Leave a group | admin, member |
+| `POST /groups/:groupId/invites` `{ userId, hours }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720 | right `sendInvites` |
+| `GET /groups/invites/:code` | Group behind an invite | recipient |
+| `POST /groups/invites/:code/join` | Use an invite, works once | recipient |
+| `POST /groups/:groupId/leave` | Leave a group | everyone except the owner |
 | `DELETE /groups/:groupId` | Delete a group | owner |
-| `POST /groups/:groupId/invite` | Replace the invite code | owner, admin |
-| `POST /groups/:groupId/channels` `{ name }` | Create a channel | owner, admin |
-| `DELETE /groups/:groupId/channels/:channelId` | Delete a channel | owner, admin |
-| `PATCH /groups/:groupId/members/:userId` `{ role }` | Set `admin` or `member` | owner |
-| `DELETE /groups/:groupId/members/:userId` | Remove a member | higher role |
+| `POST /groups/:groupId/channels` `{ name }` | Create a channel | right `createChannels` |
+| `DELETE /groups/:groupId/channels/:channelId` | Delete a channel | right `deleteChannels` |
+| `PATCH /groups/:groupId/members/:userId` `{ role }` | Assign a role by its key | owner |
+| `DELETE /groups/:groupId/members/:userId` | Kick a member | right `kickMembers` |
+| `POST /groups/:groupId/bans/:userId` | Ban a member | right `banMembers` |
+| `DELETE /groups/:groupId/bans/:userId` | Lift a ban | right `banMembers` |
+| `POST /groups/:groupId/roles` `{ name, rights }` | Create a role | owner |
+| `PATCH /groups/:groupId/roles/:roleKey` `{ name, rights }` | Change a role | owner |
+| `DELETE /groups/:groupId/roles/:roleKey` | Delete a role, its members get the role `member` | owner |
 | `GET /friends` | Friends and requests | user |
 | `POST /friends` `{ username }` | Send a request | user |
 | `POST /friends/:friendshipId/accept` | Accept a request | recipient |
@@ -87,9 +94,21 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `GET /messages/:type/:targetId?before=` | 50 messages, older than `before` | participants |
 | `POST /messages/:type/:targetId` `{ content }` | Send a message | participants |
 | `PATCH /messages/:messageId` `{ content }` | Edit a message | author |
-| `DELETE /messages/:messageId` | Delete a message | author, group owner and admin |
+| `DELETE /messages/:messageId` | Delete a message | author, or right `deleteMessages` in channels |
 
 `:type` is `channel` or `conversation`.
+
+## Roles
+
+Every member has one role. New groups start with `admin` (all rights) and `member` (`sendInvites`). `member` is given to everyone who joins and cannot be deleted. The owner always has all rights and is the only one who manages and assigns roles.
+
+| Category | Rights |
+| --- | --- |
+| Members | `sendInvites`, `kickMembers`, `banMembers` |
+| Channels | `createChannels`, `deleteChannels` |
+| Messages | `deleteMessages` |
+
+The owner cannot be kicked or banned. Roles that can kick or ban are protected from each other, only the owner can remove them. To add a right, extend `server/src/utility/permissions.js` and `client/src/scripts/roles.js`.
 
 ## Socket events
 
