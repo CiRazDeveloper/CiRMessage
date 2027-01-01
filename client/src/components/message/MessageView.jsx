@@ -34,10 +34,12 @@ const addMessage = (list, message) =>
  * @param {Function} getStatus - Receives a user id, returns the status (see use_presence.js).
  * @param {boolean} canModerate - Whether the user may delete messages of others.
  * @param {boolean} canSendFiles - Whether the user may send pictures, videos and files.
+ * @param {Function} onSeen - Called with type, targetId and the id of the newest message when
+ *   the user sees the end of the chat. Has to be stable.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
 function MessageView({
-    type, targetId, children, userId, getStatus, canModerate, canSendFiles, run
+    type, targetId, children, userId, getStatus, canModerate, canSendFiles, onSeen, run
 }) {
     const [messages, setMessages] = useState([]);
     const [hasMore, setHasMore] = useState(false);
@@ -165,6 +167,44 @@ function MessageView({
             endRef.current.scrollIntoView({ block: "end" });
         }
     }, [newestMessage, userId]);
+
+    // Everything counts as seen once the end of the chat is on the screen of a focused window.
+    // Layout effect: runs before the number of unread messages would flash in the sidebar
+    const newestId = newestMessage?._id;
+    useLayoutEffect(() => {
+        if (!newestId) return;
+
+        let isReported = false;
+
+        const reportSeen = () => {
+            if (isReported || !isAtEnd.current || !document.hasFocus()) return;
+            isReported = true;
+            onSeen(type, targetId, newestId);
+        };
+
+        // Nothing could be reported while offline
+        const onConnect = () => {
+            isReported = false;
+            reportSeen();
+        };
+
+        // The user scrolls back to the end. The observer above may run later than this one
+        const observer = new IntersectionObserver((entries) => {
+            isAtEnd.current = entries.at(-1).isIntersecting;
+            reportSeen();
+        });
+
+        reportSeen();
+        observer.observe(endRef.current);
+        window.addEventListener("focus", reportSeen);
+        socket.on("connect", onConnect);
+
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("focus", reportSeen);
+            socket.off("connect", onConnect);
+        };
+    }, [newestId, type, targetId, onSeen]);
 
     // Stay at the end if the chat gets smaller, e.g. by the keyboard of a phone or rotating it.
     // This runs before the observer above notices that the end moved away

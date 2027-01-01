@@ -1,0 +1,24 @@
+/* UnreadBadge.jsx: number of unread messages in the sidebar */
+
+.unread-badge_main {
+    background-color: var(--color-unread);
+    color: var(--color-text);
+
+    flex-shrink: 0;
+
+    height: 20px;
+    margin-left: auto;
+    padding: 0 6px;
+
+    border-radius: 10px;
+
+    font-size: 12px;
+    font-weight: bold;
+    line-height: 20px;
+    text-align: center;
+}
+
+/* Stronger than the rule for all texts in groupSidebar.css */
+.home_link .unread-badge_main {
+    min-width: 20px;
+}

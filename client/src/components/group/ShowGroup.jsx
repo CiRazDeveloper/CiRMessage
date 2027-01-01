@@ -10,10 +10,13 @@ import AvatarEffect from "../view/AvatarEffect.jsx";
  * @param {*} [symbol] - Text or icon to show instead of the initials.
  * @param {string} [effect] - Key of an avatar effect around the button.
  * @param {boolean} [isAnimated] - The effect plays when it appears, not below the mouse.
+ * @param {boolean} [hasUnread] - Shows a red dot for unread messages.
  * @param {boolean} isActive - Highlights the button.
  * @param {Function} onToggle - Called on click.
  */
-function GroupButton({ name, img, symbol, effect, isAnimated, isActive = false, onToggle }) {
+function GroupButton({
+    name, img, symbol, effect, isAnimated, hasUnread = false, isActive = false, onToggle
+}) {
     // "My Cool Group" -> "MC"
     const initials = name
         .split(/\s+/)
@@ -26,11 +29,12 @@ function GroupButton({ name, img, symbol, effect, isAnimated, isActive = false, 
             type="button"
             className={`show-group_btn ${isActive ? "show-group_btn-active" : ""}`}
             onClick={onToggle}
-            aria-label={name}
+            aria-label={hasUnread ? `${name}, unread messages` : name}
             title={name}
         >
             {img ? <img src={img} alt="" /> : (symbol ?? initials)}
             {effect && <AvatarEffect effect={effect} isAnimated={isAnimated} />}
+            {hasUnread && <span className="show-group_unread" />}
         </button>
     );
 }

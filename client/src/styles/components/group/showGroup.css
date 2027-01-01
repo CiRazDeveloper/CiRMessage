@@ -39,3 +39,21 @@
 .show-group_btn .avatar-effect_main {
     z-index: 1;
 }
+
+/* Red dot for unread messages, above the effects */
+.show-group_unread {
+    background-color: var(--color-unread);
+
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    z-index: 2;
+
+    width: 18px;
+    height: 18px;
+
+    border: 3px solid var(--color-background-panel);
+    border-radius: 50%;
+
+    pointer-events: none;
+}

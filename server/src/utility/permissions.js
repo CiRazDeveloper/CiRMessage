@@ -53,6 +53,10 @@ export const getRole = (group, userId) => {
 export const getHistoryFrom = (group, userId) =>
     group.members.find((m) => String(m.user?._id) === String(userId))?.historyFrom ?? null;
 
+/** Get the time from which on messages can count as unread for a member, or null. */
+export const getReadFrom = (group, userId) =>
+    group.members.find((m) => String(m.user?._id) === String(userId))?.readFrom ?? null;
+
 /**
  * Check whether a user may see and use a channel. Every access to a channel has to pass this.
  *

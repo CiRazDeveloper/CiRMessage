@@ -18,6 +18,7 @@ A group and direct messaging app with its own look. React client, Express + Sock
 - Profiles with a bio of up to 400 characters, opened by a click on a name
 - Shop with free effects for avatars, group icons and profiles, equipped in the inventory
 - Works on phones and tablets
+- Number of unread messages per direct chat and channel, red dot on groups with unread messages
 - Sent, delivered and read status with the read time in direct messages
 
 ## Setup
@@ -127,6 +128,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `DELETE /friends/:friendshipId` | Decline a received request or unfriend | recipient, both friends |
 | `GET /messages/conversations` | Own direct chats | user |
 | `POST /messages/conversations` `{ userId }` | Open a direct chat | friends |
+| `GET /messages/unread` | Unread messages as `{ targetId: messageIds }`, at most 100 per channel or direct chat | user |
 | `GET /messages/:type/:targetId?before=` | 50 messages, older than `before`. Limited to the time since joining if the invite said so | participants |
 | `POST /messages/:type/:targetId` `{ content }` or `{ gif }` | Send a message or a GIF. `gif` is `{ url, title, width, height }` with an address of Giphy | participants, for GIFs right `sendFiles` in channels |
 | `POST /media/:type/:targetId?name=&type=&width=&height=` | Send a file. The body is the file as `application/octet-stream` | participants, right `sendFiles` in channels |
@@ -235,6 +237,8 @@ The choice is saved with the account. The logic is in `server/src/lib/sockets/pr
 | `messages:status` | to client | `{ targetId, messageIds }` with `deliveredAt` or `readAt` |
 | `messages:delivered` | to server | `{ messageIds }`, or nothing for all waiting direct messages |
 | `messages:read` | to server | `{ targetId, messageIds }`, at most 100 ids |
+| `messages:seen` | to server | `{ type, targetId, messageId }`, the user has seen a chat up to this message. Only changes the own unread messages |
+| `messages:seen` | to client | `{ targetId, messageId }`, seen in any tab |
 | `groups:update`, `friends:update`, `conversations:update` | to client | None, reload the list |
 | `user:update` | to client | The profile as in `GET /profile/:userId`, a contact or the user changed it |
 | `presence:update` | to client | `{ userId, status }` |

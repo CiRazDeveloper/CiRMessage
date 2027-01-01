@@ -22,6 +22,12 @@ const memberSchema = new mongoose.Schema(
     historyFrom:{
         type: Date,
         default: null
+    },
+    // Older messages never count as unread. The time of joining, or of the update that added
+    // the unread messages, see lib/db.js
+    readFrom:{
+        type: Date,
+        default: Date.now
     }
 },
 {

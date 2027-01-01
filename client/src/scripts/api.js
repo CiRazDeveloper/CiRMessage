@@ -139,6 +139,8 @@ export const getMessages = (type, targetId, before) =>
     request("get", `/messages/${type}/${targetId}`, undefined, { before });
 export const sendMessage = (type, targetId, content) =>
     request("post", `/messages/${type}/${targetId}`, { content });
+/** Unread messages as { targetId: messageIds }, at most 100 per chat. */
+export const getUnread = () => request("get", "/messages/unread");
 /** Send a GIF. gif is { url, title, width, height }. */
 export const sendGif = (type, targetId, gif) =>
     request("post", `/messages/${type}/${targetId}`, { gif });

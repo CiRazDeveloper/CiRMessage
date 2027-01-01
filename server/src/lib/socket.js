@@ -36,8 +36,8 @@ async function handleConnection(socket) {
  * Start Socket.IO on the HTTP server. Combines the parts from the sockets folder.
  *
  * Events sent to clients:
- *   message:new, message:update, message:delete, messages:status, typing, presence:update,
- *   presence:chosen, user:update, groups:update, friends:update, conversations:update,
+ *   message:new, message:update, message:delete, messages:status, messages:seen, typing,
+ *   presence:update, presence:chosen, user:update, groups:update, friends:update, conversations:update,
  *   voice:update, call:incoming, call:incoming-end, call:joined, call:left, call:media,
  *   call:signal, call:ended
  * The "*:update" list events carry no data, they tell the client to reload the list.

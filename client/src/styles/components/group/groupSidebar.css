@@ -89,6 +89,11 @@
     font-size: 14px;
 }
 
+/* The lock already moves both to the end */
+.group-sidebar_lock + .unread-badge_main {
+    margin-left: 0;
+}
+
 /* --- MOVING: see scripts/use_sort_drag.js --- */
 
 [data-channel] {

@@ -7,6 +7,7 @@ import {
     getMessages,
     sendMessage
 } from "../controller/message/message_controller.js";
+import { getUnread } from "../controller/message/unread_controller.js";
 import { protectRoute } from "../middleware/mid_auth.js";
 import { validateObjectId } from "../middleware/mid_object_id.js";
 
@@ -24,6 +25,8 @@ router.param("messageId", validateObjectId);
 // Direct message conversations
 router.get("/conversations", getConversations);
 router.post("/conversations", openConversation);
+
+router.get("/unread", getUnread);
 
 // Messages. :type is "channel" or "conversation"
 router.get("/:type/:targetId", getMessages);

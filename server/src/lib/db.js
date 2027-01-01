@@ -55,6 +55,18 @@ async function addSendFilesRight() {
 }
 
 /**
+ * Nobody knows what members have read before the unread messages existed, so for them
+ * everything until now counts as read.
+ */
+async function addReadFrom() {
+    await mod_group.updateMany(
+        { members: { $elemMatch: { readFrom: { $exists: false } } } },
+        { $set: { "members.$[member].readFrom": new Date() } },
+        { arrayFilters: [{ "member.readFrom": { $exists: false } }] }
+    );
+}
+
+/**
  * Group names did not have to be unique. The oldest group keeps its name for itself, the
  * others with the same name still work, but can only be renamed to a free name.
  */
@@ -119,6 +131,7 @@ export const connectDB = async () => {
         await removeOldInviteIndex();
         await addMissingRoles();
         await addSendFilesRight();
+        await addReadFrom();
         await addGroupNameKeys();
         await addMissingCategories();
 

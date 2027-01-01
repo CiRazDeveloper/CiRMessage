@@ -33,6 +33,7 @@ import { useCall } from "../scripts/use_call.js";
 import { useHomeData } from "../scripts/use_home_data.js";
 import { useOwnUser } from "../scripts/use_own_user.js";
 import { usePresence } from "../scripts/use_presence.js";
+import { useUnread } from "../scripts/use_unread.js";
 
 /**
  * Main page: group bar, sidebar and view, from left to right.
@@ -75,6 +76,7 @@ function Home() {
         refreshConversations
     } = useHomeData(user?._id, showError);
     const { getStatus, ownStatus, chosenStatus } = usePresence(user?._id);
+    const { getUnreadCount, markSeen } = useUnread(user?._id, showError);
 
     const {
         call,
@@ -284,6 +286,7 @@ function Home() {
                     getStatus={getStatus}
                     canModerate={hasRight(group, role, "deleteMessages")}
                     canSendFiles={hasRight(group, role, "sendFiles")}
+                    onSeen={markSeen}
                     run={run}
                 />
             );
@@ -301,6 +304,7 @@ function Home() {
                     getStatus={getStatus}
                     canModerate={false}
                     canSendFiles
+                    onSeen={markSeen}
                     run={run}
                 >
                     {openCall && <CallView call={openCall} session={session} user={user} />}
@@ -327,6 +331,7 @@ function Home() {
                             <ShowGroup
                                 name="Direct messages"
                                 symbol="DMs"
+                                hasUnread={conversations.some((c) => getUnreadCount(c._id) > 0)}
                                 isActive={!groupId && !isAddingGroup}
                                 onToggle={() => open("/home")}
                             />
@@ -337,6 +342,7 @@ function Home() {
                                     name={g.name}
                                     img={g.icon}
                                     effect={g.iconEffect}
+                                    hasUnread={g.channels.some((c) => getUnreadCount(c._id) > 0)}
                                     isActive={g._id === groupId && !isAddingGroup}
                                     onToggle={() => open(`/group/${g._id}`)}
                                 />
@@ -364,9 +370,14 @@ function Home() {
                                     role={role}
                                     friends={friends.friends}
                                     voiceUsers={voiceUsers}
+                                    getUnreadCount={getUnreadCount}
                                     run={run}
                                 />
-                                : <ConversationList conversations={conversations} getStatus={getStatus} />}
+                                : <ConversationList
+                                    conversations={conversations}
+                                    getStatus={getStatus}
+                                    getUnreadCount={getUnreadCount}
+                                />}
                         </Scrollbar>
 
                         {call && <CallBar {...getCallInfo()} call={call} session={session} />}

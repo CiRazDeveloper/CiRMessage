@@ -9,6 +9,7 @@ import GroupSettings from "./GroupSettings.jsx";
 import Avatar from "../view/Avatar.jsx";
 import Icon from "../view/Icon.jsx";
 import MenuButton from "../view/MenuButton.jsx";
+import UnreadBadge from "../view/UnreadBadge.jsx";
 import { deleteCategory, deleteChannel, moveCategory, moveChannel } from "../../scripts/api.js";
 import { hasRight } from "../../scripts/roles.js";
 import { useSortDrag } from "../../scripts/use_sort_drag.js";
@@ -22,9 +23,10 @@ import { useSortDrag } from "../../scripts/use_sort_drag.js";
  * @param {string} role - Role key of the logged in user in this group.
  * @param {object[]} friends - Accepted friends, they can be invited in the settings.
  * @param {object} voiceUsers - Who is in which voice chat, as { channelId: users }.
+ * @param {Function} getUnreadCount - Receives a channel id (see use_unread.js).
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
-function GroupSidebar({ group, role, friends, voiceUsers, run }) {
+function GroupSidebar({ group, role, friends, voiceUsers, getUnreadCount, run }) {
     const [isSettingsOpen, setIsSettingsOpen] = useState(false);
     // Open window: {} to add something, { channelId } or { categoryId } to change it, or null
     const [form, setForm] = useState(null);
@@ -149,6 +151,7 @@ function GroupSidebar({ group, role, friends, voiceUsers, run }) {
                                 className="group-sidebar_lock"
                             />
                         )}
+                        <UnreadBadge count={getUnreadCount(channel._id)} />
                     </NavLink>
 
                     {items.length > 0 && (

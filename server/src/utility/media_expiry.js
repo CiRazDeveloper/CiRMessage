@@ -1,4 +1,5 @@
 import mod_message from "../model/mod_message.js";
+import mod_read_marker from "../model/mod_read_marker.js";
 
 import { deleteFile, StorageError } from "../lib/media_storage.js";
 import { findChannelTarget } from "./message_target.js";
@@ -68,6 +69,7 @@ export async function deleteMessagesOf(channelIds) {
         { ...filter, attachment: { $ne: null } },
         { $set: { "attachment.expiresAt": new Date() } }
     );
+    await mod_read_marker.deleteMany(filter);
 
     deleteExpiredMedia();
 }
