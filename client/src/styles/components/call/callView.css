@@ -1,0 +1,51 @@
+/* CallView.jsx: shared screens, people and buttons below each other */
+
+.call-view_main {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    min-height: 0;
+    padding: 10px 10px 0;
+    gap: 10px;
+
+    overflow-y: auto;
+}
+
+.call-view_screens {
+    display: flex;
+    flex-wrap: wrap;
+    flex: 3;
+
+    min-height: 240px;
+    gap: 10px;
+}
+
+.call-view_people {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    flex: 1 0 auto;
+
+    gap: 10px;
+}
+
+/* Next to a shared screen, the people are less important */
+.call-view_screens + .call-view_people {
+    flex: none;
+}
+
+.call-view_people .call-tile_main {
+    flex: 1 1 min(200px, 45%);
+    max-width: 320px;
+}
+
+.call-view_screens + .call-view_people .call-tile_main {
+    flex-basis: min(150px, 45%);
+    max-width: 190px;
+}
+
+.call-view_main > .home_hint {
+    text-align: center;
+}

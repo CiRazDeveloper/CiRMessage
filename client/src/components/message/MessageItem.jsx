@@ -7,7 +7,7 @@ import Attachment from "./Attachment.jsx";
 import Avatar from "../view/Avatar.jsx";
 import DropdownMenu from "../view/DropdownMenu.jsx";
 import { deleteMessage, editMessage } from "../../scripts/api.js";
-import { formatDay, formatTime, isOlderThan, isPast, isSameDay } from "../../scripts/date.js";
+import { formatDay, formatDuration, formatTime, isOlderThan, isPast, isSameDay } from "../../scripts/date.js";
 
 /** How long a message can be edited after sending. The server checks it too. */
 const EDIT_MINUTES = 10;
@@ -33,6 +33,10 @@ const getRemovedText = ({ reason, username }) =>
     reason === "expired"
         ? "<media automatically deleted>"
         : `<media deleted by @${username}>`;
+
+/** Text for a message about a call. */
+const getCallText = ({ seconds }) =>
+    seconds === null ? "Missed call" : `Call, ${formatDuration(seconds)}`;
 
 /** Link of an invite message and how long it is valid. Only the recipient can use it. */
 function InviteLink({ invite, isOwn }) {
@@ -77,7 +81,7 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
     const author = message.author ?? DELETED_USER;
 
     // Opening the menu renders again, so the age is always checked at that moment
-    const canEdit = isOwn && !message.invite && !message.attachment
+    const canEdit = isOwn && !message.invite && !message.attachment && !message.call
         && !isOlderThan(message.createdAt, EDIT_MINUTES);
     const actions = [
         canEdit && { label: "Edit", onSelect: () => setDraft(message.content) },
@@ -156,6 +160,7 @@ function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
                 {message.removedMedia && (
                     <p className="message-item_removed">{getRemovedText(message.removedMedia)}</p>
                 )}
+                {message.call && <p className="message-item_call">📞 {getCallText(message.call)}</p>}
                 {message.attachment && <Attachment attachment={message.attachment} />}
                 {message.invite && <InviteLink invite={message.invite} isOwn={isOwn} />}
 

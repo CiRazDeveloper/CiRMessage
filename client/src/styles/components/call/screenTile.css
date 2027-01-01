@@ -1,0 +1,129 @@
+/* ScreenTile.jsx: a shared screen with its buttons */
+
+.screen-tile_main {
+    background-color: #000000;
+    color: var(--color-text);
+
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    min-width: min(300px, 100%);
+    min-height: 0;
+
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.screen-tile_header {
+    background-color: var(--color-background);
+
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+
+    padding: 4px 10px;
+    gap: 10px;
+
+    font-size: 14px;
+}
+
+.screen-tile_header span {
+    flex: 1;
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.screen-tile_stage {
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex: 1;
+    min-height: 0;
+
+    overflow: hidden;
+}
+
+.screen-tile_video {
+    /* Otherwise the size of the picture would decide the size of the page */
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* The finger points instead of scrolling */
+.screen-tile_pointing {
+    cursor: crosshair;
+    touch-action: none;
+}
+
+/* Created by the script. The dot is exactly at the position, the name next to it */
+.screen-tile_pointer {
+    background-color: var(--color-primary);
+    color: var(--color-text);
+
+    position: absolute;
+
+    margin: 8px 0 0 8px;
+    padding: 2px 8px;
+
+    border-radius: 0 10px 10px;
+
+    font-size: 13px;
+    white-space: nowrap;
+    pointer-events: none;
+}
+
+.screen-tile_pointer::before {
+    background-color: var(--color-primary);
+
+    content: "";
+    position: absolute;
+    top: -14px;
+    left: -14px;
+
+    width: 12px;
+    height: 12px;
+
+    border: 2px solid var(--color-text);
+    border-radius: 50%;
+}
+
+/* --- FULL SCREEN: only the picture, the buttons appear at the top when needed --- */
+
+.screen-tile_main:fullscreen {
+    border-radius: 0;
+}
+
+.screen-tile_main:fullscreen .screen-tile_header {
+    background-color: rgba(0, 0, 0, 0.7);
+
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1;
+
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.screen-tile_main:fullscreen .screen-tile_header:hover,
+.screen-tile_main:fullscreen .screen-tile_header:focus-within {
+    opacity: 1;
+}
+
+/* Without a mouse, there is no way to make them appear */
+@media (hover: none) {
+    .screen-tile_main:fullscreen .screen-tile_header {
+        opacity: 1;
+    }
+}

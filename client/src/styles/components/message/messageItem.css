@@ -109,3 +109,8 @@
         opacity: 1;
     }
 }
+
+/* "Missed call" or the duration of a call */
+.message-item_call {
+    color: var(--color-text-muted);
+}

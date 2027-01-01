@@ -1,0 +1,33 @@
+/* VoiceChannel.jsx: page of a voice chat */
+
+.voice-channel_main {
+    display: flex;
+    flex-direction: column;
+
+    height: 100%;
+}
+
+.voice-channel_main > h2 {
+    padding: 15px;
+    border-bottom: 1px solid var(--color-background-hover);
+}
+
+.voice-channel_lobby {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    margin: auto;
+    padding: 15px;
+    gap: 10px;
+
+    text-align: center;
+}
+
+.voice-channel_user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    overflow-wrap: anywhere;
+}

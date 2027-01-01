@@ -2,7 +2,8 @@ import mongoose from "mongoose";
 
 import mod_conversation from "../../model/mod_conversation.js";
 
-import { areFriends, findOrCreateConversation } from "../../utility/messages.js";
+import { areFriends } from "../../utility/friends.js";
+import { findOrCreateConversation } from "../../utility/messages.js";
 import { pairKey } from "../../utility/pair_key.js";
 import { handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";

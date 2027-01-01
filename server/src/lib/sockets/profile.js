@@ -1,4 +1,5 @@
 import { userRoom } from "../../utility/message_target.js";
+import { updateCallUser } from "./calls.js";
 import { getIO } from "./instance.js";
 import { getContactRooms } from "./rooms.js";
 
@@ -15,6 +16,8 @@ export async function announceProfile(user) {
     sockets.forEach((socket) => {
         socket.data.displayName = user.displayName;
     });
+
+    updateCallUser(user);
 
     getIO().to(await getContactRooms(userId)).emit("user:update", user);
 }

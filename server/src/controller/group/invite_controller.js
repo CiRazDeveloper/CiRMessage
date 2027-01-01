@@ -7,7 +7,8 @@ import mod_invite from "../../model/mod_invite.js";
 
 import { getIO, joinGroupRoom } from "../../lib/socket.js";
 import { groupRoom, userRoom } from "../../utility/message_target.js";
-import { areFriends, createMessage, findOrCreateConversation } from "../../utility/messages.js";
+import { areFriends } from "../../utility/friends.js";
+import { createMessage, findOrCreateConversation } from "../../utility/messages.js";
 import { DEFAULT_ROLE, getHistoryFrom, getRole, hasRight, RIGHTS } from "../../utility/permissions.js";
 import { handle, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";

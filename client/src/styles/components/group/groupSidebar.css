@@ -42,3 +42,21 @@
     display: flex;
     align-items: center;
 }
+
+/* Someone in a voice chat, below its name */
+.group-sidebar_voice-user {
+    display: flex;
+    align-items: center;
+
+    padding: 3px 8px 3px 30px;
+    gap: 8px;
+
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.group-sidebar_voice-user .avatar_main {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+}

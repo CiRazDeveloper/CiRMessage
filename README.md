@@ -11,6 +11,7 @@ A group and direct messaging app with its own look. React client, Express + Sock
 - Live messages with edit, delete and typing status
 - Online, away and offline status, chosen by the user or automatic
 - Pictures, videos and other files in direct messages and groups. In groups they are deleted after 7 days
+- Calls with friends and voice chats in groups, with camera, screen sharing, noise suppression and volume per person
 - Icon and banner (picture or video) for groups
 - Display name and icon of the account can be changed
 - Works on phones and tablets
@@ -49,6 +50,10 @@ Create random values with `node -e "console.log(require('crypto').randomBytes(32
 | Variable | Meaning |
 | --- | --- |
 | `VITE_SERVER_URL` | Address of the server, e.g. `http://localhost:2205`. |
+| `VITE_STUN_URL` | STUN server for calls, e.g. `stun:example.com:3478`. |
+| `VITE_TURN_URL_UDP`, `VITE_TURN_URL_TCP` | TURN server for calls, e.g. `turn:example.com:3478?transport=udp` and `...?transport=tcp`. |
+| `VITE_TURN_USERNAME`, `VITE_TURN_CREDENTIAL` | Login of the TURN server. Becomes part of the website, so every visitor can read it. |
+| `VITE_ICE_TRANSPORT_POLICY` | `relay` sends all calls through the TURN server, which hides the IP addresses of the users from each other. Everything else allows direct connections. |
 | `VITE_AUTH_BYPASS` | `false` turns on the real login. Otherwise the login is skipped and no data is loaded. |
 
 ## Structure
@@ -56,8 +61,8 @@ Create random values with `node -e "console.log(require('crypto').randomBytes(32
 ```
 client/src/
   pages/         One component per page
-  components/    group, friend, message, user, input, view (general elements)
-  scripts/       API calls, data loading, storage, lib (axios, socket), security
+  components/    call, group, friend, message, user, input, view (general elements)
+  scripts/       API calls, data loading, storage, call, lib (axios, socket), security
   styles/        Same structure as pages and components. Up to 900px the sidebars become panels
 server/src/
   route/         URLs, connected to controllers
@@ -93,7 +98,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `GET /groups/:groupId/media/:fileId` | Icon or banner | members |
 | `POST /groups/:groupId/leave` | Leave a group | everyone except the owner |
 | `DELETE /groups/:groupId` | Delete a group | owner |
-| `POST /groups/:groupId/channels` `{ name }` | Create a channel | right `createChannels` |
+| `POST /groups/:groupId/channels` `{ name, type }` | Create a channel. `type` is `text` (default) or `voice` | right `createChannels` |
 | `DELETE /groups/:groupId/channels/:channelId` | Delete a channel | right `deleteChannels` |
 | `PATCH /groups/:groupId/members/:userId` `{ role }` | Assign a role by its key | owner |
 | `DELETE /groups/:groupId/members/:userId` | Kick a member | right `kickMembers` |
@@ -149,6 +154,24 @@ proxy_request_buffering off;
 proxy_read_timeout 2h;
 ```
 
+## Calls
+
+Calls start with the microphone only. Camera and screen are turned on with a button. They need HTTPS, except on `localhost`.
+
+| | Friend call | Voice chat in a group |
+| --- | --- | --- |
+| People | 2 | up to 16 (`MAX_PARTICIPANTS` in `server/src/lib/sockets/calls.js`) |
+| Sound | directly between the browsers | directly between the browsers |
+| Camera and screen | directly between the browsers | once to the server, which passes them on (`server/src/lib/sockets/relay.js`) |
+| Alone in the call | removed after 5 minutes | removed after 1 hour |
+
+- Direct connections use WebRTC. If two networks do not allow it, a TURN server is needed.
+- The relay uses the normal connection of the server, so it needs no additional port. A reverse proxy has to allow WebSockets for `/socket.io/`. Every camera needs about 0.5 Mbit/s and every screen up to 2.5 Mbit/s, for each person who is watching. The quality gets lower if the connection of the sender is too slow.
+- Videos in voice chats are only sent to people who have the call open.
+- The noise suppression is in `client/src/scripts/call/noise_worklet.js`. It removes frequencies outside of the human voice and turns down everything that is as loud as the constant background noise. `LEVELS` contains the values for Low, Medium and High.
+- Someone who watches a shared screen can ask to point at it. The owner has to agree. It is only a marker, the device cannot be controlled.
+- Calls are kept in memory, so this only works with a single server process. After a restart of the server, the browsers join again by themselves.
+
 ## Roles
 
 Every member has one role. New groups start with `admin` (all rights) and `member` (`sendInvites`, `sendFiles`). `member` is given to everyone who joins and cannot be deleted. The owner always has all rights and is the only one who manages and assigns roles.
@@ -187,5 +210,15 @@ The choice is saved with the account. The logic is in `server/src/lib/sockets/pr
 | `presence:chosen` | to client | `{ status }`, the own choice was changed in any tab |
 | `presence:get` | to server | Callback receives `{ statuses, chosen }`. `statuses` is `{ userId: status }` without users who are offline |
 | `presence:idle` | to server | `true` after 5 minutes without activity, `false` when the user returns |
+| `voice:update` | to client | `{ targetId, users }`, who is in a voice chat |
+| `voice:get` | to server | Callback receives `{ channelId: users }` |
+| `call:incoming`, `call:incoming-end` | to client | `{ targetId, user }`, a friend is calling or stopped |
+| `call:join` | to server | `{ type, targetId, media }`, `type` is `voice` or `conversation`. Callback receives `{ participants }` or `{ error }` |
+| `call:leave`, `call:decline` | to server | None, `{ targetId }` |
+| `call:joined`, `call:left` | to client | `{ targetId, participant }`, `{ targetId, userId }` |
+| `call:media` | both | `{ isMuted, hasCamera, hasScreen }` |
+| `call:signal` | both | Connection data for one other participant |
+| `call:ended` | to client | `{ targetId, reason, minutes }`, removed by the server. `reason` is `alone`, `declined`, `moved` or `removed` |
+| `relay:join`, `relay:watch`, `relay:frame`, `relay:keyframe` | both | Videos of voice chats, on the separate connection `/relay` |
 | `typing` | to server | `{ type, targetId }` |
 | `typing` | to client | `{ type, targetId, userId, displayName }` |

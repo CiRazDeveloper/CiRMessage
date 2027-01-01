@@ -1,0 +1,66 @@
+/* VolumeControl.jsx: button with a slider above it */
+
+.volume-control_main {
+    position: relative;
+}
+
+.volume-control_button {
+    background-color: transparent;
+
+    width: 32px;
+    height: 32px;
+    padding: 0;
+
+    border-width: 0;
+    border-radius: 5px;
+
+    font-size: 16px;
+    cursor: pointer;
+}
+
+.volume-control_button:hover,
+.volume-control_button[aria-expanded="true"] {
+    background-color: var(--color-background-hover);
+}
+
+.volume-control_panel {
+    background-color: var(--color-background-input);
+
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 5px);
+    z-index: 3;
+
+    display: flex;
+    align-items: center;
+
+    padding: 8px;
+    gap: 8px;
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 5px;
+
+    font-size: 13px;
+}
+
+.volume-control_panel input {
+    accent-color: var(--color-primary);
+    width: 100px;
+}
+
+/* Same width for all numbers, so the slider does not move */
+.volume-control_panel span {
+    width: 40px;
+    text-align: right;
+}
+
+@media (pointer: coarse) {
+    .volume-control_button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .volume-control_panel input {
+        height: 44px;
+    }
+}

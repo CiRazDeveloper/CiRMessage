@@ -5,9 +5,9 @@ import mod_message from "../../model/mod_message.js";
 
 import { deleteFile } from "../../lib/media_storage.js";
 import { getIO } from "../../lib/socket.js";
+import { areFriends } from "../../utility/friends.js";
 import { isHidden, resolveTarget } from "../../utility/message_target.js";
 import {
-    areFriends,
     createMessage,
     removeAttachment,
     sendMessageUpdate
@@ -128,6 +128,10 @@ export const editMessage = handle("editMessage", async (req, res) => {
 
     if (message.attachment || message.removedMedia) {
         return sendError(res, ERROR.WEB_BAD_REQUEST, "Messages with files cannot be edited");
+    }
+
+    if (message.call) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "Messages about calls cannot be edited");
     }
 
     if (Date.now() - message.createdAt > EDIT_MINUTES * 60 * 1000) {

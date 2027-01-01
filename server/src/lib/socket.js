@@ -3,14 +3,17 @@ import { Server } from "socket.io";
 
 import { getAllowedOrigins } from "./cors.js";
 import { authenticateSocket, createOriginCheck } from "./sockets/auth.js";
+import { registerCalls } from "./sockets/call_events.js";
 import { setIO } from "./sockets/instance.js";
 import { registerPresence, updatePresence } from "./sockets/presence.js";
 import { registerReceipts } from "./sockets/receipts.js";
+import { initializeRelay } from "./sockets/relay.js";
 import { joinOwnRooms } from "./sockets/rooms.js";
 import { safely } from "./sockets/safely.js";
 import { registerTyping } from "./sockets/typing.js";
 
 // The rest of the server only imports this file, not the ones in the sockets folder
+export { endCall, endDirectCall } from "./sockets/calls.js";
 export { getIO } from "./sockets/instance.js";
 export { setChosenStatus } from "./sockets/presence.js";
 export { announceProfile } from "./sockets/profile.js";
@@ -23,6 +26,7 @@ async function handleConnection(socket) {
     registerTyping(socket);
     registerReceipts(socket);
     registerPresence(socket);
+    registerCalls(socket);
 
     await joinOwnRooms(socket);
     await updatePresence(socket.data.userId);
@@ -33,7 +37,9 @@ async function handleConnection(socket) {
  *
  * Events sent to clients:
  *   message:new, message:update, message:delete, messages:status, typing, presence:update,
- *   presence:chosen, user:update, groups:update, friends:update, conversations:update
+ *   presence:chosen, user:update, groups:update, friends:update, conversations:update,
+ *   voice:update, call:incoming, call:incoming-end, call:joined, call:left, call:media,
+ *   call:signal, call:ended
  * The "*:update" list events carry no data, they tell the client to reload the list.
  */
 export function initializeSocket(server) {
@@ -53,6 +59,7 @@ export function initializeSocket(server) {
     io.engine.use(cookieParser());
     io.use(authenticateSocket);
 
+    initializeRelay(io);
     io.on("connection", safely("connection", handleConnection));
 
     return io;

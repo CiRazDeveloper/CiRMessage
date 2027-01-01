@@ -1,0 +1,61 @@
+/* CallControls.jsx: buttons below a call */
+
+/* They stay visible at the bottom while the rest of the call scrolls behind them */
+.call-controls_main {
+    background-color: var(--color-background-panel);
+
+    position: sticky;
+    bottom: 0;
+    z-index: 2;
+
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    flex-shrink: 0;
+
+    padding: 8px 0 10px;
+    gap: 8px;
+}
+
+.call-controls_button,
+.call-controls_noise button {
+    background-color: var(--color-background-hover);
+    color: var(--color-text);
+
+    min-height: 36px;
+    padding: 0 15px;
+
+    border: 2px solid transparent;
+    border-radius: 5px;
+
+    cursor: pointer;
+}
+
+/* Turned on, or the chosen noise suppression */
+.call-controls_button[aria-pressed="true"],
+.call-controls_noise button[aria-pressed="true"] {
+    border-color: var(--color-primary);
+}
+
+.call-controls_noise {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.call-controls_noise button {
+    padding: 0 10px;
+}
+
+.call-controls_noise small {
+    color: var(--color-text-muted);
+    margin-right: 4px;
+}
+
+@media (pointer: coarse) {
+    .call-controls_button,
+    .call-controls_noise button {
+        min-height: 44px;
+    }
+}

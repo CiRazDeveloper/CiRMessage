@@ -361,7 +361,8 @@ a.home_btn {
     }
 
     /* The top bar already shows these titles */
-    .message-view_main > h2,
+    .message-view_header,
+    .voice-channel_main > h2,
     .friend-panel_main > h2,
     .add-group_main h2 {
         display: none;

@@ -2,6 +2,7 @@ import mod_friendship from "../../model/mod_friendship.js";
 import mod_group from "../../model/mod_group.js";
 
 import { groupRoom, userRoom } from "../../utility/message_target.js";
+import { removeFromVoice } from "./calls.js";
 import { getIO } from "./instance.js";
 
 /** Load the ids of all accepted friends of a user. */
@@ -46,7 +47,8 @@ export function joinGroupRoom(userId, groupId) {
     getIO().in(userRoom(userId)).socketsJoin(groupRoom(groupId));
 }
 
-/** Unsubscribe all open sockets of a user from a group they left. */
+/** Unsubscribe all open sockets of a user from a group they left. Also ends voice chats. */
 export function leaveGroupRoom(userId, groupId) {
+    removeFromVoice(userId, groupId);
     getIO().in(userRoom(userId)).socketsLeave(groupRoom(groupId));
 }

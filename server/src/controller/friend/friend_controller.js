@@ -1,7 +1,7 @@
 import mod_friendship from "../../model/mod_friendship.js";
 import mod_user from "../../model/mod_user.js";
 
-import { getIO } from "../../lib/socket.js";
+import { endDirectCall, getIO } from "../../lib/socket.js";
 import { userRoom } from "../../utility/message_target.js";
 import { pairKey } from "../../utility/pair_key.js";
 import { cleanText, DUPLICATE_KEY, handle, PUBLIC_USER_FIELDS, sendError } from "../../utility/respond.js";
@@ -146,6 +146,7 @@ export const removeFriendship = handle("removeFriendship", async (req, res) => {
     }
 
     if (friendship.status === "accepted") {
+        endDirectCall(friendship.requester, friendship.recipient);
         notifyBoth(friendship);
     } else {
         // The sender must not notice that the request was declined

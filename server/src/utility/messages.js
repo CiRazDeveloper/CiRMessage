@@ -1,16 +1,12 @@
 import mod_conversation from "../model/mod_conversation.js";
-import mod_friendship from "../model/mod_friendship.js";
 import mod_message from "../model/mod_message.js";
 
 import { deleteFile } from "../lib/media_storage.js";
-import { getIO } from "../lib/socket.js";
+// Not from socket.js, because that one imports calls.js, which needs this file
+import { getIO } from "../lib/sockets/instance.js";
 import { userRoom } from "./message_target.js";
 import { pairKey } from "./pair_key.js";
 import { PUBLIC_USER_FIELDS } from "./respond.js";
-
-/** True if both users accepted a friendship. Required to send direct messages. */
-export const areFriends = async (userA, userB) =>
-    Boolean(await mod_friendship.exists({ pairKey: pairKey(userA, userB), status: "accepted" }));
 
 /** Get the direct conversation of two users. Creates it if they never wrote before. */
 export const findOrCreateConversation = async (userA, userB) => {
@@ -35,7 +31,7 @@ export const findOrCreateConversation = async (userA, userB) => {
  * Save a message and deliver it live. The access has to be checked before.
  *
  * @param {object} data - Fields of mod_message: targetType, targetId, author, content, invite,
- *   attachment.
+ *   attachment, call.
  * @param {string[]} rooms - Socket rooms that receive the message.
  * @returns {Promise<object>} The message with populated author.
  */

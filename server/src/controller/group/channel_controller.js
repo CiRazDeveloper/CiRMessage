@@ -1,7 +1,7 @@
 import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
 
-import { getIO } from "../../lib/socket.js";
+import { endCall, getIO } from "../../lib/socket.js";
 import { deleteMessagesOf } from "../../utility/media_expiry.js";
 import { groupRoom } from "../../utility/message_target.js";
 import { hasRight, RIGHTS } from "../../utility/permissions.js";
@@ -17,7 +17,10 @@ async function findGroupWithRight(req, right) {
     return group && hasRight(group, req.user._id, right) ? group : null;
 }
 
-/** POST /api/groups/:groupId/channels { name } - create a text channel. */
+/**
+ * POST /api/groups/:groupId/channels { name, type } - create a channel. type is "text" or
+ * "voice", without it a text channel is created.
+ */
 export const createChannel = handle("createChannel", async (req, res) => {
     const group = await findGroupWithRight(req, RIGHTS.CREATE_CHANNELS);
     if (!group) {
@@ -30,8 +33,13 @@ export const createChannel = handle("createChannel", async (req, res) => {
         return sendError(res, ERROR.WEB_BAD_REQUEST, "Channel name must be 1 to 30 characters long");
     }
 
+    const type = req.body?.type ?? "text";
+    if (!["text", "voice"].includes(type)) {
+        return sendError(res, ERROR.WEB_BAD_REQUEST, "Unknown channel type");
+    }
+
     try {
-        const channel = await mod_channel.create({ group: group._id, name });
+        const channel = await mod_channel.create({ group: group._id, name, type });
 
         getIO().to(groupRoom(group._id)).emit("groups:update");
 
@@ -62,6 +70,7 @@ export const deleteChannel = handle("deleteChannel", async (req, res) => {
         return sendError(res, ERROR.WEB_NOT_FOUND, "Channel not found");
     }
 
+    endCall(channel._id);
     await deleteMessagesOf([channel._id]);
 
     getIO().to(groupRoom(group._id)).emit("groups:update");

@@ -1,0 +1,20 @@
+/* CallBar.jsx: running call at the bottom of the sidebar */
+
+.call-bar_main {
+    display: flex;
+    align-items: center;
+
+    padding: 5px 15px;
+    gap: 5px;
+
+    border-top: 1px solid var(--color-online);
+}
+
+.call-bar_main .home_link {
+    border-left-width: 0;
+}
+
+.call-bar_main small {
+    color: var(--color-online);
+    display: block;
+}

@@ -3,6 +3,10 @@ import "../styles/pages/home.css";
 import { useCallback, useEffect, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
+import CallBar from "../components/call/CallBar.jsx";
+import CallPrompt from "../components/call/CallPrompt.jsx";
+import CallView from "../components/call/CallView.jsx";
+import VoiceChannel from "../components/call/VoiceChannel.jsx";
 import AddGroup from "../components/group/AddGroup.jsx";
 import GroupInvite from "../components/group/GroupInvite.jsx";
 import GroupSidebar from "../components/group/GroupSidebar.jsx";
@@ -20,6 +24,7 @@ import { getErrorMessage, logout, openConversation, updateStatus } from "../scri
 import { useNotification } from "../scripts/notification_context.js";
 import { hasRight } from "../scripts/roles.js";
 import { removeUser } from "../scripts/storage.js";
+import { useCall } from "../scripts/use_call.js";
 import { useHomeData } from "../scripts/use_home_data.js";
 import { useOwnUser } from "../scripts/use_own_user.js";
 import { usePresence } from "../scripts/use_presence.js";
@@ -29,7 +34,7 @@ import { usePresence } from "../scripts/use_presence.js";
  * The URL decides what is open:
  *   /home                        friends
  *   /chat/:conversationId        direct messages
- *   /group/:groupId/:channelId   channel of a group
+ *   /group/:groupId/:channelId   channel or voice chat of a group
  *   /invite/:inviteCode          invite into a group
  *
  * On small screens only the view is visible. The group bar with the sidebar ("nav") and
@@ -62,10 +67,22 @@ function Home() {
     } = useHomeData(user?._id, showError);
     const { getStatus, ownStatus, chosenStatus } = usePresence(user?._id);
 
+    const {
+        call,
+        session,
+        startCall,
+        incomingCalls,
+        declineCall,
+        voiceUsers
+    } = useCall(user?._id, groups, showError);
+
     const group = groups.find((g) => g._id === groupId);
     const role = group?.members.find((m) => m.user._id === user?._id)?.role;
     const channel = group?.channels.find((c) => c._id === channelId);
     const conversation = conversations.find((c) => c._id === conversationId);
+    // The running call, if its page is open
+    const openCall = call && call.targetId === (channelId ?? conversationId) ? call : null;
+    const isFriend = friends.friends.some((f) => f.user._id === conversation?.user._id);
     const hasMembers = Boolean(group) && !isAddingGroup;
 
     // Escape closes the panel
@@ -117,6 +134,8 @@ function Home() {
 
     /** Log out and return to the login page. */
     async function handleLogout() {
+        session?.leave();
+
         // Without a session there is no cookie to delete
         if (user && !await run(logout)) return;
 
@@ -130,11 +149,52 @@ function Home() {
         if (event.target.closest("a.home_link")) setOpenPanel(null);
     }
 
+    /** Answer the call of a friend and open the chat with them. */
+    function handleAcceptCall(targetId) {
+        startCall("conversation", targetId);
+        open(`/chat/${targetId}`);
+        setOpenPanel(null);
+    }
+
+    /** Name and page of the running call. */
+    function getCallInfo() {
+        if (call.type === "conversation") {
+            const friend = conversations.find((c) => c._id === call.targetId)?.user;
+            return { title: friend?.displayName ?? "Call", path: `/chat/${call.targetId}` };
+        }
+
+        const callGroup = groups.find((g) => g.channels.some((c) => c._id === call.targetId));
+        const callChannel = callGroup?.channels.find((c) => c._id === call.targetId);
+
+        return {
+            title: callChannel ? `${callChannel.name} (${callGroup.name})` : "Voice chat",
+            path: callGroup ? `/group/${callGroup._id}/${call.targetId}` : "/home"
+        };
+    }
+
+    /** Button in a direct chat. Calls are only possible with friends. */
+    function renderCallButton() {
+        if (!conversation || !isFriend || openCall || isAddingGroup) return null;
+
+        return (
+            <button
+                type="button"
+                className="home_btn"
+                onClick={() => startCall("conversation", conversation._id)}
+            >
+                Call
+            </button>
+        );
+    }
+
     /** Title of the top bar on small screens. */
     function getTitle() {
         if (isAddingGroup) return "Create a group";
         if (inviteCode) return "Invite";
-        if (groupId) return channel ? `# ${channel.name}` : group?.name ?? "";
+        if (groupId) {
+            const symbol = channel?.type === "voice" ? "🔊" : "#";
+            return channel ? `${symbol} ${channel.name}` : group?.name ?? "";
+        }
         if (conversationId) return conversation?.user.displayName ?? "";
 
         return "Friends";
@@ -166,10 +226,25 @@ function Home() {
             if (!group) return <Navigate to="/home" replace />;
 
             if (!channel) {
-                // No or unknown channel: open the first one
-                return group.channels.length > 0
-                    ? <Navigate to={`/group/${group._id}/${group.channels[0]._id}`} replace />
+                // No or unknown channel: open the first one, if possible one with messages
+                const first = group.channels.find((c) => c.type !== "voice") ?? group.channels[0];
+                return first
+                    ? <Navigate to={`/group/${group._id}/${first._id}`} replace />
                     : <p className="home_hint">This group has no channels.</p>;
+            }
+
+            if (channel.type === "voice") {
+                return (
+                    <VoiceChannel
+                        key={channel._id}
+                        channel={channel}
+                        users={voiceUsers[channel._id] ?? []}
+                        call={openCall}
+                        session={session}
+                        user={user}
+                        onJoin={() => startCall("voice", channel._id)}
+                    />
+                );
             }
 
             return (
@@ -196,12 +271,15 @@ function Home() {
                     type="conversation"
                     targetId={conversation._id}
                     title={conversation.user.displayName}
+                    action={renderCallButton()}
                     userId={user._id}
                     getStatus={getStatus}
                     canModerate={false}
                     canSendFiles
                     run={run}
-                />
+                >
+                    {openCall && <CallView call={openCall} session={session} user={user} />}
+                </MessageView>
             );
         }
 
@@ -258,10 +336,13 @@ function Home() {
                                 group={group}
                                 role={role}
                                 friends={friends.friends}
+                                voiceUsers={voiceUsers}
                                 run={run}
                             />
                             : <ConversationList conversations={conversations} getStatus={getStatus} />}
                     </Scrollbar>
+
+                    {call && <CallBar {...getCallInfo()} call={call} session={session} />}
 
                     <div className="home_user">
                         {user ? (
@@ -295,6 +376,7 @@ function Home() {
                         ☰
                     </button>
                     <h2>{getTitle()}</h2>
+                    {renderCallButton()}
                     {hasMembers && (
                         <button
                             type="button"
@@ -330,6 +412,35 @@ function Home() {
                     onClose={() => setIsUserSettingsOpen(false)}
                 />
             )}
+
+            {/* Incoming calls and questions of other participants */}
+            <div className="call-prompt_list">
+                {incomingCalls.map(({ targetId, user: caller }) => (
+                    <CallPrompt
+                        key={targetId}
+                        user={caller}
+                        title={`${caller.displayName} is calling`}
+                        acceptLabel="Accept"
+                        declineLabel="Decline"
+                        onAccept={() => handleAcceptCall(targetId)}
+                        onDecline={() => declineCall(targetId)}
+                    />
+                ))}
+                {call?.participants
+                    .filter((p) => call.pointerRequests.includes(p.user._id))
+                    .map(({ user: guest }) => (
+                        <CallPrompt
+                            key={guest._id}
+                            user={guest}
+                            title={`Do you want to let ${guest.displayName} point at your screen?`}
+                            text="They only get a visible pointer. They cannot click or type anything."
+                            acceptLabel="Yes"
+                            declineLabel="No"
+                            onAccept={() => session.answerPointer(guest._id, true)}
+                            onDecline={() => session.answerPointer(guest._id, false)}
+                        />
+                    ))}
+            </div>
 
             {/* Dark area next to an open panel */}
             {openPanel && (

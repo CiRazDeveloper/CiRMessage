@@ -2,7 +2,7 @@ import mod_channel from "../../model/mod_channel.js";
 import mod_group from "../../model/mod_group.js";
 import mod_invite from "../../model/mod_invite.js";
 
-import { getIO, joinGroupRoom, leaveGroupRoom } from "../../lib/socket.js";
+import { endCall, getIO, joinGroupRoom, leaveGroupRoom } from "../../lib/socket.js";
 import { moveToGroupFolder } from "../../utility/group_media.js";
 import { deleteUnused, ICON_ERROR, isValidIcon, saveIcon } from "../../utility/icon.js";
 import { deleteMessagesOf } from "../../utility/media_expiry.js";
@@ -197,6 +197,7 @@ export const deleteGroup = handle("deleteGroup", async (req, res) => {
     await mod_group.deleteOne({ _id: group._id });
     await mod_channel.deleteMany({ group: group._id });
     await mod_invite.deleteMany({ group: group._id });
+    channels.forEach((c) => endCall(c._id));
     await deleteMessagesOf(channels.map((c) => c._id));
     await deleteUnused(group.iconFile, group.banner);
 

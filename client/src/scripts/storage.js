@@ -6,6 +6,7 @@
 // Keys in localStorage
 const USER = "authUser";
 const IS_CHECKING_AUTH = "isCheckingAuth";
+const NOISE_LEVEL = "noiseLevel";
 
 /** Remember the logged in user. */
 export function saveUser(user) {
@@ -50,6 +51,18 @@ export function getProfilePicture() {
 /** Forget the user, e.g. after the logout. */
 export function removeUser() {
     localStorage.removeItem(USER);
+}
+
+/** Noise suppression for calls on this device: "low", "medium" or "high". */
+export function getNoiseLevel() {
+    const level = localStorage.getItem(NOISE_LEVEL);
+
+    return ["low", "medium", "high"].includes(level) ? level : "medium";
+}
+
+/** Remember the noise suppression for the next call. */
+export function saveNoiseLevel(level) {
+    localStorage.setItem(NOISE_LEVEL, level);
 }
 
 /** Whether the login check is still running. True if it never ran. */

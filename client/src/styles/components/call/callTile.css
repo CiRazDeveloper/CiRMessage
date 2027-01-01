@@ -1,0 +1,78 @@
+/* CallTile.jsx: one person in a call */
+
+.call-tile_main {
+    background-color: var(--color-background);
+
+    position: relative;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    /* The same shape with and without camera, so nothing jumps */
+    aspect-ratio: 16 / 9;
+    min-width: 0;
+
+    border: 2px solid transparent;
+    border-radius: 10px;
+}
+
+.call-tile_speaking {
+    border-color: var(--color-online);
+}
+
+.call-tile_main .avatar_main {
+    width: 64px;
+    height: 64px;
+
+    /* Above the footer */
+    margin-bottom: 24px;
+    font-size: 24px;
+}
+
+.call-tile_video {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.call-tile_mirrored {
+    transform: scaleX(-1);
+}
+
+.call-tile_footer {
+    background-color: rgba(0, 0, 0, 0.6);
+
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    display: flex;
+    align-items: center;
+
+    min-height: 34px;
+    padding: 0 4px 0 10px;
+    gap: 8px;
+
+    border-radius: 0 0 8px 8px;
+    font-size: 14px;
+}
+
+.call-tile_name {
+    flex: 1;
+    min-width: 0;
+
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.call-tile_footer small {
+    color: var(--color-text-muted);
+}

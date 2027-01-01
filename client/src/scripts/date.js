@@ -13,6 +13,18 @@ export const formatDay = (date) =>
         year: "numeric"
     });
 
+/** Duration as text, e.g. "45 seconds", "12 minutes" or "1 hour 5 minutes". */
+export function formatDuration(seconds) {
+    const count = (number, unit) => `${number} ${unit}${number === 1 ? "" : "s"}`;
+    if (seconds < 60) return count(seconds, "second");
+
+    const minutes = Math.round(seconds / 60);
+    if (minutes < 60) return count(minutes, "minute");
+
+    const rest = minutes % 60;
+    return count(Math.floor(minutes / 60), "hour") + (rest > 0 ? ` ${count(rest, "minute")}` : "");
+}
+
 /** True if the date is over. */
 export const isPast = (date) => new Date(date) <= new Date();
 

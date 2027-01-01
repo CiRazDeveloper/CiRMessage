@@ -2,12 +2,13 @@ import mod_message from "../../model/mod_message.js";
 import mod_user from "../../model/mod_user.js";
 
 import { deleteFile } from "../../lib/media_storage.js";
+import { areFriends } from "../../utility/friends.js";
 import { getGroupMediaExpiry } from "../../utility/media_expiry.js";
 import { getFriendFolder, getMemberFolder } from "../../utility/media_path.js";
 import { receiveFile, sendFile } from "../../utility/media_transfer.js";
 import { MAX_SIZE } from "../../utility/media_types.js";
 import { isHidden, resolveTarget } from "../../utility/message_target.js";
-import { areFriends, createMessage } from "../../utility/messages.js";
+import { createMessage } from "../../utility/messages.js";
 import { handle, sendError } from "../../utility/respond.js";
 import { STATUS_CODES } from "../../utility/status_codes.js";
 

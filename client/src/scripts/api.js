@@ -69,8 +69,9 @@ export const getInvite = (code) => request("get", `/groups/invites/${code}`);
 export const acceptInvite = (code) => request("post", `/groups/invites/${code}/join`);
 
 // --- CHANNELS ---
-export const createChannel = (groupId, name) =>
-    request("post", `/groups/${groupId}/channels`, { name });
+// type is "text" or "voice"
+export const createChannel = (groupId, name, type) =>
+    request("post", `/groups/${groupId}/channels`, { name, type });
 export const deleteChannel = (groupId, channelId) =>
     request("delete", `/groups/${groupId}/channels/${channelId}`);
 

@@ -68,12 +68,12 @@ const messageSchema = new mongoose.Schema(
         ref: "User",
         required: true
     },
-    // Empty if the message contains or contained a file
+    // Empty if the message contains or contained a file, or is about a call
     content:{
         type: String,
         default: "",
         required() {
-            return !this.attachment && !this.removedMedia;
+            return !this.attachment && !this.removedMedia && !this.call;
         },
         maxlength: 2000
     },
@@ -89,6 +89,12 @@ const messageSchema = new mongoose.Schema(
     // Only set if the message is an invite into a group (see mod_invite)
     invite:{
         type: new mongoose.Schema({ code: String, expiresAt: Date }, { _id: false }),
+        default: null
+    },
+    // Only set if the message is about a call between friends. The author is the caller,
+    // seconds is the duration, null = nobody answered
+    call:{
+        type: new mongoose.Schema({ seconds: Number }, { _id: false }),
         default: null
     },
     // Set when the author edits the message, null otherwise

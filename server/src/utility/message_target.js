@@ -15,7 +15,7 @@ export const isHidden = (target, message) =>
 /**
  * Find a channel with its group, without checking any access.
  *
- * @returns {Promise<null|{group: object, rooms: string[], getHiddenRooms: Function}>}
+ * @returns {Promise<null|{channel: object, group: object, rooms: string[], getHiddenRooms: Function}>}
  *   null if it does not exist. See resolveTarget() for the fields.
  */
 export const findChannelTarget = async (channelId) => {
@@ -24,6 +24,7 @@ export const findChannelTarget = async (channelId) => {
     if (!group) return null;
 
     return {
+        channel,
         group,
         rooms: [groupRoom(group._id)],
         getHiddenRooms: (date) => group.members
@@ -50,7 +51,9 @@ export const findChannelTarget = async (channelId) => {
 export const resolveTarget = async (type, id, userId) => {
     if (type === "channel") {
         const channel = await findChannelTarget(id);
-        if (!channel || !getRole(channel.group, userId)) return null;
+        // Voice chats have no messages
+        if (!channel || channel.channel.type === "voice") return null;
+        if (!getRole(channel.group, userId)) return null;
 
         const { group } = channel;
 
