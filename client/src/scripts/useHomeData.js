@@ -7,7 +7,7 @@ const NO_FRIENDS = { friends: [], incoming: [] };
 
 /**
  * Loads everything the home page shows around the chat and keeps it up to date:
- * groups, friends, conversations and who is online.
+ * groups, friends and conversations.
  *
  * Also confirms the delivery of direct messages, no matter which chat is open.
  *
@@ -20,7 +20,6 @@ export function useHomeData(userId, onError) {
     const [groups, setGroups] = useState([]);
     const [friends, setFriends] = useState(NO_FRIENDS);
     const [conversations, setConversations] = useState([]);
-    const [onlineIds, setOnlineIds] = useState(() => new Set());
     const [isLoaded, setIsLoaded] = useState(!hasSession);
 
     /** Run a request, store its result and report an error if it fails. */
@@ -42,9 +41,6 @@ export function useHomeData(userId, onError) {
     useEffect(() => {
         if (!hasSession) return;
 
-        const refreshPresence = () =>
-            socket.emit("presence:get", (ids) => setOnlineIds(new Set(ids)));
-
         const refreshAll = async () => {
             await Promise.all([refreshGroups(), refreshFriends(), refreshConversations()]);
             setIsLoaded(true);
@@ -53,27 +49,9 @@ export function useHomeData(userId, onError) {
         // Runs on every (re)connect, because events are missed while offline
         const onConnect = () => {
             refreshAll();
-            refreshPresence();
             // Confirm the direct messages that were sent while offline
             socket.emit("messages:delivered");
         };
-
-        // New members or friends may already be online
-        const onGroups = () => {
-            refreshGroups();
-            refreshPresence();
-        };
-        const onFriends = () => {
-            refreshFriends();
-            refreshPresence();
-        };
-
-        const onPresence = ({ userId: changedId, online }) => setOnlineIds((ids) => {
-            const next = new Set(ids);
-            if (online) next.add(changedId);
-            else next.delete(changedId);
-            return next;
-        });
 
         const onMessage = ({ _id, targetType, targetId, author }) => {
             if (targetType !== "conversation") return;
@@ -91,10 +69,9 @@ export function useHomeData(userId, onError) {
 
         const listeners = {
             "connect": onConnect,
-            "groups:update": onGroups,
-            "friends:update": onFriends,
+            "groups:update": refreshGroups,
+            "friends:update": refreshFriends,
             "conversations:update": refreshConversations,
-            "presence:update": onPresence,
             "message:new": onMessage
         };
 
@@ -113,7 +90,6 @@ export function useHomeData(userId, onError) {
         groups,
         friends,
         conversations,
-        onlineIds,
         isLoaded,
         refreshGroups,
         refreshConversations

@@ -8,16 +8,16 @@ import { getRoleName } from "../../scripts/roles.js";
  * Roles are changed in GroupSettings.jsx.
  *
  * @param {object} group - The open group.
- * @param {Set<string>} onlineIds - Ids of all users who are online.
+ * @param {Function} getStatus - Receives a user id, returns the status (see usePresence.js).
  */
-function MemberList({ group, onlineIds }) {
+function MemberList({ group, getStatus }) {
     return (
         <div className="member-list_main">
             <h3>Members ({group.members.length})</h3>
 
             {group.members.map(({ user, role: memberRole }) => (
                 <div className="member-list_member" key={user._id}>
-                    <Avatar user={user} isOnline={onlineIds.has(user._id)} />
+                    <Avatar user={user} status={getStatus(user._id)} />
 
                     <div className="member-list_info">
                         <span title={`@${user.username}`}>{user.displayName}</span>

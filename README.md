@@ -8,7 +8,8 @@ A group and direct messaging app with its own look. React client, Express + Sock
 - Groups with text channels, invite links with a limited duration and custom roles with their own rights
 - Kick, ban and unban members
 - Direct messages between friends, friend requests
-- Live messages with edit, delete, online and typing status
+- Live messages with edit, delete and typing status
+- Online, away and offline status, chosen by the user or automatic
 - Pictures, videos and other files in direct messages and groups. In groups they are deleted after 7 days
 - Icon and banner (picture or video) for groups
 - Sent, delivered and read status with the read time in direct messages
@@ -76,6 +77,7 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | --- | --- | --- |
 | `POST /auth/register`, `/auth/login`, `/auth/logout`, `/auth/resetPassword` | Account | everyone |
 | `GET /auth/check` | Logged in user | user |
+| `PATCH /auth/status` `{ status }` | Choose `online`, `away` or `offline` | user |
 | `GET /groups` | Own groups with channels and members | user |
 | `POST /groups` `{ name, icon }` | Create a group. `icon` is optional, the name has to be free | user |
 | `POST /groups/:groupId/invites` `{ userId, hours, showHistory }` | Send a friend an invite by direct message. `hours` is 1, 24, 168 or 720. `showHistory` decides whether they can read messages from before joining | right `sendInvites` |
@@ -155,6 +157,16 @@ Every member has one role. New groups start with `admin` (all rights) and `membe
 
 The owner cannot be kicked or banned. Roles that can kick or ban are protected from each other, only the owner can remove them. To add a right, extend `server/src/utility/permissions.js` and `client/src/scripts/roles.js`.
 
+## Status
+
+| Chosen | Others see |
+| --- | --- |
+| Online | Online. Away if all tabs and devices are without activity for 5 minutes, offline if none is connected |
+| Away | Away, offline if no tab is open |
+| Offline | Offline |
+
+The choice is saved with the account. The logic is in `server/src/lib/sockets/presence.js`, the time in `client/src/scripts/usePresence.js`.
+
 ## Socket events
 
 | Event | Direction | Data |
@@ -165,7 +177,9 @@ The owner cannot be kicked or banned. Roles that can kick or ban are protected f
 | `messages:delivered` | to server | `{ messageIds }`, or nothing for all waiting direct messages |
 | `messages:read` | to server | `{ targetId, messageIds }`, at most 100 ids |
 | `groups:update`, `friends:update`, `conversations:update` | to client | None, reload the list |
-| `presence:update` | to client | `{ userId, online }` |
-| `presence:get` | to server | Callback receives the ids of online contacts |
+| `presence:update` | to client | `{ userId, status }` |
+| `presence:chosen` | to client | `{ status }`, the own choice was changed in any tab |
+| `presence:get` | to server | Callback receives `{ statuses, chosen }`. `statuses` is `{ userId: status }` without users who are offline |
+| `presence:idle` | to server | `true` after 5 minutes without activity, `false` when the user returns |
 | `typing` | to server | `{ type, targetId }` |
 | `typing` | to client | `{ type, targetId, userId, displayName }` |

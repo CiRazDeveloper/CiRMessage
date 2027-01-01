@@ -8,10 +8,10 @@ import { useNotification } from "../../scripts/notification_context.js";
 import { acceptFriendRequest, removeFriendship, sendFriendRequest } from "../../scripts/api.js";
 
 /** One person in the lists below. The buttons are passed as children. */
-function FriendRow({ user, isOnline, children }) {
+function FriendRow({ user, status, children }) {
     return (
         <div className="friend-panel_row">
-            <Avatar user={user} isOnline={isOnline} />
+            <Avatar user={user} status={status} />
             <span className="friend-panel_name">
                 {user.displayName} <small>@{user.username}</small>
             </span>
@@ -24,11 +24,11 @@ function FriendRow({ user, isOnline, children }) {
  * Start view: add friends, answer requests and open chats.
  *
  * @param {object} friends - { friends, incoming } from the API.
- * @param {Set<string>} onlineIds - Ids of all users who are online.
+ * @param {Function} getStatus - Receives a user id, returns the status (see usePresence.js).
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  * @param {Function} onOpenChat - Receives the user id of the friend to chat with.
  */
-function FriendPanel({ friends, onlineIds, run, onOpenChat }) {
+function FriendPanel({ friends, getStatus, run, onOpenChat }) {
     const { showNotification } = useNotification();
     const [username, setUsername] = useState("");
 
@@ -92,7 +92,7 @@ function FriendPanel({ friends, onlineIds, run, onOpenChat }) {
                 <FriendRow
                     key={friend._id}
                     user={friend.user}
-                    isOnline={onlineIds.has(friend.user._id)}
+                    status={getStatus(friend.user._id)}
                 >
                     <button type="button" className="home_btn" onClick={() => onOpenChat(friend.user._id)}>
                         Message

@@ -13,12 +13,14 @@ import Loading from "../components/Loading.jsx";
 import ConversationList from "../components/message/ConversationList.jsx";
 import MessageView from "../components/message/MessageView.jsx";
 import Scrollbar from "../components/view/Scrollbar.jsx";
+import StatusMenu from "../components/view/StatusMenu.jsx";
 
-import { getErrorMessage, logout, openConversation } from "../scripts/api.js";
+import { getErrorMessage, logout, openConversation, updateStatus } from "../scripts/api.js";
 import { useNotification } from "../scripts/notification_context.js";
 import { hasRight } from "../scripts/roles.js";
 import { getUser, removeUser } from "../scripts/storage.js";
 import { useHomeData } from "../scripts/useHomeData.js";
+import { usePresence } from "../scripts/usePresence.js";
 
 import cirazImg from "./../assets/CiRaz-Image.PNG";
 
@@ -48,11 +50,11 @@ function Home() {
         groups,
         friends,
         conversations,
-        onlineIds,
         isLoaded,
         refreshGroups,
         refreshConversations
     } = useHomeData(user?._id, showError);
+    const { getStatus, ownStatus, chosenStatus } = usePresence(user?._id);
 
     const group = groups.find((g) => g._id === groupId);
     const role = group?.members.find((m) => m.user._id === user?._id)?.role;
@@ -144,6 +146,7 @@ function Home() {
                     targetId={channel._id}
                     title={`# ${channel.name}`}
                     userId={user._id}
+                    getStatus={getStatus}
                     canModerate={hasRight(group, role, "deleteMessages")}
                     canSendFiles={hasRight(group, role, "sendFiles")}
                     run={run}
@@ -161,6 +164,7 @@ function Home() {
                     targetId={conversation._id}
                     title={conversation.user.displayName}
                     userId={user._id}
+                    getStatus={getStatus}
                     canModerate={false}
                     canSendFiles
                     run={run}
@@ -171,7 +175,7 @@ function Home() {
         return (
             <FriendPanel
                 friends={friends}
-                onlineIds={onlineIds}
+                getStatus={getStatus}
                 run={run}
                 onOpenChat={handleOpenChat}
             />
@@ -219,11 +223,20 @@ function Home() {
                             friends={friends.friends}
                             run={run}
                         />
-                        : <ConversationList conversations={conversations} onlineIds={onlineIds} />}
+                        : <ConversationList conversations={conversations} getStatus={getStatus} />}
                 </Scrollbar>
 
                 <div className="home_user">
-                    <span>{user?.displayName ?? "Not logged in"}</span>
+                    {user ? (
+                        <StatusMenu
+                            name={user.displayName}
+                            status={ownStatus}
+                            chosenStatus={chosenStatus}
+                            onChoose={(status) => run(() => updateStatus(status))}
+                        />
+                    ) : (
+                        <span>Not logged in</span>
+                    )}
                     <button type="button" className="home_btn-text" onClick={handleLogout}>
                         {user ? "Logout" : "Login"}
                     </button>
@@ -242,7 +255,7 @@ function Home() {
 
             {group && !isAddingGroup && (
                 <Scrollbar className="home_members-scroll">
-                    <MemberList group={group} onlineIds={onlineIds} />
+                    <MemberList group={group} getStatus={getStatus} />
                 </Scrollbar>
             )}
         </div>

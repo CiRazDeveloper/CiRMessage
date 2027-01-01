@@ -1,5 +1,7 @@
 import mongoose from "mongoose";
 
+import { USER_STATUS } from "../utility/user_status.js";
+
 /** A registered account. */
 const userSchema = new mongoose.Schema(
 {
@@ -36,6 +38,12 @@ const userSchema = new mongoose.Schema(
     profilePicture:{
         type: String,
         default: ""
+    },
+    // Chosen by the user. Others only get the result from lib/sockets/presence.js
+    status:{
+        type: String,
+        enum: Object.values(USER_STATUS),
+        default: USER_STATUS.ONLINE
     }
 },
 {

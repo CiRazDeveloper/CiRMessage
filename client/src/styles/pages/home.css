@@ -92,16 +92,10 @@
     justify-content: space-between;
     align-items: center;
 
-    padding: 12px 15px;
+    padding: 8px 15px;
     gap: 10px;
 
     border-top: 1px solid var(--color-background-hover);
-}
-
-.home_user span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
 }
 
 /* --- SHARED ELEMENTS --- */
@@ -214,6 +208,29 @@ a.home_btn {
     padding: 10px;
 
     border-radius: 5px;
+}
+
+/* Colored circle for the status of a user */
+.status-dot {
+    flex-shrink: 0;
+
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+
+    border-radius: 50%;
+}
+
+.status-dot-online {
+    background-color: var(--color-online);
+}
+
+.status-dot-away {
+    background-color: var(--color-away);
+}
+
+.status-dot-offline {
+    background-color: var(--color-text-muted);
 }
 
 /* --- SMALL SCREENS --- */

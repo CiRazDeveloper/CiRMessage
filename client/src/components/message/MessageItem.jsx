@@ -52,11 +52,12 @@ function InviteLink({ invite, isOwn }) {
  * A single message with its edit and delete actions.
  *
  * @param {object} message - Message from the API, with populated author.
+ * @param {string} [authorStatus] - Status of the author, missing if the account was deleted.
  * @param {boolean} isOwn - Written by the logged in user. Allows editing.
  * @param {boolean} canDelete - Own message, or the user manages the group.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
-function MessageItem({ message, isOwn, canDelete, run }) {
+function MessageItem({ message, authorStatus, isOwn, canDelete, run }) {
     // null = not editing, otherwise the text in the edit field
     const [draft, setDraft] = useState(null);
     const author = message.author ?? DELETED_USER;
@@ -80,7 +81,7 @@ function MessageItem({ message, isOwn, canDelete, run }) {
 
     return (
         <div className="message-item_main">
-            <Avatar user={author} />
+            <Avatar user={author} status={authorStatus} />
 
             <div className="message-item_body">
                 <div className="message-item_header">

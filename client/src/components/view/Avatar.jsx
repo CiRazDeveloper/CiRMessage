@@ -1,22 +1,26 @@
 import "./../../styles/components/view/avatar.css";
 
+import { STATUS_LABELS } from "../../scripts/status.js";
+
 /**
  * Round profile picture. Shows the first letter of the name if there is no picture.
  *
  * @param {object} user - Needs displayName, profilePicture is optional.
- * @param {boolean} [isOnline] - Shows a status dot. Leave it out to hide the dot.
+ * @param {string} [status] - "online", "away" or "offline". Leave it out to hide the dot.
  */
-function Avatar({ user, isOnline }) {
+function Avatar({ user, status }) {
     return (
         <span className="avatar_main">
             {user.profilePicture
                 ? <img src={user.profilePicture} alt="" />
                 : <span className="avatar_letter">{user.displayName.charAt(0).toUpperCase()}</span>}
 
-            {isOnline !== undefined && (
+            {status && (
                 <span
-                    className={`avatar_status ${isOnline ? "avatar_status-online" : ""}`}
-                    title={isOnline ? "Online" : "Offline"}
+                    className={`status-dot status-dot-${status} avatar_status`}
+                    role="img"
+                    aria-label={STATUS_LABELS[status]}
+                    title={STATUS_LABELS[status]}
                 />
             )}
         </span>

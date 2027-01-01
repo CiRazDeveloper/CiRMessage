@@ -31,11 +31,12 @@ const addMessage = (list, message) =>
  * @param {string} targetId - Id of the channel/conversation.
  * @param {string} title - Shown above the messages.
  * @param {string} userId - Id of the logged in user.
+ * @param {Function} getStatus - Receives a user id, returns the status (see usePresence.js).
  * @param {boolean} canModerate - Whether the user may delete messages of others.
  * @param {boolean} canSendFiles - Whether the user may send pictures, videos and files.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  */
-function MessageView({ type, targetId, title, userId, canModerate, canSendFiles, run }) {
+function MessageView({ type, targetId, title, userId, getStatus, canModerate, canSendFiles, run }) {
     const [messages, setMessages] = useState([]);
     const [hasMore, setHasMore] = useState(false);
     // True if messages from before joining the group are hidden
@@ -244,6 +245,7 @@ function MessageView({ type, targetId, title, userId, canModerate, canSendFiles,
                                 <div data-unread-id={isUnread(message, userId) ? message._id : undefined}>
                                     <MessageItem
                                         message={message}
+                                        authorStatus={message.author && getStatus(message.author._id)}
                                         isOwn={isOwn}
                                         canDelete={isOwn || canModerate}
                                         run={run}

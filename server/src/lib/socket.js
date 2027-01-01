@@ -4,7 +4,7 @@ import { Server } from "socket.io";
 import { getAllowedOrigins } from "./cors.js";
 import { authenticateSocket, createOriginCheck } from "./sockets/auth.js";
 import { setIO } from "./sockets/instance.js";
-import { broadcastPresence, registerPresence } from "./sockets/presence.js";
+import { registerPresence, updatePresence } from "./sockets/presence.js";
 import { registerReceipts } from "./sockets/receipts.js";
 import { joinOwnRooms } from "./sockets/rooms.js";
 import { safely } from "./sockets/safely.js";
@@ -12,6 +12,7 @@ import { registerTyping } from "./sockets/typing.js";
 
 // The rest of the server only imports this file, not the ones in the sockets folder
 export { getIO } from "./sockets/instance.js";
+export { setChosenStatus } from "./sockets/presence.js";
 export { joinGroupRoom, leaveGroupRoom } from "./sockets/rooms.js";
 
 /** Set up a socket that passed the login check. */
@@ -20,13 +21,10 @@ async function handleConnection(socket) {
     // To add socket logic, create a file in the sockets folder and register it here.
     registerTyping(socket);
     registerReceipts(socket);
-    const isFirstConnection = registerPresence(socket);
+    registerPresence(socket);
 
     await joinOwnRooms(socket);
-
-    if (isFirstConnection) {
-        await broadcastPresence(socket.data.userId, true);
-    }
+    await updatePresence(socket.data.userId);
 }
 
 /**
@@ -34,7 +32,7 @@ async function handleConnection(socket) {
  *
  * Events sent to clients:
  *   message:new, message:update, message:delete, messages:status, typing, presence:update,
- *   groups:update, friends:update, conversations:update
+ *   presence:chosen, groups:update, friends:update, conversations:update
  * The "*:update" list events carry no data, they tell the client to reload the list.
  */
 export function initializeSocket(server) {

@@ -26,9 +26,7 @@
     object-fit: cover;
 }
 
-.avatar_status {
-    background-color: var(--color-text-muted);
-
+.avatar_main .avatar_status {
     position: absolute;
     right: -2px;
     bottom: -2px;
@@ -37,9 +35,4 @@
     height: 12px;
 
     border: 2px solid var(--color-background-panel);
-    border-radius: 50%;
-}
-
-.avatar_status-online {
-    background-color: var(--color-online);
 }

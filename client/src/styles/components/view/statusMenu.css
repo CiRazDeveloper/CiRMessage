@@ -1,0 +1,89 @@
+/* StatusMenu.jsx: own name and status, with a menu that opens above */
+
+.status-menu_main {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.status-menu_button,
+.status-menu_option {
+    background-color: transparent;
+    color: var(--color-text);
+
+    width: 100%;
+    padding: 6px 8px;
+
+    border-width: 0;
+    border-radius: 5px;
+
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.status-menu_button:hover,
+.status-menu_button[aria-expanded="true"],
+.status-menu_option:hover {
+    background-color: var(--color-background-hover);
+}
+
+.status-menu_name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.status-menu_main small {
+    color: var(--color-text-muted);
+    font-size: 12px;
+}
+
+.status-menu_button small {
+    display: flex;
+    align-items: center;
+
+    margin-top: 2px;
+    gap: 6px;
+}
+
+.status-menu_list {
+    background-color: var(--color-background-input);
+
+    position: absolute;
+    bottom: calc(100% + 8px);
+    left: 0;
+    z-index: 5;
+
+    /* Wider than the button, because the logout button is next to it */
+    width: 228px;
+    padding: 5px;
+
+    border: 1px solid var(--color-background-hover);
+    border-radius: 5px;
+}
+
+.status-menu_option {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+
+    border-left: 3px solid transparent;
+}
+
+.status-menu_option small {
+    display: block;
+    margin-top: 2px;
+}
+
+/* The chosen status */
+.status-menu_option[aria-pressed="true"] {
+    border-left-color: var(--color-primary);
+}
+
+@media (max-width: 900px) {
+    .status-menu_list {
+        width: 150px;
+    }
+}

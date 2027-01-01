@@ -28,6 +28,8 @@ export function getErrorMessage(error) {
 
 // --- AUTH ---
 export const logout = () => request("post", "/auth/logout");
+// status is "online", "away" or "offline"
+export const updateStatus = (status) => request("patch", "/auth/status", { status });
 
 // --- GROUPS ---
 /** All groups of the user. icon and banner.url are complete addresses. */
