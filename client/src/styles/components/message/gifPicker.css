@@ -20,7 +20,8 @@
 
     border: 1px solid var(--color-background-hover);
     border-radius: 10px;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.5);
+    /* Upwards, so it does not darken the message form below */
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.5);
 }
 
 .gif-picker_header {
@@ -90,6 +91,8 @@
 
 @media (max-width: 900px) {
     .gif-picker_main {
+        /* The form has no space at the top here */
+        bottom: calc(100% + 8px);
         left: 10px;
         width: calc(100% - 20px);
     }
