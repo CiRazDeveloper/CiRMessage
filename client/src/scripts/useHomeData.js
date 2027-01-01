@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { getConversations, getErrorMessage, getFriends, getGroups } from "./api.js";
 import { socket } from "./lib/socket.js";
 
-const NO_FRIENDS = { friends: [], incoming: [], outgoing: [] };
+const NO_FRIENDS = { friends: [], incoming: [] };
 
 /**
  * Loads everything the home page shows around the chat and keeps it up to date:

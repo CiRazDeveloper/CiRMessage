@@ -86,10 +86,10 @@ All paths start with `/api`. Errors are answered as `{ "message": "..." }`. Ever
 | `POST /groups/:groupId/roles` `{ name, rights }` | Create a role | owner |
 | `PATCH /groups/:groupId/roles/:roleKey` `{ name, rights }` | Change a role | owner |
 | `DELETE /groups/:groupId/roles/:roleKey` | Delete a role, its members get the role `member` | owner |
-| `GET /friends` | Friends and requests | user |
-| `POST /friends` `{ username }` | Send a request | user |
+| `GET /friends` | Friends and received requests | user |
+| `POST /friends` `{ username }` | Send a request. The answer is always the same, so nobody can find out which users exist | user |
 | `POST /friends/:friendshipId/accept` | Accept a request | recipient |
-| `DELETE /friends/:friendshipId` | Decline, cancel or unfriend | both users |
+| `DELETE /friends/:friendshipId` | Decline a received request or unfriend | recipient, both friends |
 | `GET /messages/conversations` | Own direct chats | user |
 | `POST /messages/conversations` `{ userId }` | Open a direct chat | friends |
 | `GET /messages/:type/:targetId?before=` | 50 messages, older than `before`. Limited to the time since joining if the invite said so | participants |

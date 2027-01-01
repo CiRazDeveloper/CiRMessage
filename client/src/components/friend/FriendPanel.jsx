@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import Avatar from "../view/Avatar.jsx";
 import InputField from "../input/InputField.jsx";
+import { useNotification } from "../../scripts/notification_context.js";
 import { acceptFriendRequest, removeFriendship, sendFriendRequest } from "../../scripts/api.js";
 
 /** One person in the lists below. The buttons are passed as children. */
@@ -22,20 +23,34 @@ function FriendRow({ user, isOnline, children }) {
 /**
  * Start view: add friends, answer requests and open chats.
  *
- * @param {object} friends - { friends, incoming, outgoing } from the API.
+ * @param {object} friends - { friends, incoming } from the API.
  * @param {Set<string>} onlineIds - Ids of all users who are online.
  * @param {Function} run - Runs an API call and shows its error (see Home.jsx).
  * @param {Function} onOpenChat - Receives the user id of the friend to chat with.
  */
 function FriendPanel({ friends, onlineIds, run, onOpenChat }) {
+    const { showNotification } = useNotification();
     const [username, setUsername] = useState("");
 
-    /** Send a friend request and clear the input if it worked. */
+    /**
+     * Send a friend request. The server never tells whether the user exists, so the
+     * message is always the same.
+     */
     async function handleAdd(event) {
         event.preventDefault();
 
+        // The own friends are known anyway, so this reveals nothing
+        const name = username.trim().toLowerCase();
+        if (friends.friends.some(({ user }) => user.username === name)) {
+            showNotification("You are already friends", "error");
+            return;
+        }
+
         const result = await run(() => sendFriendRequest(username));
-        if (result) setUsername("");
+        if (result) {
+            showNotification(result.message, "success", { dismiss: "automatic" });
+            setUsername("");
+        }
     }
 
     /** Unfriend someone after asking. */
@@ -67,15 +82,6 @@ function FriendPanel({ friends, onlineIds, run, onOpenChat }) {
                     </button>
                     <button type="button" className="home_btn-text" onClick={() => run(() => removeFriendship(_id))}>
                         Decline
-                    </button>
-                </FriendRow>
-            ))}
-
-            {friends.outgoing.length > 0 && <h3>Sent requests</h3>}
-            {friends.outgoing.map(({ _id, user }) => (
-                <FriendRow key={_id} user={user}>
-                    <button type="button" className="home_btn-text" onClick={() => run(() => removeFriendship(_id))}>
-                        Cancel
                     </button>
                 </FriendRow>
             ))}
