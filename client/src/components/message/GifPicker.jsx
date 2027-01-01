@@ -59,6 +59,10 @@ function GifPicker({ anchorRef, onSelect, onClose }) {
         };
     }, [query]);
 
+    // Focus the window and not the search field, which would open the keyboard of phones.
+    // Escape only works with the focus inside.
+    useEffect(() => mainRef.current.focus(), []);
+
     useEffect(() => {
         const handlePointer = ({ target }) => {
             if (!mainRef.current.contains(target) && !anchorRef.current?.contains(target)) onClose();
@@ -84,6 +88,7 @@ function GifPicker({ anchorRef, onSelect, onClose }) {
             className="gif-picker_main"
             role="dialog"
             aria-label="Choose a GIF"
+            tabIndex={-1}
             ref={mainRef}
             onKeyDown={handleKeyDown}
         >
@@ -93,7 +98,6 @@ function GifPicker({ anchorRef, onSelect, onClose }) {
                     className="home_input"
                     placeholder="Search GIFs"
                     aria-label="Search GIFs"
-                    autoFocus
                     maxLength={MAX_QUERY_LENGTH}
                     value={query}
                     onChange={(e) => setQuery(e.target.value)}

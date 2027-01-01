@@ -1,6 +1,8 @@
 /* GifPicker.jsx: window above the message form to search a GIF */
 
 .gif-picker_main {
+    outline: none;
+
     background-color: var(--color-background-panel);
 
     position: absolute;
