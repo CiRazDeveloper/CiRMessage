@@ -207,10 +207,6 @@
     border-radius: 5px;
 }
 
-.home_notice-error {
-    color: var(--color-text-critical);
-}
-
 /* --- SMALL SCREENS --- */
 
 @media (max-width: 900px) {

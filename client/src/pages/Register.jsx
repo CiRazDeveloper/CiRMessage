@@ -7,12 +7,13 @@ import { Link, useNavigate } from "react-router-dom";
 import { axiosInstance } from "./../scripts/lib/axios.js";
 import { saveUser } from "./../scripts/storage.js";
 
-// import { useNotification } from "../scripts/notification_context.js";
+import { getErrorMessage } from "../scripts/api.js";
+import { useNotification } from "../scripts/notification_context.js";
 
 /** Registration page. The secret is needed later to reset a forgotten password. */
 function Register() {
     const navigate = useNavigate();
-    // const { showNotification } = useNotification();
+    const { showNotification, clearNotifications } = useNotification();
     
     const [displayName, setDisplayName] = useState("");
     const [username, setUsername] = useState("");
@@ -23,6 +24,7 @@ function Register() {
     /** Create the account. The server also logs the new user in. */
     async function handleRegister(event) {
         event.preventDefault();
+        clearNotifications();
 
         try {
             const response = await axiosInstance.post("/auth/register", {
@@ -35,12 +37,12 @@ function Register() {
 
             saveUser(response.data);
 
-            // showNotification("Account created successfully", "success", { dismiss: "automatic",});
+            showNotification("Account created successfully", "success", { dismiss: "automatic" });
 
             navigate("/home");
         } catch (error) {
             console.error("Signup failed:", error);
-            // showNotification(error.response?.data?.message || "Could not create account", "error");
+            showNotification(getErrorMessage(error), "error");
         }
     }
 

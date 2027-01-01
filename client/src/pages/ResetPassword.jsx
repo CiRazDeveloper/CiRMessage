@@ -6,12 +6,13 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { axiosInstance } from "./../scripts/lib/axios.js";
 
-// import { useNotification } from "../scripts/notification_context.js";
+import { getErrorMessage } from "../scripts/api.js";
+import { useNotification } from "../scripts/notification_context.js";
 
 /** Page to set a new password using the secret from the registration. */
 function ResetPassword() {
     const navigate = useNavigate();
-    // const { showNotification } = useNotification();
+    const { showNotification, clearNotifications } = useNotification();
     
     const [identifier, setIdentifier] = useState("");
     const [secret, setSecret] = useState("");
@@ -20,6 +21,7 @@ function ResetPassword() {
     /** Set the new password, then go back to the login. */
     async function handleResetPassword(event) {
         event.preventDefault();
+        clearNotifications();
 
         try {
             await axiosInstance.post("/auth/resetPassword", {
@@ -28,12 +30,12 @@ function ResetPassword() {
                 newPassword,
             });
 
-            // showNotification("Password reset successfully", "success", { dismiss: "automatic",});
+            showNotification("Password reset successfully", "success", { dismiss: "automatic" });
 
             navigate("/login");
         } catch (error) {
             console.error("Password reset failed:", error);
-            // showNotification(error.response?.data?.message || "Could not reset password", "error");
+            showNotification(getErrorMessage(error), "error");
         }
     }
 

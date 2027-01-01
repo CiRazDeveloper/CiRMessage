@@ -8,12 +8,13 @@ import { axiosInstance } from "./../scripts/lib/axios.js";
 import { saveUser } from "./../scripts/storage.js";
 import { AUTH_BYPASS } from "./../scripts/security/authCheck.js";
 
-// import { useNotification } from "../scripts/notification_context.js";
+import { getErrorMessage } from "../scripts/api.js";
+import { useNotification } from "../scripts/notification_context.js";
 
 /** Login page. Accepts the email or the username. */
 function Login() {
     const navigate = useNavigate();
-    // const { showNotification } = useNotification();
+    const { showNotification, clearNotifications } = useNotification();
     
     const [identifier, setIdentifier] = useState("");
     const [password, setPassword] = useState("");
@@ -22,6 +23,7 @@ function Login() {
     /** Log in and open the home page. Skips the server while AUTH_BYPASS is active. */
     async function handleLogin(event) {
         event.preventDefault();
+        clearNotifications();
 
         try {
             if (AUTH_BYPASS) {
@@ -35,12 +37,12 @@ function Login() {
             });
 
             saveUser(response.data);
-            // showNotification("Login successful", "success", { dismiss: "automatic",});
+            showNotification("Login successful", "success", { dismiss: "automatic" });
             navigate("/home");
 
         } catch (error) {
             console.error("Login failed:", error);
-            // showNotification(error.response?.data?.message || "Could not log in", "error");
+            showNotification(getErrorMessage(error), "error");
         }
     }
 

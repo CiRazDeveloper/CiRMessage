@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 
+import { useNotification } from "../scripts/notification_context.js";
 import { checkAuth } from "../scripts/security/authCheck.js";
 
 import Loading from "./Loading.jsx";
@@ -11,17 +12,18 @@ import SocketConnection from "./SocketConnection.jsx";
  * then either the page (Outlet) or a redirect to /login.
  */
 function ProtectedRoute() {
+    const { showNotification } = useNotification();
     // null = still checking
     const [isAuthenticated, setIsAuthenticated] = useState(null);
 
     useEffect(() => {
         async function authenticate() {
-            const authenticated = await checkAuth();
+            const authenticated = await checkAuth((message) => showNotification(message, "error"));
             setIsAuthenticated(authenticated);
         }
 
         authenticate();
-    }, []);
+    }, [showNotification]);
 
     if (isAuthenticated === null) {
         return <Loading />;

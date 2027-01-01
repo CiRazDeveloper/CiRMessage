@@ -1,5 +1,7 @@
 import { axiosInstance } from "../lib/axios.js";
+import { getErrorMessage } from "../api.js";
 import {
+    getUser,
     saveUser,
     removeUser,
     setIsCheckingAuth
@@ -16,9 +18,11 @@ export const AUTH_BYPASS = import.meta.env.VITE_AUTH_BYPASS !== "false";
 /**
  * Ask the server whether the login cookie is still valid and refresh the stored user.
  *
+ * @param {Function} onError - Receives a message if the user should know why the
+ *   check failed. Not called for visitors who simply are not logged in.
  * @returns {Promise<boolean>} True if the user may see protected pages.
  */
-export const checkAuth = async () => {
+export const checkAuth = async (onError) => {
     try {
         if (AUTH_BYPASS) {
             return true;
@@ -31,6 +35,12 @@ export const checkAuth = async () => {
         return true;
     } catch (error) {
         console.log("Error in checkAuth:", error);
+
+        if (error.response?.status !== 401) {
+            onError(getErrorMessage(error));
+        } else if (getUser()) {
+            onError("Your session has expired. Please log in again");
+        }
 
         removeUser();
 

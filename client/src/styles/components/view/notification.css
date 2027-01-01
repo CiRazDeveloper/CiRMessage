@@ -1,0 +1,57 @@
+/* NotificationProvider.jsx: messages at the top of every page */
+
+.notification_list {
+    position: fixed;
+    top: 15px;
+    left: 50%;
+    transform: translateX(-50%);
+
+    display: flex;
+    flex-direction: column;
+
+    width: min(420px, calc(100% - 30px));
+    gap: 10px;
+
+    z-index: 10000; /* Above the loading overlay */
+}
+
+.notification_main {
+    background-color: var(--color-background-panel);
+    color: var(--color-text);
+
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 12px 15px;
+    gap: 15px;
+
+    border-left: 4px solid var(--color-online);
+    border-radius: 5px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+
+    font-family: var(--font-primary);
+    overflow-wrap: anywhere;
+}
+
+.notification_main span {
+    min-width: 0;
+}
+
+.notification_main button {
+    background-color: transparent;
+    color: var(--color-text-muted);
+
+    padding: 4px;
+
+    border-width: 0;
+    cursor: pointer;
+}
+
+.notification_main button:hover {
+    color: var(--color-text);
+}
+
+.notification_error {
+    border-left-color: var(--color-primary);
+}

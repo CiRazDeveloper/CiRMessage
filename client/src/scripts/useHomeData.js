@@ -13,24 +13,24 @@ const NO_FRIENDS = { friends: [], incoming: [], outgoing: [] };
  *
  * @param {string} [userId] - Id of the logged in user. Missing if nobody is logged in
  *   (login bypass). Nothing is requested then, because the server would reject it.
+ * @param {Function} onError - Receives the message of a failed request. Has to be stable.
  */
-export function useHomeData(userId) {
+export function useHomeData(userId, onError) {
     const hasSession = Boolean(userId);
     const [groups, setGroups] = useState([]);
     const [friends, setFriends] = useState(NO_FRIENDS);
     const [conversations, setConversations] = useState([]);
     const [onlineIds, setOnlineIds] = useState(() => new Set());
     const [isLoaded, setIsLoaded] = useState(!hasSession);
-    const [error, setError] = useState("");
 
-    /** Run a request, store its result and show an error if it fails. */
+    /** Run a request, store its result and report an error if it fails. */
     const load = useCallback(async (request, store) => {
         try {
             store(await request());
         } catch (requestError) {
-            setError(getErrorMessage(requestError));
+            onError(getErrorMessage(requestError));
         }
-    }, []);
+    }, [onError]);
 
     const refreshGroups = useCallback(() => load(getGroups, setGroups), [load]);
     const refreshFriends = useCallback(() => load(getFriends, setFriends), [load]);
@@ -115,8 +115,6 @@ export function useHomeData(userId) {
         conversations,
         onlineIds,
         isLoaded,
-        error,
-        setError,
         refreshGroups,
         refreshConversations
     };

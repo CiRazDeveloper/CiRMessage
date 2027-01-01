@@ -13,7 +13,11 @@ async function request(method, url, data, params) {
 
 /** Get a readable message from a failed request. */
 export function getErrorMessage(error) {
-    return error.response?.data?.message ?? "The server could not be reached";
+    if (!error.response) {
+        return "The server could not be reached. Please try again later";
+    }
+
+    return error.response.data?.message ?? "Something went wrong on the server";
 }
 
 // --- AUTH ---

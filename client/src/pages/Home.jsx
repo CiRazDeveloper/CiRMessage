@@ -1,6 +1,6 @@
 import "../styles/pages/home.css";
 
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { Navigate, useNavigate, useParams } from "react-router-dom";
 
 import AddGroup from "../components/group/AddGroup.jsx";
@@ -14,6 +14,7 @@ import MessageView from "../components/message/MessageView.jsx";
 import Scrollbar from "../components/view/Scrollbar.jsx";
 
 import { getErrorMessage, logout, openConversation } from "../scripts/api.js";
+import { useNotification } from "../scripts/notification_context.js";
 import { canManage } from "../scripts/roles.js";
 import { getUser, removeUser } from "../scripts/storage.js";
 import { useHomeData } from "../scripts/useHomeData.js";
@@ -29,11 +30,17 @@ import cirazImg from "./../assets/CiRaz-Image.PNG";
  */
 function Home() {
     const navigate = useNavigate();
+    const { showNotification, clearNotifications } = useNotification();
     const { groupId, channelId, conversationId } = useParams();
 
     // null if the page was opened through the login bypass
     const [user] = useState(getUser);
     const [isAddingGroup, setIsAddingGroup] = useState(false);
+
+    const showError = useCallback(
+        (message) => showNotification(message, "error"),
+        [showNotification]
+    );
 
     const {
         groups,
@@ -41,11 +48,9 @@ function Home() {
         conversations,
         onlineIds,
         isLoaded,
-        error,
-        setError,
         refreshGroups,
         refreshConversations
-    } = useHomeData(user?._id);
+    } = useHomeData(user?._id, showError);
 
     const group = groups.find((g) => g._id === groupId);
     const role = group?.members.find((m) => m.user._id === user?._id)?.role;
@@ -60,10 +65,10 @@ function Home() {
      */
     async function run(action) {
         try {
-            setError("");
+            clearNotifications();
             return await action();
         } catch (requestError) {
-            setError(getErrorMessage(requestError));
+            showError(getErrorMessage(requestError));
             return null;
         }
     }
@@ -207,15 +212,6 @@ function Home() {
                 {!user && (
                     <p className="home_notice">
                         Preview without login: the login bypass is active, so no data is loaded.
-                    </p>
-                )}
-
-                {error && (
-                    <p className="home_notice home_notice-error" role="alert">
-                        {error}
-                        <button type="button" className="home_btn-text" onClick={() => setError("")}>
-                            Close
-                        </button>
                     </p>
                 )}
 
