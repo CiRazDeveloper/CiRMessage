@@ -1,17 +1,22 @@
 import "./../../styles/components/shop/shopItem.css";
 
+import { useState } from "react";
+
 import Avatar from "../view/Avatar.jsx";
 import ProfileEffect from "../view/ProfileEffect.jsx";
 import ShowGroup from "../group/ShowGroup.jsx";
 
 /**
- * Card of an item with a live preview. The button is passed as children.
+ * Card of an item with a live preview, which plays again when the mouse moves onto the card.
+ * The button is passed as children.
  *
  * @param {object} item - Item from the API.
  * @param {object} user - Own user, for the preview.
  * @param {object} [group] - Shows the effect around the icon of this group instead.
  */
 function ShopItem({ item, user, group, children }) {
+    // A new key creates the preview again, so it starts from the beginning
+    const [playCount, setPlayCount] = useState(0);
     const isProfile = item.type === "profile";
 
     /** Avatar or group icon with the effect. */
@@ -28,8 +33,8 @@ function ShopItem({ item, user, group, children }) {
     }
 
     return (
-        <article className="shop-item_main">
-            <div className="shop-item_preview">
+        <article className="shop-item_main" onPointerEnter={() => setPlayCount(playCount + 1)}>
+            <div className="shop-item_preview" key={playCount}>
                 {renderPicture()}
                 {isProfile && <ProfileEffect effect={item.key} />}
             </div>

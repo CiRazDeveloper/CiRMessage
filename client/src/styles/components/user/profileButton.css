@@ -1,6 +1,7 @@
-/* ProfileButton.jsx: looks like its content */
+/* ProfileButton.jsx: looks like its content.
+   :where() makes it weaker than the class of the content, e.g. for its padding */
 
-.profile-button_main {
+:where(.profile-button_main) {
     background-color: transparent;
     color: inherit;
 

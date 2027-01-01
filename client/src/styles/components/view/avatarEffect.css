@@ -3,14 +3,15 @@
    Every effect is a class named like the key of its item and consists of two elements,
    _first and _second, which can also use ::before and ::after. Sizes are in percent, because
    avatars have different sizes. --effect-x and --effect-y are the position of the mouse from
-   -1 to 1. Use --effect-state for animation-play-state, so effects only move when they should.
+   -1 to 1. Effects play once and have to end like they started. Write the name of an
+   animation as var(--effect-off, name), so it only starts when it should.
 
    Around a group icon, --effect-radius is the radius of its corners (see showGroup.css). */
 
 .avatar-effect_main {
     --effect-x: 0;
     --effect-y: 0;
-    --effect-state: paused;
+    --effect-off: none;
 
     position: absolute;
     inset: 0;
@@ -29,7 +30,8 @@
 :hover > .avatar-effect_main,
 button:hover .avatar-effect_main,
 a:hover .avatar-effect_main {
-    --effect-state: running;
+    /* Without a value, the names of the animations are used */
+    --effect-off: initial;
 }
 
 @keyframes avatar-effect-turn {
@@ -56,7 +58,7 @@ a:hover .avatar-effect_main {
     inset: -50%;
 
     background: conic-gradient(#ff3d00, #ffb300, #ff6d00, #7a0c00, #ff3d00, #ffd54f, #ff6d00, #7a0c00, #ff3d00);
-    animation: avatar-effect-turn 4s linear infinite var(--effect-state);
+    animation: var(--effect-off, avatar-effect-turn) 3s ease-in-out;
 }
 
 /* Glow, stronger on the side of the mouse */
@@ -67,11 +69,11 @@ a:hover .avatar-effect_main {
     box-shadow:
         calc(var(--effect-x) * 8px) calc(var(--effect-y) * 8px) 10px 1px rgba(255, 110, 0, 0.7);
 
-    animation: avatar-effect-glow 1.3s ease-in-out infinite alternate var(--effect-state);
+    animation: var(--effect-off, avatar-effect-glow) 1.5s ease-in-out 2;
 }
 
 @keyframes avatar-effect-glow {
-    to {
+    50% {
         opacity: 0.45;
     }
 }
@@ -107,7 +109,7 @@ a:hover .avatar-effect_main {
     content: "";
     inset: -7%;
 
-    animation: avatar-effect-turn 5s linear infinite var(--effect-state);
+    animation: var(--effect-off, avatar-effect-turn) 4s ease-in-out;
 }
 
 .avatar-effect_orbit .avatar-effect_second::before {
@@ -136,7 +138,7 @@ a:hover .avatar-effect_main {
     transform: rotate(calc(var(--ear-angle) + var(--effect-x) * 14deg));
     transform-origin: 50% 100%;
     transition: transform 0.15s ease-out;
-    animation: avatar-effect-twitch 3.5s ease-in-out infinite var(--effect-state);
+    animation: var(--effect-off, avatar-effect-twitch) 1.2s ease-in-out;
 }
 
 .avatar-effect_catEars .avatar-effect_second {
@@ -159,17 +161,17 @@ a:hover .avatar-effect_main {
 
 /* rotate is added to the transform above */
 @keyframes avatar-effect-twitch {
-    0%, 80%, 88%, 96%, 100% {
+    0%, 50%, 100% {
         rotate: 0deg;
     }
 
-    84%, 92% {
+    25%, 75% {
         rotate: 9deg;
     }
 }
 
 @media (prefers-reduced-motion: reduce) {
     .avatar-effect_main {
-        --effect-state: paused !important;
+        --effect-off: none !important;
     }
 }

@@ -77,7 +77,17 @@
     flex-wrap: wrap;
     align-items: center;
 
-    padding: 6px 0;
+    padding: 12px 0;
+    gap: 10px;
+}
+
+/* Avatar and name, opens the profile */
+.group-settings_user {
+    display: flex;
+    flex: 1;
+    align-items: center;
+
+    min-width: 0;
     gap: 10px;
 }
 

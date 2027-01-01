@@ -28,10 +28,11 @@ function SettingsWindow({ title, closeLabel = "Close settings", isCompact = fals
         return () => previousElement?.focus();
     }, [previousElement]);
 
-    // Escape closes the window
+    // Escape closes the window, but not if another one is open above it
     useEffect(() => {
         const onKeyDown = (event) => {
-            if (event.key === "Escape") onClose();
+            const top = [...document.querySelectorAll(".settings-window_main")].at(-1);
+            if (event.key === "Escape" && top === windowRef.current) onClose();
         };
 
         window.addEventListener("keydown", onKeyDown);

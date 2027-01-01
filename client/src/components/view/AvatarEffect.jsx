@@ -12,8 +12,8 @@ const limit = (value) => Math.max(-1, Math.min(1, value));
  * Decoration around an avatar or the icon of a group. The element around it needs
  * "position: relative". How it looks is defined in avatarEffect.css, unknown keys show nothing.
  *
- * To save power, it only moves while the mouse is above the avatar. With isAnimated it always
- * moves and also follows the mouse on the whole page.
+ * It plays once when the mouse moves onto the avatar. With isAnimated it plays once when it
+ * appears instead, and also follows the mouse on the whole page.
  *
  * @param {string} effect - Key of the item, see server/src/utility/shop_items.js.
  * @param {boolean} [isAnimated] - For large avatars, e.g. in a profile.

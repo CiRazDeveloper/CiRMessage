@@ -1,4 +1,5 @@
 import { random } from "./random.js";
+import { getOpacity } from "./timing.js";
 
 /** The mouse blows away flakes that are closer than this, in pixels. */
 const WIND_RADIUS = 90;
@@ -15,8 +16,12 @@ export function createSnowfall({ width, height }) {
         phase: random(0, Math.PI * 2)
     }));
 
+    let time = 0;
+
     return {
         update(seconds, size, pointer) {
+            time += seconds;
+
             for (const flake of flakes) {
                 flake.phase += seconds;
 
@@ -47,7 +52,11 @@ export function createSnowfall({ width, height }) {
             }
         },
 
+        isFinished: () => getOpacity(time) === 0,
+
         draw(context) {
+            context.globalAlpha = getOpacity(time);
+
             for (const { x, y, radius } of flakes) {
                 context.fillStyle = `rgba(225, 240, 255, ${0.3 + radius / 6})`;
                 context.beginPath();

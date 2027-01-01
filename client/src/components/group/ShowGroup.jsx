@@ -9,7 +9,7 @@ import AvatarEffect from "../view/AvatarEffect.jsx";
  * @param {string} [img] - Image of the button.
  * @param {*} [symbol] - Text or icon to show instead of the initials.
  * @param {string} [effect] - Key of an avatar effect around the button.
- * @param {boolean} [isAnimated] - The effect always moves, not only below the mouse.
+ * @param {boolean} [isAnimated] - The effect plays when it appears, not below the mouse.
  * @param {boolean} isActive - Highlights the button.
  * @param {Function} onToggle - Called on click.
  */

@@ -9,7 +9,7 @@ import { STATUS_LABELS } from "../../scripts/status.js";
  *
  * @param {object} user - Needs displayName, profilePicture and avatarEffect are optional.
  * @param {string} [status] - "online", "away" or "offline". Leave it out to hide the dot.
- * @param {boolean} [isAnimated] - The effect always moves, not only below the mouse.
+ * @param {boolean} [isAnimated] - The effect plays when it appears, not below the mouse.
  */
 function Avatar({ user, status, isAnimated }) {
     return (

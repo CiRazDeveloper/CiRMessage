@@ -1,4 +1,5 @@
 import { random } from "./random.js";
+import { getOpacity } from "./timing.js";
 
 /** Fireflies closer than this fly to the mouse, in pixels. */
 const SIGHT = 220;
@@ -15,8 +16,12 @@ export function createFireflies({ width, height }) {
         rhythm: random(0.8, 2)
     }));
 
+    let time = 0;
+
     return {
         update(seconds, size, pointer) {
+            time += seconds;
+
             for (const fly of flies) {
                 fly.phase += fly.rhythm * seconds;
                 fly.angle += random(-4, 4) * seconds;
@@ -41,7 +46,11 @@ export function createFireflies({ width, height }) {
             }
         },
 
+        isFinished: () => getOpacity(time) === 0,
+
         draw(context) {
+            context.globalAlpha = getOpacity(time);
+
             for (const { x, y, phase } of flies) {
                 const light = 0.35 + 0.65 * Math.max(0, Math.sin(phase));
 
